@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'informasi_layanan.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -588,6 +590,23 @@ class _SmartImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Gambar base64 (data URI) yang disimpan admin
+    if (path.startsWith('data:image')) {
+      final base64Str = path.contains(',')
+          ? path.substring(path.indexOf(',') + 1)
+          : '';
+      return Stack(
+        fit: StackFit.expand,
+        children: [
+          _GradientPlaceholder(icon: icon),
+          Image.memory(
+            base64Decode(base64Str),
+            fit: BoxFit.cover,
+            errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+          ),
+        ],
+      );
+    }
     final candidates = [
       path,
       if (path.startsWith('http'))

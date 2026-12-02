@@ -234,7 +234,7 @@ Layanan _layananDariDoc(Map<String, dynamic> d) {
     rating: rating,
     reviews: reviews,
     icon: _ikonKategori(kategori),
-    imagePath: '',
+    imagePath: (d['gambarUrl'] ?? '').toString(),
     description: (d['deskripsi'] ?? '').toString(),
     hoursShort: jam.isEmpty ? 'Belum diisi' : jam,
     phone: telepon.isEmpty ? 'Belum tersedia' : telepon,

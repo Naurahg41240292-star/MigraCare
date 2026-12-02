@@ -5,6 +5,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -183,6 +184,7 @@ class _AdminLayananPageState extends State<AdminLayananPage> {
     final alamat = (data['alamat'] ?? '').toString();
     final telepon = (data['telepon'] ?? '').toString();
     final jam = (data['jamBuka'] ?? '').toString();
+    final gambar = (data['gambarUrl'] ?? '').toString();
     final lat = data['lat'];
     final lng = data['lng'];
 
@@ -196,13 +198,19 @@ class _AdminLayananPageState extends State<AdminLayananPage> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: 46,
-            height: 46,
-            decoration: const BoxDecoration(
-                color: Color(0xFFFDF3D7), shape: BoxShape.circle),
-            child: Icon(_ikonJenis(jenis),
-                color: const Color(0xFFC99A2C), size: 24),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: SizedBox(
+              width: 46,
+              height: 46,
+              child: gambar.isNotEmpty
+                  ? _GambarLayanan(url: gambar)
+                  : Container(
+                      color: const Color(0xFFFDF3D7),
+                      child: Icon(_ikonJenis(jenis),
+                          color: const Color(0xFFC99A2C), size: 24),
+                    ),
+            ),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -332,6 +340,7 @@ class _FormAdminLayananState extends State<FormAdminLayanan> {
   final TextEditingController _cari = TextEditingController();
   String _jenis = _jenisLayanan.first;
   LatLng? _titik;
+  File? _file;
   bool _sedangSimpan = false;
   bool _sedangCari = false;
   bool _sedangIsiAlamat = false;
@@ -339,6 +348,7 @@ class _FormAdminLayananState extends State<FormAdminLayanan> {
   List<Map<String, dynamic>> _hasilCari = const [];
 
   bool get _isEdit => widget.docId != null;
+  String get _urlLama => (widget.dataLama?['gambarUrl'] ?? '').toString();
 
   @override
   void initState() {
@@ -368,6 +378,17 @@ class _FormAdminLayananState extends State<FormAdminLayanan> {
     _deskripsi.dispose();
     _cari.dispose();
     super.dispose();
+  }
+
+  // ===== GAMBAR: pilih foto, kompres, simpan sebagai base64 di Firestore =====
+  // Tidak pakai Firebase Storage karena belum diaktifkan di projek ini
+  // (sama seperti cara simpan gambar artikel & foto profil).
+  Future<void> _pilihGambar() async {
+    final x = await ImagePicker().pickImage(
+        source: ImageSource.gallery,
+        imageQuality: 60,
+        maxWidth: 800); // kompres agar base64 muat di batas 1MB Firestore
+    if (x != null) setState(() => _file = File(x.path));
   }
 
   // ===== PETA OTOMATIS: cari lokasi via OpenStreetMap (gratis, tanpa API key) =====
@@ -469,6 +490,11 @@ class _FormAdminLayananState extends State<FormAdminLayanan> {
     setState(() => _sedangSimpan = true);
     final msg = ScaffoldMessenger.of(context);
     try {
+      String gambarUrl = _urlLama;
+      if (_file != null) {
+        final bytes = await _file!.readAsBytes();
+        gambarUrl = 'data:image/jpeg;base64,${base64Encode(bytes)}';
+      }
       final data = <String, dynamic>{
         'nama': _nama.text.trim(),
         'jenis': _jenis,
@@ -476,6 +502,7 @@ class _FormAdminLayananState extends State<FormAdminLayanan> {
         'telepon': _telepon.text.trim(),
         'jamBuka': _jam.text.trim(),
         'deskripsi': _deskripsi.text.trim(),
+        'gambarUrl': gambarUrl,
         'lat': _titik?.latitude,
         'lng': _titik?.longitude,
         'diubahPada': FieldValue.serverTimestamp(),
@@ -519,6 +546,20 @@ class _FormAdminLayananState extends State<FormAdminLayanan> {
             if (wajib) const Text(' *', style: TextStyle(color: Colors.red)),
           ],
         ),
+      );
+
+  Widget _placeholderUpload() => Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: const [
+          Icon(Icons.cloud_upload_outlined, size: 40, color: _W.gold),
+          SizedBox(height: 6),
+          Text('Unggah gambar layanan',
+              style: TextStyle(
+                  fontWeight: FontWeight.w600, color: _W.textDark)),
+          SizedBox(height: 2),
+          Text('Format: JPG, PNG (Max 2MB)',
+              style: TextStyle(fontSize: 11, color: _W.textGrey)),
+        ],
       );
 
   Widget _bagianCari() {
@@ -665,6 +706,30 @@ class _FormAdminLayananState extends State<FormAdminLayanan> {
               controller: _deskripsi,
               maxLines: 3,
               decoration: _dekor('Jelaskan detail layanan...'),
+            ),
+            const SizedBox(height: 14),
+            _label('Gambar Layanan'),
+            GestureDetector(
+              onTap: _pilihGambar,
+              child: Container(
+                height: 140,
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: _W.outline),
+                ),
+                child: _file != null
+                    ? ClipRRect(
+                        borderRadius: BorderRadius.circular(16),
+                        child: Image.file(_file!,
+                            fit: BoxFit.cover, width: double.infinity))
+                    : _urlLama.isNotEmpty
+                        ? ClipRRect(
+                            borderRadius: BorderRadius.circular(16),
+                            child: _GambarLayanan(url: _urlLama))
+                        : _placeholderUpload(),
+              ),
             ),
             const SizedBox(height: 14),
             _label('Lokasi di Peta'),
@@ -875,6 +940,40 @@ class PetaLayananPage extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+// ==================== GAMBAR FLEKSIBEL (BASE64 / URL) ====================
+/// Menampilkan gambar dari data URI (base64, hasil simpan admin)
+/// atau dari URL http biasa (data lama). Anti-crash dengan errorBuilder.
+class _GambarLayanan extends StatelessWidget {
+  const _GambarLayanan({required this.url});
+
+  final String url;
+
+  @override
+  Widget build(BuildContext context) {
+    if (url.startsWith('data:image')) {
+      final base64Str =
+          url.contains(',') ? url.substring(url.indexOf(',') + 1) : '';
+      return Image.memory(
+        base64Decode(base64Str),
+        fit: BoxFit.cover,
+        errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+      );
+    }
+    if (url.startsWith('http')) {
+      return Image.network(
+        url,
+        fit: BoxFit.cover,
+        errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+      );
+    }
+    return Container(
+      color: const Color(0xFFFDF3D7),
+      child: const Icon(Icons.local_hospital_rounded,
+          color: Color(0xFFC99A2C), size: 24),
     );
   }
 }
