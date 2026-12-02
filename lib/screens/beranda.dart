@@ -1,3 +1,5 @@
+import 'dart:convert';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import '../models/artikel.dart';
 import '../services/profil_service.dart';
@@ -415,7 +417,7 @@ class _BerandaPageState extends State<BerandaPage> {
                 },
               ),
               const SizedBox(height: 12),
-              _ArticleList(articles: artikelPopuler),
+              _ArtikelBeranda(),
             ],
           ),
         ),
@@ -867,6 +869,23 @@ class _SmartImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Gambar base64 (data URI) dari artikel/layanan yang disimpan admin
+    if (path.startsWith('data:image')) {
+      final base64Str = path.contains(',')
+          ? path.substring(path.indexOf(',') + 1)
+          : '';
+      return Stack(
+        fit: StackFit.expand,
+        children: [
+          _GradientPlaceholder(icon: icon),
+          Image.memory(
+            base64Decode(base64Str),
+            fit: BoxFit.cover,
+            errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+          ),
+        ],
+      );
+    }
     final candidates = [
       path,
       if (path.startsWith('http'))
@@ -930,4 +949,103 @@ class _Service {
   final int reviews;
   final IconData icon;
   final String imagePath;
+}
+
+// ===========================================================================
+//  ARTIKEL BERANDA — diambil dari Firestore (artikel published dari admin).
+//  Kalau Firestore kosong/gagal, tampilkan artikel bawaan (artikelPopuler).
+// ===========================================================================
+class _ArtikelBeranda extends StatelessWidget {
+  const _ArtikelBeranda();
+
+  static const _bulan = [
+    'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
+    'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des',
+  ];
+
+  static DateTime? _tanggalDoc(Map<String, dynamic> d) {
+    for (final k
+        in const ['dibuatPada', 'createdAt', 'tanggal', 'diubahPada']) {
+      final v = d[k];
+      if (v is Timestamp) return v.toDate();
+      if (v is String) return DateTime.tryParse(v);
+    }
+    return null;
+  }
+
+  static String _formatTanggal(DateTime t) =>
+      '${t.day} ${_bulan[t.month - 1]} ${t.year}';
+
+  static Artikel _dariDoc(Map<String, dynamic> data) {
+    final tgl = _tanggalDoc(data);
+    final isi = (data['isi'] ?? '').toString();
+    final ringkasan = (data['ringkasan'] ?? '').toString();
+    final paragraf = isi
+        .split('\n\n')
+        .map((e) => e.trim())
+        .where((e) => e.isNotEmpty)
+        .toList();
+    final teksHitung = isi.isNotEmpty ? isi : ringkasan;
+    final jumlahKata = teksHitung.trim().isEmpty
+        ? 0
+        : teksHitung.trim().split(RegExp(r'\s+')).length;
+    final menit = (jumlahKata / 200).ceil();
+    return Artikel(
+      category: (data['kategori'] ?? 'Umum').toString(),
+      title: (data['judul'] ?? 'Tanpa judul').toString(),
+      subtitle: ringkasan,
+      date: tgl == null ? '' : _formatTanggal(tgl),
+      readMinutes: jumlahKata == 0
+          ? null
+          : (menit < 1 ? 1 : (menit > 60 ? 60 : menit)),
+      imageUrl: (data['gambarUrl'] ?? '').toString(),
+      sections: [
+        ArtikelSection(
+          heading: '',
+          paragraphs: paragraf.isEmpty
+              ? (ringkasan.isEmpty ? ['Belum ada isi artikel.'] : [ringkasan])
+              : paragraf,
+        ),
+      ],
+    );
+  }
+
+  Future<List<Artikel>> _muatArtikel() async {
+    try {
+      final snap = await FirebaseFirestore.instance
+          .collection('artikel')
+          .limit(20)
+          .get();
+      final docs = snap.docs
+          .where((d) =>
+              ((d.data()['status'] ?? 'published').toString()) == 'published')
+          .toList();
+      docs.sort((a, b) {
+        final ta = _tanggalDoc(a.data()), tb = _tanggalDoc(b.data());
+        if (ta == null && tb == null) return 0;
+        if (ta == null) return 1;
+        if (tb == null) return -1;
+        return tb.compareTo(ta);
+      });
+      return docs.map((d) => _dariDoc(d.data())).take(5).toList();
+    } catch (_) {
+      return const [];
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<List<Artikel>>(
+      future: _muatArtikel(),
+      builder: (context, snap) {
+        final hasil =
+            (snap.connectionState == ConnectionState.done &&
+                    snap.hasData &&
+                    snap.data!.isNotEmpty)
+                ? snap.data!
+                : artikelPopuler;
+        return _ArticleList(articles: hasil);
+      },
+    );
+  }
 }

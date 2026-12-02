@@ -269,7 +269,8 @@ class _DetailLayananPageState extends State<DetailLayananPage> {
               const SizedBox(height: 8),
 
               // ================= RATING + JARAK =================
-              Padding(
+              if (l.rating > 0)
+                Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: Row(
                   children: [
@@ -335,15 +336,18 @@ class _DetailLayananPageState extends State<DetailLayananPage> {
               ),
               const SizedBox(height: 24),
 
-              // ================= LAYANAN TERSEDIA =================
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 20),
-                child: Text(
-                  'Layanan yang Tersedia',
-                  style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.textDark,
+                           // ================= LAYANAN TERSEDIA =================
+              Visibility(
+                visible: l.services.isNotEmpty,
+                child: const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 20),
+                  child: Text(
+                    'Layanan yang Tersedia',
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textDark,
+                    ),
                   ),
                 ),
               ),

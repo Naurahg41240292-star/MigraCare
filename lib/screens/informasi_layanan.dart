@@ -1,9 +1,14 @@
+import 'dart:convert';
+
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'detail_layanan.dart';
-import 'filter_layanan.dart';
 
 /// ==========================================================================
 ///  MIGRACARE — Halaman Informasi Layanan Kesehatan (pencarian + filter)
+///  Sekarang membaca layanan dari Firestore (koleksi 'layanan') yang
+///  diinput admin. Kalau Firestore masih kosong, pakai data bawaan
+///  (daftarLayanan di bawah) supaya halaman tidak kosong.
 ///  File: lib/screens/informasi_layanan.dart
 /// ==========================================================================
 
@@ -24,6 +29,7 @@ class Layanan {
   const Layanan({
     required this.name,
     required this.location,
+    required this.distance,
     required this.rating,
     required this.reviews,
     required this.imagePath,
@@ -43,6 +49,7 @@ class Layanan {
 
   final String name;
   final String location;
+  final String distance;
   final double rating;
   final int reviews;
   final String imagePath;
@@ -63,6 +70,7 @@ const List<Layanan> daftarLayanan = [
     name: 'RS AL Huda Banyuwangi',
     category: 'Rumah Sakit',
     location: 'RS Al-Huda, Jl. Raya Gambiran No. 225 Genteng, Dusun Krajan II, Gambiran, Kec. Gambiran, Kabupaten Banyuwangi, Jawa Timur 68465',
+    distance: '± 3,2 km',
     rating: 4.7,
     reviews: 210,
     icon: Icons.local_hospital,
@@ -86,6 +94,7 @@ const List<Layanan> daftarLayanan = [
     name: 'RS. Jember Klinik',
     category: 'Rumah Sakit',
     location: 'Jl. Bedadung No.2, Kp. Using, Jemberlor, Kec. Patrang, Kabupaten Jember, Jawa Timur 68118',
+    distance: '± 12 km',
     rating: 4.8,
     reviews: 150,
     icon: Icons.local_hospital,
@@ -100,6 +109,7 @@ const List<Layanan> daftarLayanan = [
     name: 'RSUD Dr. Haryoto Lumajang',
     category: 'Rumah Sakit',
     location: 'Rumah Sakit Umum Daerah (RSUD) Dr. Haryoto, Jl. Basuki Rahmat No.5, Tompokersan, Kec. Lumajang, Kabupaten Lumajang, Jawa Timur 67311',
+    distance: '± 45 km',
     rating: 4.5,
     reviews: 142,
     icon: Icons.local_hospital,
@@ -113,6 +123,7 @@ const List<Layanan> daftarLayanan = [
     name: 'Apotek K-24',
     category: 'Apotek',
     location: 'Apotek K-24, Jl. Kalimantan No.11A, Krajan Timur, Sumbersari, Kec. Sumbersari, Kabupaten Jember, Jawa Timur 68121',
+    distance: '± 1,4 km',
     rating: 4.8,
     reviews: 68,
     icon: Icons.local_pharmacy,
@@ -128,6 +139,7 @@ const List<Layanan> daftarLayanan = [
     name: 'Apotek Sehat Jember',
     category: 'Apotek',
     location: 'Jember, Jawa Timur',
+    distance: '± 3,6 km',
     rating: 4.3,
     reviews: 120,
     icon: Icons.local_pharmacy,
@@ -140,6 +152,7 @@ const List<Layanan> daftarLayanan = [
     name: 'Klinik Pratama Sehat Bersama',
     category: 'Klinik',
     location: 'Banyuwangi, Jawa Timur',
+    distance: '± 4,5 km',
     rating: 4.9,
     reviews: 120,
     icon: Icons.medical_services_rounded,
@@ -154,6 +167,7 @@ const List<Layanan> daftarLayanan = [
     name: 'Laboratorium Klinik Prodia',
     category: 'Laboratorium',
     location: 'Banyuwangi, Jawa Timur',
+    distance: '± 2,8 km',
     rating: 4.7,
     reviews: 90,
     icon: Icons.science_rounded,
@@ -166,18 +180,73 @@ const List<Layanan> daftarLayanan = [
   ),
 ];
 
-class _FilterCategory {
-  const _FilterCategory(this.label, this.icon);
-  final String label;
-  final IconData icon;
+// ===================== JEMBATAN FIRESTORE → MODEL =========================
+
+/// Label kategori yang rapi dari jenis yang diisi admin di form layanan
+/// (admin menyimpan: RS / Klinik / Puskesmas / Apotek / Laboratorium).
+String _kategoriTampil(String jenis) {
+  switch (jenis) {
+    case 'RS':
+      return 'Rumah Sakit';
+    case 'Klinik':
+      return 'Klinik';
+    case 'Puskesmas':
+      return 'Puskesmas';
+    case 'Apotek':
+      return 'Apotek';
+    case 'Laboratorium':
+      return 'Laboratorium';
+    default:
+      return jenis.isEmpty ? 'Lainnya' : jenis;
+  }
 }
 
-const List<_FilterCategory> _kategoriFilters = [
-  _FilterCategory('Rumah Sakit', Icons.local_hospital_rounded),
-  _FilterCategory('Klinik', Icons.medical_services_rounded),
-  _FilterCategory('Apotek', Icons.local_pharmacy_rounded),
-  _FilterCategory('Laboratorium', Icons.science_rounded),
-];
+IconData _ikonKategori(String kategori) {
+  switch (kategori) {
+    case 'Rumah Sakit':
+      return Icons.local_hospital_rounded;
+    case 'Klinik':
+      return Icons.medical_services_rounded;
+    case 'Puskesmas':
+      return Icons.house_rounded;
+    case 'Apotek':
+      return Icons.local_pharmacy_rounded;
+    case 'Laboratorium':
+      return Icons.science_rounded;
+    default:
+      return Icons.medical_services_outlined;
+  }
+}
+
+/// Ubah satu dokumen Firestore (koleksi 'layanan') menjadi objek Layanan.
+Layanan _layananDariDoc(Map<String, dynamic> d) {
+  final kategori = _kategoriTampil((d['jenis'] ?? '').toString());
+  final jam = (d['jamBuka'] ?? '').toString();
+  final telepon = (d['telepon'] ?? '').toString();
+  final rating = d['rating'] is num ? (d['rating'] as num).toDouble() : 0.0;
+  final reviews = d['reviews'] is num ? (d['reviews'] as num).toInt() : 0;
+
+  return Layanan(
+    name: (d['nama'] ?? 'Tanpa nama').toString(),
+    category: kategori,
+    location: (d['alamat'] ?? '').toString(),
+    distance: '',
+    rating: rating,
+    reviews: reviews,
+    icon: _ikonKategori(kategori),
+    imagePath: '',
+    description: (d['deskripsi'] ?? '').toString(),
+    hoursShort: jam.isEmpty ? 'Belum diisi' : jam,
+    phone: telepon.isEmpty ? 'Belum tersedia' : telepon,
+    jamOperasional: jam.isEmpty
+        ? const {
+            'Senin - Jumat': '08.00 - 20.00',
+            'Sabtu': '08.00 - 14.00',
+            'Minggu': 'Tutup (IGD 24 jam)',
+          }
+        : {'Jam Buka': jam},
+  );
+}
 
 class InformasiLayananPage extends StatefulWidget {
   const InformasiLayananPage({super.key});
@@ -188,8 +257,7 @@ class InformasiLayananPage extends StatefulWidget {
 
 class _InformasiLayananPageState extends State<InformasiLayananPage> {
   String _query = '';
-  int _selectedKategori = 0; // default: Rumah Sakit (sesuai Figma)
-  FilterLayanan _filter = const FilterLayanan();
+  String _kategoriAktif = 'Semua';
 
   void _showSnack(String message) {
     ScaffoldMessenger.of(context)
@@ -208,188 +276,215 @@ class _InformasiLayananPageState extends State<InformasiLayananPage> {
 
   @override
   Widget build(BuildContext context) {
-    final kategoriAktif = _kategoriFilters[_selectedKategori].label;
-    final results = daftarLayanan.where((l) {
-      final cocokKategori = l.category == kategoriAktif;
-      final q = _query.trim().toLowerCase();
-      final cocokCari = q.isEmpty ||
-          l.name.toLowerCase().contains(q) ||
-          l.location.toLowerCase().contains(q);
-      return cocokKategori && cocokCari;
-    }).toList();
-
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-                        // ================= HEADER =================
-            Padding(
-              padding: const EdgeInsets.fromLTRB(8, 8, 8, 4),
-              child: Row(
-                children: [
-                  IconButton(
-                    onPressed: () => Navigator.pop(context),
-                    icon: const Icon(Icons.arrow_back_rounded),
-                    color: AppColors.darkBrown,
-                  ),
-                  const SizedBox(width: 4),
-                  const Expanded(
-                    child: Text(
-                      'Informasi Layanan Kesehatan',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.textDark,
-                      ),
-                    ),
-                  ),
-                  Stack(
-                    clipBehavior: Clip.none,
+        child: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+          stream: FirebaseFirestore.instance.collection('layanan').snapshots(),
+          builder: (context, snap) {
+            if (snap.hasError) {
+              return Center(
+                child: Text(
+                  'Gagal memuat layanan: ${snap.error}',
+                  style:
+                      const TextStyle(fontSize: 12, color: AppColors.textGrey),
+                  textAlign: TextAlign.center,
+                ),
+              );
+            }
+            if (snap.connectionState == ConnectionState.waiting) {
+              return const Center(child: CircularProgressIndicator());
+            }
+
+            // Data dari Firestore; kalau kosong pakai data bawaan
+            final dariFirestore = (snap.data?.docs ?? const [])
+                .map((d) => _layananDariDoc(d.data()))
+                .toList();
+            final semua =
+                dariFirestore.isNotEmpty ? dariFirestore : daftarLayanan;
+
+            final kategoriList = [
+              'Semua',
+              ...semua.map((l) => l.category).toSet(),
+            ];
+            if (!kategoriList.contains(_kategoriAktif)) {
+              _kategoriAktif = 'Semua';
+            }
+
+            final results = semua.where((l) {
+              final cocokKategori = _kategoriAktif == 'Semua' ||
+                  l.category == _kategoriAktif;
+              final q = _query.trim().toLowerCase();
+              final cocokCari = q.isEmpty ||
+                  l.name.toLowerCase().contains(q) ||
+                  l.location.toLowerCase().contains(q);
+              return cocokKategori && cocokCari;
+            }).toList();
+
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // ================= HEADER =================
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(8, 8, 8, 4),
+                  child: Row(
                     children: [
                       IconButton(
+                        onPressed: () => Navigator.pop(context),
+                        icon: const Icon(Icons.arrow_back_rounded),
+                        color: AppColors.darkBrown,
+                      ),
+                      const SizedBox(width: 4),
+                      const Expanded(
+                        child: Text(
+                          'Informasi Layanan Kesehatan',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.textDark,
+                          ),
+                        ),
+                      ),
+                      IconButton(
+                        onPressed: () =>
+                            _showSnack('Fitur filter lanjutan segera'),
                         icon: const Icon(Icons.filter_list_rounded),
                         color: AppColors.darkBrown,
-                        onPressed: () async {
-                          final hasil = await showFilterLayananSheet(context, _filter);
-                          if (hasil != null) {
-                            setState(() => _filter = hasil);
-                          }
-                        },
                       ),
-                      if (_filter.aktif)
-                        Positioned(
-                          right: 10,
-                          top: 10,
-                          child: Container(
-                            width: 8,
-                            height: 8,
-                            decoration: const BoxDecoration(
-                              color: Colors.red,
-                              shape: BoxShape.circle,
-                            ),
-                          ),
-                        ),
                     ],
                   ),
-                ],
-              ),
-            ),
+                ),
 
-            // ================= PENCARIAN =================
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
-              child: TextField(
-                onChanged: (value) => setState(() => _query = value),
-                style: const TextStyle(fontSize: 13),
-                decoration: InputDecoration(
-                  hintText: 'Cari rumah sakit, klinik, apotek, atau layanan...',
-                  hintStyle: const TextStyle(
-                      fontSize: 12, color: AppColors.textGrey),
-                  prefixIcon: const Icon(Icons.search_rounded,
-                      color: AppColors.textGrey),
-                  filled: true,
-                  fillColor: AppColors.surface,
-                  contentPadding: const EdgeInsets.symmetric(vertical: 12),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(color: AppColors.outline),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(color: AppColors.accentDark),
+                // ================= PENCARIAN =================
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+                  child: TextField(
+                    onChanged: (value) => setState(() => _query = value),
+                    style: const TextStyle(fontSize: 13),
+                    decoration: InputDecoration(
+                      hintText:
+                          'Cari rumah sakit, klinik, apotek, atau layanan...',
+                      hintStyle: const TextStyle(
+                          fontSize: 12, color: AppColors.textGrey),
+                      prefixIcon: const Icon(Icons.search_rounded,
+                          color: AppColors.textGrey),
+                      filled: true,
+                      fillColor: AppColors.surface,
+                      contentPadding:
+                          const EdgeInsets.symmetric(vertical: 12),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide:
+                            const BorderSide(color: AppColors.outline),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide:
+                            const BorderSide(color: AppColors.accentDark),
+                      ),
+                    ),
                   ),
                 ),
-              ),
-            ),
 
-            // ================= TAB KATEGORI =================
-            SizedBox(
-              height: 84,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                itemCount: _kategoriFilters.length,
-                separatorBuilder: (_, __) => const SizedBox(width: 10),
-                itemBuilder: (context, index) {
-                  final k = _kategoriFilters[index];
-                  final aktif = index == _selectedKategori;
-                  return GestureDetector(
-                    onTap: () => setState(() => _selectedKategori = index),
-                    child: Container(
-                      width: 72,
-                      decoration: BoxDecoration(
-                        color: aktif ? AppColors.accent : AppColors.surface,
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(
-                          color: aktif ? AppColors.accent : AppColors.outline,
-                        ),
-                      ),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(
-                            k.icon,
-                            size: 22,
+                // ================= TAB KATEGORI =================
+                SizedBox(
+                  height: 84,
+                  child: ListView.separated(
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    itemCount: kategoriList.length,
+                    separatorBuilder: (_, __) => const SizedBox(width: 10),
+                    itemBuilder: (context, index) {
+                      final k = kategoriList[index];
+                      final aktif = k == _kategoriAktif;
+                      return GestureDetector(
+                        onTap: () =>
+                            setState(() => _kategoriAktif = k),
+                        child: Container(
+                          width: 72,
+                          decoration: BoxDecoration(
                             color: aktif
-                                ? AppColors.darkBrown
-                                : AppColors.accentDark,
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            k.label,
-                            textAlign: TextAlign.center,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 10.5,
-                              fontWeight:
-                                  aktif ? FontWeight.w700 : FontWeight.w500,
+                                ? AppColors.accent
+                                : AppColors.surface,
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(
                               color: aktif
-                                  ? AppColors.darkBrown
-                                  : AppColors.textGrey,
+                                  ? AppColors.accent
+                                  : AppColors.outline,
                             ),
                           ),
-                        ],
-                      ),
-                    ),
-                  );
-                },
-              ),
-            ),
-
-            // ================= JUDUL LIST =================
-            const Padding(
-              padding: EdgeInsets.fromLTRB(20, 16, 20, 10),
-              child: Text(
-                'Rekomendasi Terdekat',
-                style: TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.textDark,
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(
+                                k == 'Semua'
+                                    ? Icons.apps_rounded
+                                    : _ikonKategori(k),
+                                size: 22,
+                                color: aktif
+                                    ? AppColors.darkBrown
+                                    : AppColors.accentDark,
+                              ),
+                              const SizedBox(height: 6),
+                              Text(
+                                k,
+                                textAlign: TextAlign.center,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 10.5,
+                                  fontWeight: aktif
+                                      ? FontWeight.w700
+                                      : FontWeight.w500,
+                                  color: aktif
+                                      ? AppColors.darkBrown
+                                      : AppColors.textGrey,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    },
+                  ),
                 ),
-              ),
-            ),
 
-            // ================= DAFTAR LAYANAN =================
-            Expanded(
-              child: results.isEmpty
-                  ? const Center(
-                      child: Text(
-                        'Layanan tidak ditemukan',
-                        style: TextStyle(color: AppColors.textGrey),
-                      ),
-                    )
-                  : ListView.separated(
-                      padding: const EdgeInsets.fromLTRB(0, 0, 0, 24),
-                      itemCount: results.length,
-                      separatorBuilder: (_, __) => const SizedBox(height: 12),
-                      itemBuilder: (context, index) =>
-                          _LayananCard(layanan: results[index]),
+                // ================= JUDUL LIST =================
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 10),
+                  child: Text(
+                    dariFirestore.isEmpty
+                        ? 'Rekomendasi Terdekat'
+                        : 'Daftar Layanan (${dariFirestore.length})',
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textDark,
                     ),
-            ),
-          ],
+                  ),
+                ),
+
+                // ================= DAFTAR LAYANAN =================
+                Expanded(
+                  child: results.isEmpty
+                      ? const Center(
+                          child: Text(
+                            'Layanan tidak ditemukan',
+                            style: TextStyle(color: AppColors.textGrey),
+                          ),
+                        )
+                      : ListView.separated(
+                          padding: const EdgeInsets.fromLTRB(0, 0, 0, 24),
+                          itemCount: results.length,
+                          separatorBuilder: (_, __) =>
+                              const SizedBox(height: 12),
+                          itemBuilder: (context, index) =>
+                              _LayananCard(layanan: results[index]),
+                        ),
+                ),
+              ],
+            );
+          },
         ),
       ),
     );
@@ -404,6 +499,8 @@ class _LayananCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final punyaRating = layanan.rating > 0;
+    final punyaJarak = layanan.distance.trim().isNotEmpty;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: GestureDetector(
@@ -474,22 +571,35 @@ class _LayananCard extends StatelessWidget {
                     const SizedBox(height: 6),
                     Row(
                       children: [
-                        const Icon(Icons.star_rounded,
-                            size: 15, color: Color(0xFFF2B01E)),
-                        const SizedBox(width: 3),
-                        Text(
-                          '${layanan.rating}',
-                          style: const TextStyle(
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.textDark,
+                        if (punyaRating) ...[
+                          const Icon(Icons.star_rounded,
+                              size: 15, color: Color(0xFFF2B01E)),
+                          const SizedBox(width: 3),
+                          Text(
+                            '${layanan.rating}',
+                            style: const TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.textDark,
+                            ),
                           ),
-                        ),
-                        Text(
-                          ' (${layanan.reviews} ulasan)',
-                          style: const TextStyle(
-                              fontSize: 10.5, color: AppColors.textGrey),
-                        ),
+                          Text(
+                            ' (${layanan.reviews} ulasan)',
+                            style: const TextStyle(
+                                fontSize: 10.5, color: AppColors.textGrey),
+                          ),
+                          const SizedBox(width: 8),
+                        ],
+                        if (punyaJarak) ...[
+                          const Icon(Icons.near_me_rounded,
+                              size: 12, color: AppColors.accentDark),
+                          const SizedBox(width: 3),
+                          Text(
+                            layanan.distance,
+                            style: const TextStyle(
+                                fontSize: 10.5, color: AppColors.textGrey),
+                          ),
+                        ],
                       ],
                     ),
                   ],
@@ -514,6 +624,22 @@ class _SmartImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (path.startsWith('data:image')) {
+      final base64Str = path.contains(',')
+          ? path.substring(path.indexOf(',') + 1)
+          : '';
+      return Stack(
+        fit: StackFit.expand,
+        children: [
+          _GradientPlaceholder(icon: icon),
+          Image.memory(
+            base64Decode(base64Str),
+            fit: BoxFit.cover,
+            errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+          ),
+        ],
+      );
+    }
     final candidates = [
       path,
       if (path.startsWith('http'))

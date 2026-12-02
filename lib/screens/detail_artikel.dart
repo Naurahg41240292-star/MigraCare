@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import '../models/artikel.dart';
 
@@ -223,16 +225,18 @@ class _ContentCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            bagian.heading.toUpperCase(),
-            style: const TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w800,
-              letterSpacing: 0.8,
-              color: _C.accentDark,
+          if (bagian.heading.isNotEmpty) ...[
+            Text(
+              bagian.heading.toUpperCase(),
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 0.8,
+                color: _C.accentDark,
+              ),
             ),
-          ),
-          const SizedBox(height: 10),
+            const SizedBox(height: 10),
+          ],
           for (var i = 0; i < bagian.paragraphs.length; i++) ...[
             Text(
               bagian.paragraphs[i],
@@ -298,6 +302,24 @@ class _ArticleImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Widget gambar;
+    if (url.startsWith('data:image')) {
+      // Gambar base64 (data URI) yang disimpan admin
+      final base64Str = url.contains(',')
+          ? url.substring(url.indexOf(',') + 1)
+          : '';
+      gambar = Image.memory(
+        base64Decode(base64Str),
+        fit: BoxFit.cover,
+        errorBuilder: (_, _, _) => const SizedBox.shrink(),
+      );
+    } else {
+      gambar = Image.network(
+        url,
+        fit: BoxFit.cover,
+        errorBuilder: (_, _, _) => const SizedBox.shrink(),
+      );
+    }
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -316,11 +338,7 @@ class _ArticleImage extends StatelessWidget {
             size: 44,
           ),
         ),
-        Image.network(
-          url,
-          fit: BoxFit.cover,
-          errorBuilder: (_, _, _) => const SizedBox.shrink(),
-        ),
+        gambar,
       ],
     );
   }

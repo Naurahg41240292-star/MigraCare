@@ -1,7 +1,7 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -225,11 +225,13 @@ class _AdminArtikelPageState extends State<AdminArtikelPage> {
         children: [
           ClipRRect(
             borderRadius: BorderRadius.circular(12),
-            child: gambar.isNotEmpty
-                ? Image.network(gambar,
-                    width: 64, height: 64, fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => _thumbKosong())
-                : _thumbKosong(),
+            child: SizedBox(
+              width: 64,
+              height: 64,
+              child: gambar.isNotEmpty
+                  ? _GambarDoc(url: gambar, fit: BoxFit.cover)
+                  : _thumbKosong(),
+            ),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -360,7 +362,9 @@ class _FormAdminArtikelState extends State<FormAdminArtikel> {
 
   Future<void> _pilihGambar() async {
     final x = await ImagePicker().pickImage(
-        source: ImageSource.gallery, imageQuality: 80, maxWidth: 1080);
+        source: ImageSource.gallery,
+        imageQuality: 65,
+        maxWidth: 800); // dikompres agar base64 muat di batas 1MB Firestore
     if (x != null) setState(() => _file = File(x.path));
   }
 
@@ -371,10 +375,11 @@ class _FormAdminArtikelState extends State<FormAdminArtikel> {
     try {
       String gambarUrl = _urlLama;
       if (_file != null) {
-        final ref = FirebaseStorage.instance
-            .ref('artikel/${DateTime.now().millisecondsSinceEpoch}.jpg');
-        final task = await ref.putFile(_file!);
-        gambarUrl = await task.ref.getDownloadURL();
+        // Simpan gambar sebagai base64 (data URI) langsung di Firestore.
+        // Tidak pakai Firebase Storage karena belum diaktifkan di projek ini
+        // (foto profil juga sudah pakai cara yang sama).
+        final bytes = await _file!.readAsBytes();
+        gambarUrl = 'data:image/jpeg;base64,${base64Encode(bytes)}';
       }
       final data = <String, dynamic>{
         'judul': _judul.text.trim(),
@@ -520,10 +525,7 @@ class _FormAdminArtikelState extends State<FormAdminArtikel> {
                     : _urlLama.isNotEmpty
                         ? ClipRRect(
                             borderRadius: BorderRadius.circular(16),
-                            child: Image.network(_urlLama,
-                                fit: BoxFit.cover, width: double.infinity,
-                                errorBuilder: (_, __, ___) =>
-                                    _placeholderUpload()))
+                            child: _GambarDoc(url: _urlLama, fit: BoxFit.cover))
                         : _placeholderUpload(),
               ),
             ),
@@ -575,4 +577,33 @@ class _FormAdminArtikelState extends State<FormAdminArtikel> {
               style: TextStyle(fontSize: 11, color: _W.textGrey)),
         ],
       );
+}
+
+// ================= GAMBAR FLEKSIBEL (BASE64 / URL) =================
+/// Menampilkan gambar dari data URI (base64, hasil simpan admin)
+/// atau dari URL http biasa (data lama). Anti-crash dengan errorBuilder.
+class _GambarDoc extends StatelessWidget {
+  const _GambarDoc({required this.url, this.fit = BoxFit.cover});
+
+  final String url;
+  final BoxFit fit;
+
+  @override
+  Widget build(BuildContext context) {
+    if (url.startsWith('data:image')) {
+      final base64Str = url.contains(',')
+          ? url.substring(url.indexOf(',') + 1)
+          : '';
+      return Image.memory(
+        base64Decode(base64Str),
+        fit: fit,
+        errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+      );
+    }
+    return Image.network(
+      url,
+      fit: fit,
+      errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+    );
+  }
 }
