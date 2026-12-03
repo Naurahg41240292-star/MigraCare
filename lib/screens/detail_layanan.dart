@@ -110,20 +110,32 @@ class _DetailLayananPageState extends State<DetailLayananPage> {
                     (e) => Padding(
                       padding: const EdgeInsets.only(bottom: 8),
                       child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(e.key,
+                          Expanded(
+                            flex: 1,
+                            child: Text(
+                              e.key,
                               style: const TextStyle(
-                                  fontSize: 13.5,
-                                  color: AppColors.textDark)),
-                          Text(
-                            e.value,
-                            style: TextStyle(
-                              fontSize: 13.5,
-                              fontWeight: FontWeight.w600,
-                              color: e.value.toLowerCase() == 'tutup'
-                                  ? Colors.redAccent
-                                  : AppColors.accentDark,
+                                fontSize: 13.5,
+                                color: AppColors.textDark,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            flex: 2,
+                            child: Text(
+                              e.value,
+                              textAlign: TextAlign.end,
+                              softWrap: true,
+                              style: TextStyle(
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.w600,
+                                color: e.value.toLowerCase() == 'tutup'
+                                    ? Colors.redAccent
+                                    : AppColors.accentDark,
+                              ),
                             ),
                           ),
                         ],
