@@ -7,8 +7,13 @@ import 'detail_artikel.dart';
 
 // =======================================================================
 // MIGRACARE — Halaman Daftar Artikel (pasien)
-// Sekarang membaca artikel langsung dari Firestore (koleksi 'artikel',
+// Membaca artikel langsung dari Firestore (koleksi 'artikel',
 // status 'published') — artikel yang dibuat admin langsung muncul di sini.
+//
+// Catatan revisi:
+// - Bagian pencarian ("Cari artikel...") dan filter kategori (chip)
+//   dihapus. Halaman sekarang hanya menampilkan daftar artikel
+//   terurut berdasarkan tanggal terbaru.
 // File: lib/screens/daftar_artikel.dart
 // =======================================================================
 
@@ -88,9 +93,6 @@ class DaftarArtikelPage extends StatefulWidget {
 }
 
 class _DaftarArtikelPageState extends State<DaftarArtikelPage> {
-  String _query = '';
-  String _activeCategory = 'Semua';
-
   void _bukaDetail(Artikel artikel) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
@@ -142,35 +144,14 @@ class _DaftarArtikelPageState extends State<DaftarArtikelPage> {
 
             if (semua.isEmpty) return _buildKosongFirestore();
 
-            final kategoriList = [
-              'Semua',
-              ...semua.map((a) => a.category).toSet(),
-            ];
-            if (!kategoriList.contains(_activeCategory)) {
-              _activeCategory = 'Semua';
-            }
-
-            final hasil = semua.where((artikel) {
-              final query = _query.trim().toLowerCase();
-              final cocokKategori = _activeCategory == 'Semua' ||
-                  artikel.category == _activeCategory;
-              final cocokPencarian = query.isEmpty ||
-                  artikel.title.toLowerCase().contains(query) ||
-                  artikel.subtitle.toLowerCase().contains(query) ||
-                  artikel.category.toLowerCase().contains(query);
-              return cocokKategori && cocokPencarian;
-            }).toList();
-
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 _buildHeader(),
-                _buildSearchField(),
-                _buildCategoryChips(kategoriList),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(20, 6, 20, 0),
                   child: Text(
-                    '${hasil.length} artikel',
+                    '${semua.length} artikel',
                     style: const TextStyle(
                       fontSize: 11,
                       color: _C.textGrey,
@@ -178,22 +159,20 @@ class _DaftarArtikelPageState extends State<DaftarArtikelPage> {
                   ),
                 ),
                 Expanded(
-                  child: hasil.isEmpty
-                      ? _buildEmptyState()
-                      : ListView.separated(
-                          padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-                          itemCount: hasil.length,
-                          separatorBuilder: (_, index) =>
-                              const SizedBox(height: 12),
-                          itemBuilder: (context, index) {
-                            final artikel = hasil[index];
+                  child: ListView.separated(
+                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+                    itemCount: semua.length,
+                    separatorBuilder: (_, index) =>
+                        const SizedBox(height: 12),
+                    itemBuilder: (context, index) {
+                      final artikel = semua[index];
 
-                            return _ArtikelListCard(
-                              artikel: artikel,
-                              onTap: () => _bukaDetail(artikel),
-                            );
-                          },
-                        ),
+                      return _ArtikelListCard(
+                        artikel: artikel,
+                        onTap: () => _bukaDetail(artikel),
+                      );
+                    },
+                  ),
                 ),
               ],
             );
@@ -283,148 +262,6 @@ class _DaftarArtikelPageState extends State<DaftarArtikelPage> {
             ),
           ),
         ],
-      ),
-    );
-  }
-
-  // ============================= PENCARIAN ================================
-
-  Widget _buildSearchField() {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 14, 20, 4),
-      child: TextField(
-        onChanged: (value) {
-          setState(() => _query = value);
-        },
-        style: const TextStyle(
-          fontSize: 13.5,
-          color: _C.textDark,
-        ),
-        decoration: InputDecoration(
-          hintText: 'Cari artikel...',
-          hintStyle: const TextStyle(
-            fontSize: 13.5,
-            color: _C.textGrey,
-          ),
-          prefixIcon: const Icon(
-            Icons.search_rounded,
-            color: _C.textGrey,
-            size: 22,
-          ),
-          suffixIcon: _query.isEmpty
-              ? null
-              : IconButton(
-                  tooltip: 'Hapus pencarian',
-                  padding: EdgeInsets.zero,
-                  icon: const Icon(
-                    Icons.close_rounded,
-                    size: 18,
-                    color: _C.textGrey,
-                  ),
-                  onPressed: () {
-                    setState(() => _query = '');
-                  },
-                ),
-          filled: true,
-          fillColor: _C.surface,
-          contentPadding: const EdgeInsets.symmetric(vertical: 12),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(14),
-            borderSide: const BorderSide(color: _C.outline),
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(14),
-            borderSide: const BorderSide(
-              color: _C.accentDark,
-              width: 1.2,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  // =========================== FILTER KATEGORI ============================
-
-  Widget _buildCategoryChips(List<String> kategoriList) {
-    return SizedBox(
-      height: 44,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(
-          horizontal: 20,
-          vertical: 6,
-        ),
-        itemCount: kategoriList.length,
-        separatorBuilder: (_, index) => const SizedBox(width: 8),
-        itemBuilder: (context, index) {
-          final kategori = kategoriList[index];
-          final aktif = kategori == _activeCategory;
-
-          return GestureDetector(
-            onTap: () {
-              setState(() => _activeCategory = kategori);
-            },
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14),
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: aktif ? _C.accent : _C.surface,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(
-                  color: aktif ? _C.accent : _C.outline,
-                ),
-              ),
-              child: Text(
-                kategori,
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: aktif ? _C.darkBrown : _C.textGrey,
-                ),
-              ),
-            ),
-          );
-        },
-      ),
-    );
-  }
-
-  // ============================== EMPTY STATE ==============================
-
-  Widget _buildEmptyState() {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(
-              Icons.search_off_rounded,
-              size: 56,
-              color: Color(0x669C948A),
-            ),
-            const SizedBox(height: 12),
-            const Text(
-              'Artikel tidak ditemukan',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.w700,
-                color: _C.textDark,
-              ),
-            ),
-            const SizedBox(height: 6),
-            const Text(
-              'Coba kata kunci atau kategori lain.',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 12.5,
-                color: _C.textGrey,
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }

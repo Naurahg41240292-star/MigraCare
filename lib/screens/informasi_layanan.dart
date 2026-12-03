@@ -9,6 +9,11 @@ import 'detail_layanan.dart';
 ///  Sekarang membaca layanan dari Firestore (koleksi 'layanan') yang
 ///  diinput admin. Kalau Firestore masih kosong, pakai data bawaan
 ///  (daftarLayanan di bawah) supaya halaman tidak kosong.
+///
+///  CATATAN SYNC (v2):
+///  - `streamLayanan()` dan `layananDariDoc()` sekarang PUBLIK supaya
+///    halaman Beranda bisa baca dari sumber yang sama → daftar layanan
+///    di Beranda selalu sinkron dengan halaman ini.
 ///  File: lib/screens/informasi_layanan.dart
 /// ==========================================================================
 
@@ -180,6 +185,30 @@ const List<Layanan> daftarLayanan = [
   ),
 ];
 
+// ===================== SUMBER DATA PUBLIK (DIPAKAI BERANDA) ================
+//
+//  streamLayanan() dan layananDariDoc() sengaja dibuat PUBIK agar halaman
+//  Beranda bisa baca persis dari sumber yang sama dengan halaman ini.
+//  Efeknya: daftar 3 kartu layanan di Beranda SELALU sinkron dengan
+//  daftar layanan di halaman Informasi Layanan (termasuk data dari
+//  Firestore yang diinput admin).
+
+/// Stream daftar layanan dari Firestore + fallback ke daftarLayanan.
+///
+/// Selalu memancarkan list non-kosong:
+/// - Kalau Firestore punya dokumen → pakai dokumen Firestore.
+/// - Kalau Firestore kosong/gagal → pakai daftarLayanan (data bawaan).
+Stream<List<Layanan>> streamLayanan() {
+  return FirebaseFirestore.instance
+      .collection('layanan')
+      .snapshots()
+      .map((snap) {
+    final dariFirestore =
+        snap.docs.map((d) => layananDariDoc(d.data())).toList();
+    return dariFirestore.isNotEmpty ? dariFirestore : daftarLayanan;
+  });
+}
+
 // ===================== JEMBATAN FIRESTORE → MODEL =========================
 
 /// Label kategori yang rapi dari jenis yang diisi admin di form layanan
@@ -219,7 +248,10 @@ IconData _ikonKategori(String kategori) {
 }
 
 /// Ubah satu dokumen Firestore (koleksi 'layanan') menjadi objek Layanan.
-Layanan _layananDariDoc(Map<String, dynamic> d) {
+///
+/// PUBIK supaya Beranda bisa pakai fungsi yang sama (hindari duplikasi
+/// logika konversi di dua tempat).
+Layanan layananDariDoc(Map<String, dynamic> d) {
   final kategori = _kategoriTampil((d['jenis'] ?? '').toString());
   final jam = (d['jamBuka'] ?? '').toString();
   final telepon = (d['telepon'] ?? '').toString();
@@ -279,15 +311,16 @@ class _InformasiLayananPageState extends State<InformasiLayananPage> {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
-        child: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
-          stream: FirebaseFirestore.instance.collection('layanan').snapshots(),
+        child: StreamBuilder<List<Layanan>>(
+          // Pakai sumber publik yang sama dengan Beranda.
+          stream: streamLayanan(),
           builder: (context, snap) {
             if (snap.hasError) {
               return Center(
                 child: Text(
                   'Gagal memuat layanan: ${snap.error}',
-                  style:
-                      const TextStyle(fontSize: 12, color: AppColors.textGrey),
+                  style: const TextStyle(
+                      fontSize: 12, color: AppColors.textGrey),
                   textAlign: TextAlign.center,
                 ),
               );
@@ -296,12 +329,9 @@ class _InformasiLayananPageState extends State<InformasiLayananPage> {
               return const Center(child: CircularProgressIndicator());
             }
 
-            // Data dari Firestore; kalau kosong pakai data bawaan
-            final dariFirestore = (snap.data?.docs ?? const [])
-                .map((d) => _layananDariDoc(d.data()))
-                .toList();
-            final semua =
-                dariFirestore.isNotEmpty ? dariFirestore : daftarLayanan;
+            // snap.data sudah di-fallback ke daftarLayanan di streamLayanan(),
+            // jadi di sini pasti non-null & non-kosong.
+            final semua = snap.data ?? daftarLayanan;
 
             final kategoriList = [
               'Semua',
@@ -312,14 +342,19 @@ class _InformasiLayananPageState extends State<InformasiLayananPage> {
             }
 
             final results = semua.where((l) {
-              final cocokKategori = _kategoriAktif == 'Semua' ||
-                  l.category == _kategoriAktif;
+              final cocokKategori =
+                  _kategoriAktif == 'Semua' || l.category == _kategoriAktif;
               final q = _query.trim().toLowerCase();
               final cocokCari = q.isEmpty ||
                   l.name.toLowerCase().contains(q) ||
                   l.location.toLowerCase().contains(q);
               return cocokKategori && cocokCari;
             }).toList();
+
+            // Tahu apakah data berasal dari Firestore atau bawaan.
+            final dariFirestore = snap.data != null &&
+                snap.data!.isNotEmpty &&
+                !identical(semua, daftarLayanan);
 
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -398,8 +433,7 @@ class _InformasiLayananPageState extends State<InformasiLayananPage> {
                       final k = kategoriList[index];
                       final aktif = k == _kategoriAktif;
                       return GestureDetector(
-                        onTap: () =>
-                            setState(() => _kategoriAktif = k),
+                        onTap: () => setState(() => _kategoriAktif = k),
                         child: Container(
                           width: 72,
                           decoration: BoxDecoration(
@@ -453,9 +487,9 @@ class _InformasiLayananPageState extends State<InformasiLayananPage> {
                 Padding(
                   padding: const EdgeInsets.fromLTRB(20, 16, 20, 10),
                   child: Text(
-                    dariFirestore.isEmpty
-                        ? 'Rekomendasi Terdekat'
-                        : 'Daftar Layanan (${dariFirestore.length})',
+                    dariFirestore
+                        ? 'Daftar Layanan (${semua.length})'
+                        : 'Rekomendasi Terdekat',
                     style: const TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w700,

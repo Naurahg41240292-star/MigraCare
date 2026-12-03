@@ -9,12 +9,22 @@ import 'pengingat_obat.dart';
 import '../models/obat.dart';
 import 'daftar_artikel.dart';
 import 'informasi_layanan.dart'
-    show InformasiLayananPage, daftarLayanan;
+    show InformasiLayananPage, daftarLayanan, Layanan, streamLayanan;
 import 'detail_layanan.dart' show DetailLayananPage;
 
 /// ==========================================================================
-///  MIGRACARE — Halaman Beranda (v14)
-///  Tombol khusus "Kelola Pengingat Obat" + kartu notifikasi (toggle)
+///  MIGRACARE — Halaman Beranda (v15)
+///  Tombol khusus "Kelola Pengingat Obat" + kartu notifikasi (toggle).
+///
+///  PERUBAHAN v15 — Sinkronisasi Informasi Layanan:
+///  - 3 kartu layanan di Beranda SEKARANG dibaca dari streamLayanan()
+///    (sumber yang sama persis dengan halaman Informasi Layanan).
+///    Artinya: kalau admin tambah/edit/hapus layanan di Firestore,
+///    Beranda langsung ikut update — gak ada lagi data hard-coded
+///    yang gak sinkron.
+///  - Klik kartu layanan LANGSUNG ke DetailLayananPage (gak push
+///    halaman list dulu). Nama kartu = nama di daftarLayanan, jadi
+///    selalu ketemu detailnya.
 ///  File: lib/screens/beranda.dart
 /// ==========================================================================
 
@@ -73,39 +83,6 @@ class _BerandaPageState extends State<BerandaPage> {
     if (mounted) setState(() {});
   }
 
-  static const List<_Service> _services = [
-    _Service(
-      name: 'RS AL Huda Banyuwangi',
-      location: 'RS Al-Huda, Jl. Raya Gambiran No. 225 Genteng, Dusun Krajan II, Gambiran, Kec. Gambiran, Kabupaten Banyuwangi, Jawa Timur 68465',
-      distance: '± 3,2 km',
-      rating: 4.7,
-      reviews: 210,
-      icon: Icons.local_hospital,
-      imagePath:
-          'https://images.unsplash.com/photo-1586773860418-d37222d8fce3?auto=format&fit=crop&w=600&q=60',
-    ),
-    _Service(
-      name: 'RS. Jember Klinik',
-      location: 'Jl. Bedadung No.2, Kp. Using, Jemberlor, Kec. Patrang, Kabupaten Jember, Jawa Timur 68118',
-      distance: '± 12 km',
-      rating: 4.8,
-      reviews: 150,
-      icon: Icons.local_hospital,
-      imagePath:
-          'https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0a?auto=format&fit=crop&w=600&q=60',
-    ),
-    _Service(
-      name: 'Apotek K-24, Jl. Kalimantan',
-      location: 'Banyuwangi, Jawa Timur',
-      distance: '± 1,4 km',
-      rating: 4.8,
-      reviews: 68,
-      icon: Icons.local_pharmacy,
-      imagePath:
-          'https://images.unsplash.com/photo-1587854692152-cbe660dbde88?auto=format&fit=crop&w=600&q=60',
-    ),
-  ];
-
   void _showSnack(String message) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
@@ -131,18 +108,17 @@ class _BerandaPageState extends State<BerandaPage> {
     }
   }
 
-  void _bukaDetailLayanan(_Service service) {
+  /// Klik kartu layanan di Beranda → LANGSUNG ke halaman detail layanan
+  /// yang dipilih. Gak ada lagi push halaman list di tengah.
+  ///
+  /// Karena `layanan` sudah berupa objek Layanan utuh (dari streamLayanan),
+  /// kita tinggal teruskan ke DetailLayananPage.
+  void _bukaDetailLayanan(Layanan layanan) {
     Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => const InformasiLayananPage()),
+      MaterialPageRoute(
+        builder: (_) => DetailLayananPage(layanan: layanan),
+      ),
     );
-    final match = daftarLayanan.where((l) => l.name == service.name).toList();
-    if (match.isNotEmpty) {
-      Navigator.of(context).push(
-        MaterialPageRoute(
-          builder: (_) => DetailLayananPage(layanan: match.first),
-        ),
-      );
-    }
   }
 
   Future<void> _bukaPengingatObat() async {
@@ -388,7 +364,9 @@ class _BerandaPageState extends State<BerandaPage> {
               _AiMigraineBanner(onMulaiSkrining: _bukaSkrining),
               const SizedBox(height: 24),
 
-              // ---------- INFORMASI LAYANAN ----------
+              // ---------- INFORMASI LAYANAN (SINKRON) ----------
+              // Sekarang baca dari streamLayanan() — sumber yang sama
+              // dengan halaman Informasi Layanan. Ambil 3 teratas.
               _SectionHeader(
                 title: 'Informasi Layanan',
                 onSeeAll: () {
@@ -399,7 +377,9 @@ class _BerandaPageState extends State<BerandaPage> {
                 },
               ),
               const SizedBox(height: 12),
-              _ServiceList(services: _services, onCardTap: _bukaDetailLayanan),
+              _LayananBeranda(
+                onCardTap: _bukaDetailLayanan,
+              ),
               const SizedBox(height: 24),
 
               // ---------- PENGINGAT OBAT ----------
@@ -621,25 +601,56 @@ class _SectionHeader extends StatelessWidget {
   }
 }
 
-// ============================ DAFTAR LAYANAN ===============================
-class _ServiceList extends StatelessWidget {
-  const _ServiceList({required this.services, required this.onCardTap});
+// ===========================================================================
+//  LAYANAN BERANDA — preview 3 kartu dari streamLayanan().
+//  Sumber SAMA dengan halaman Informasi Layanan, jadi selalu sinkron.
+// ===========================================================================
+class _LayananBeranda extends StatelessWidget {
+  const _LayananBeranda({required this.onCardTap});
 
-  final List<_Service> services;
-  final ValueChanged<_Service> onCardTap;
+  /// Dipanggil saat salah satu kartu layanan di-tap.
+  /// Menerima objek Layanan utuh (siap diteruskan ke DetailLayananPage).
+  final ValueChanged<Layanan> onCardTap;
 
+  @override
+  Widget build(BuildContext context) {
+    return StreamBuilder<List<Layanan>>(
+      stream: streamLayanan(),
+      builder: (context, snap) {
+        // Loading: tampilkan skeleton ringan biar tinggi konsisten.
+        if (snap.connectionState == ConnectionState.waiting) {
+          return _SkeletonRow();
+        }
+        // Error / kosong: fallback aman ke daftarLayanan (3 teratas).
+        final semua = (snap.hasData && snap.data!.isNotEmpty)
+            ? snap.data!
+            : daftarLayanan;
+        final top3 = semua.take(3).toList(growable: false);
+        return _LayananRow(layanan: top3, onCardTap: onCardTap);
+      },
+    );
+  }
+}
+
+class _SkeletonRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
+      physics: const NeverScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(20, 4, 20, 10),
       child: Row(
         children: [
-          for (int i = 0; i < services.length; i++) ...[
+          for (int i = 0; i < 3; i++) ...[
             if (i > 0) const SizedBox(width: 12),
-            _ServiceCard(
-              service: services[i],
-              onTap: () => onCardTap(services[i]),
+            Container(
+              width: 180,
+              height: 195,
+              decoration: BoxDecoration(
+                color: AppColors.surface,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: AppColors.outline),
+              ),
             ),
           ],
         ],
@@ -648,14 +659,53 @@ class _ServiceList extends StatelessWidget {
   }
 }
 
-class _ServiceCard extends StatelessWidget {
-  const _ServiceCard({required this.service, required this.onTap});
+class _LayananRow extends StatelessWidget {
+  const _LayananRow({required this.layanan, required this.onCardTap});
 
-  final _Service service;
+  final List<Layanan> layanan;
+  final ValueChanged<Layanan> onCardTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.fromLTRB(20, 4, 20, 10),
+      child: Row(
+        children: [
+          for (int i = 0; i < layanan.length; i++) ...[
+            if (i > 0) const SizedBox(width: 12),
+            _LayananCard(
+              layanan: layanan[i],
+              onTap: () => onCardTap(layanan[i]),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Kartu layanan vertikal (gambar di atas, info di bawah) untuk Beranda.
+/// Memakai objek Layanan langsung — field-nya sudah lengkap
+/// (name, location, distance, rating, reviews, icon, imagePath).
+class _LayananCard extends StatelessWidget {
+  const _LayananCard({required this.layanan, required this.onTap});
+
+  final Layanan layanan;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
+    // Teks sekunder: gabungkan jarak (kalau ada) + lokasi.
+    final punyaJarak = layanan.distance.trim().isNotEmpty;
+    final sekunder = punyaJarak
+        ? '${layanan.distance} • ${layanan.location}'
+        : (layanan.location.isEmpty ? layanan.category : layanan.location);
+
+    // Rating hanya ditampilkan kalau > 0 (layanan dari Firestore
+    // mungkin belum punya rating).
+    final punyaRating = layanan.rating > 0;
+
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -682,7 +732,7 @@ class _ServiceCard extends StatelessWidget {
                 height: 84,
                 width: double.infinity,
                 child:
-                    _SmartImage(path: service.imagePath, icon: service.icon),
+                    _SmartImage(path: layanan.imagePath, icon: layanan.icon),
               ),
               Expanded(
                 child: Padding(
@@ -691,7 +741,7 @@ class _ServiceCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        service.name,
+                        layanan.name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
@@ -702,38 +752,59 @@ class _ServiceCard extends StatelessWidget {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        '${service.distance} • ${service.location}',
+                        sekunder,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                             fontSize: 11, color: AppColors.textGrey),
                       ),
                       const Spacer(),
-                      Row(
-                        children: [
-                          const Icon(
-                            Icons.star_rounded,
-                            size: 17,
-                            color: Color(0xFFF2B01E),
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            '${service.rating}',
-                            style: const TextStyle(
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.textDark,
+                      if (punyaRating)
+                        Row(
+                          children: [
+                            const Icon(
+                              Icons.star_rounded,
+                              size: 17,
+                              color: Color(0xFFF2B01E),
                             ),
-                          ),
-                          Text(
-                            '  (${service.reviews} ulasan)',
-                            style: const TextStyle(
-                              fontSize: 11,
-                              color: AppColors.textGrey,
+                            const SizedBox(width: 4),
+                            Text(
+                              '${layanan.rating}',
+                              style: const TextStyle(
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.textDark,
+                              ),
                             ),
-                          ),
-                        ],
-                      ),
+                            Text(
+                              '  (${layanan.reviews} ulasan)',
+                              style: const TextStyle(
+                                fontSize: 11,
+                                color: AppColors.textGrey,
+                              ),
+                            ),
+                          ],
+                        )
+                      else
+                        Row(
+                          children: [
+                            Icon(Icons.location_on_rounded,
+                                size: 14, color: AppColors.accentDark),
+                            const SizedBox(width: 4),
+                            Flexible(
+                              child: Text(
+                                layanan.category,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.accentDark,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                     ],
                   ),
                 ),
@@ -860,7 +931,7 @@ class _ArticleCard extends StatelessWidget {
   }
 }
 
-// ============================ HELPER & MODEL ===============================
+// ============================ HELPER GAMBAR ===============================
 class _SmartImage extends StatelessWidget {
   const _SmartImage({required this.path, required this.icon});
 
@@ -929,26 +1000,6 @@ class _GradientPlaceholder extends StatelessWidget {
       child: Icon(icon, color: Color(0xFFB99B6B), size: 34),
     );
   }
-}
-
-class _Service {
-  const _Service({
-    required this.name,
-    required this.location,
-    required this.distance,
-    required this.rating,
-    required this.reviews,
-    required this.icon,
-    required this.imagePath,
-  });
-
-  final String name;
-  final String location;
-  final String distance;
-  final double rating;
-  final int reviews;
-  final IconData icon;
-  final String imagePath;
 }
 
 // ===========================================================================

@@ -6,6 +6,14 @@ import '../models/artikel.dart';
 /// =======================================================================
 ///  MIGRACARE — Halaman Detail Artikel
 ///  File: lib/screens/detail_artikel.dart
+///
+///  Revisi:
+///  - Layout gambar + kartu judul diubah dari Stack (overlap) menjadi
+///    Column terpisah → gambar artikel sekarang FULL kelihatan, gak
+///    ketutup kartu judul lagi.
+///  - _ArticleImage diperbaiki: handle URL kosong, loadingBuilder untuk
+///    gambar network, placeholder fallback yang jelas muncul, dan fix
+///    syntax errorBuilder (_, _, _) -> (_, __, ___).
 /// =======================================================================
 
 /// Palet warna (salinan dari beranda.dart — nanti bisa dipindah ke file tema)
@@ -26,21 +34,6 @@ class DetailArtikelPage extends StatelessWidget {
 
   final Artikel artikel;
 
-  void _showSnack(BuildContext context, String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(message),
-          behavior: SnackBarBehavior.floating,
-          backgroundColor: _C.darkBrown,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(10),
-          ),
-        ),
-      );
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -52,52 +45,31 @@ class DetailArtikelPage extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // ---------------- Tombol atas: kembali & bagikan --------------
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  IconButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    icon: const Icon(
-                      Icons.arrow_back_rounded,
-                      color: _C.darkBrown,
-                      size: 26,
-                    ),
-                  ),
-                  IconButton(
-                    onPressed: () =>
-                        _showSnack(context, 'Fitur bagikan segera hadir 😊'),
-                    icon: const Icon(
-                      Icons.ios_share_rounded,
-                      color: _C.darkBrown,
-                      size: 24,
-                    ),
-                  ),
-                ],
+              // ---------------- Tombol atas: kembali -----------------------
+              IconButton(
+                onPressed: () => Navigator.of(context).pop(),
+                icon: const Icon(
+                  Icons.arrow_back_rounded,
+                  color: _C.darkBrown,
+                  size: 26,
+                ),
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: 8),
 
-              // ---------------- Gambar + kartu judul ------------------------
-              Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(24),
-                    child: SizedBox(
-                      height: 240,
-                      width: double.infinity,
-                      child: _ArticleImage(url: artikel.imageUrl),
-                    ),
-                  ),
-                  Positioned(
-                    left: 0,
-                    right: 0,
-                    bottom: -34,
-                    child: _TitleCard(artikel: artikel),
-                  ),
-                ],
+              // ---------------- Gambar artikel (FULL kelihatan) -------------
+              ClipRRect(
+                borderRadius: BorderRadius.circular(20),
+                child: SizedBox(
+                  height: 220,
+                  width: double.infinity,
+                  child: _ArticleImage(url: artikel.imageUrl),
+                ),
               ),
-              const SizedBox(height: 54),
+              const SizedBox(height: 14),
+
+              // ---------------- Kartu judul (di bawah gambar) ---------------
+              _TitleCard(artikel: artikel),
+              const SizedBox(height: 16),
 
               // ---------------- Isi artikel per bagian ----------------------
               for (final bagian in artikel.sections) ...[
@@ -111,11 +83,6 @@ class DetailArtikelPage extends StatelessWidget {
             ],
           ),
         ),
-      ),
-      bottomNavigationBar: _BottomNavBar(
-        onHomeTap: () => Navigator.of(context).pop(),
-        onOtherTap: (label) =>
-            _showSnack(context, 'Halaman $label belum tersedia'),
       ),
     );
   }
@@ -132,6 +99,7 @@ class _TitleCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
+      width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: _C.surface,
@@ -293,7 +261,16 @@ class _NoteBox extends StatelessWidget {
 }
 
 // ===========================================================================
-//  GAMBAR ARTIKEL (anti-kosong)
+//  GAMBAR ARTIKEL (anti-kosong, robust)
+//
+//  Strategi render:
+//  1. Placeholder (gradient beige + ikon + label) SELALU dirender di
+//     lapisan paling bawah Stack — jadi kalau gambar belum load / gagal /
+//     URL kosong, placeholder pasti muncul (gak lagi tembus ke bg cream).
+//  2. Gambar asli dirender di lapisan atas. Selama loading, tampilkan
+//     SizedBox.shrink() (transparan) supaya placeholder kelihatan.
+//  3. URL kosong / data URI rusak → langsung return SizedBox.shrink(),
+//     placeholder yang tampil.
 // ===========================================================================
 class _ArticleImage extends StatelessWidget {
   const _ArticleImage({required this.url});
@@ -302,102 +279,109 @@ class _ArticleImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget gambar;
-    if (url.startsWith('data:image')) {
-      // Gambar base64 (data URI) yang disimpan admin
-      final base64Str = url.contains(',')
-          ? url.substring(url.indexOf(',') + 1)
-          : '';
-      gambar = Image.memory(
-        base64Decode(base64Str),
-        fit: BoxFit.cover,
-        errorBuilder: (_, _, _) => const SizedBox.shrink(),
-      );
-    } else {
-      gambar = Image.network(
-        url,
-        fit: BoxFit.cover,
-        errorBuilder: (_, _, _) => const SizedBox.shrink(),
-      );
-    }
     return Stack(
       fit: StackFit.expand,
       children: [
-        Container(
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [Color(0xFFEFE3CF), Color(0xFFE0CDAF)],
-            ),
-          ),
-          alignment: Alignment.center,
-          child: const Icon(
+        // Lapisan placeholder — SELALU ada sebagai fallback.
+        const _ImagePlaceholder(),
+
+        // Lapisan gambar asli (transparan selama loading / saat error /
+        // saat URL kosong, supaya placeholder di bawah kelihatan).
+        _buildImage(),
+      ],
+    );
+  }
+
+  Widget _buildImage() {
+    // URL kosong → gak ada yang bisa dimuat, biarkan placeholder tampil.
+    if (url.isEmpty) return const SizedBox.shrink();
+
+    // Gambar base64 (data URI) — biasanya dari upload admin.
+    if (url.startsWith('data:image')) {
+      final commaIdx = url.indexOf(',');
+      if (commaIdx < 0 || commaIdx == url.length - 1) {
+        return const SizedBox.shrink(); // data URI tanpa payload
+      }
+      try {
+        final bytes = base64Decode(url.substring(commaIdx + 1));
+        if (bytes.isEmpty) return const SizedBox.shrink();
+        return Image.memory(
+          bytes,
+          fit: BoxFit.cover,
+          gaplessPlayback: true,
+          errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+        );
+      } catch (_) {
+        // base64 rusak → biarkan placeholder tampil.
+        return const SizedBox.shrink();
+      }
+    }
+
+    // URL http(s) — gambar dari internet.
+    if (url.startsWith('http://') || url.startsWith('https://')) {
+      return Image.network(
+        url,
+        fit: BoxFit.cover,
+        gaplessPlayback: true,
+        // Selama loading, tampilkan transparan supaya placeholder
+        // di bawah kelihatan (bukan blank putih).
+        loadingBuilder: (context, child, loadingProgress) {
+          if (loadingProgress == null) return child; // selesai load
+          return const SizedBox.shrink();
+        },
+        errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+      );
+    }
+
+    // Skema URL lain yang gak dikenali → placeholder.
+    return const SizedBox.shrink();
+  }
+}
+
+// ===========================================================================
+//  PLACEHOLDER GAMBAR — fallback yang JELAS muncul
+//  Gradient beige + ikon health + label, supaya pengguna tahu itu area
+//  gambar (bukan area kosong yang tembus ke background halaman).
+// ===========================================================================
+class _ImagePlaceholder extends StatelessWidget {
+  const _ImagePlaceholder();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFFEFE3CF), Color(0xFFE0CDAF)],
+        ),
+      ),
+      alignment: Alignment.center,
+      child: const Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
             Icons.health_and_safety_rounded,
             color: Color(0xFFB99B6B),
             size: 44,
           ),
-        ),
-        gambar,
-      ],
+          SizedBox(height: 8),
+          Text(
+            'Memuat gambar artikel...',
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+              color: Color(0xFF8A6B3E),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
 
 // ===========================================================================
-//  BOTTOM NAV
+//  BOTTOM NAV — dihapus sesuai permintaan revisi.
+//  (Tombol back panah kiri di header tetap tersedia untuk navigasi balik.)
 // ===========================================================================
-class _BottomNavBar extends StatelessWidget {
-  const _BottomNavBar({required this.onHomeTap, required this.onOtherTap});
-
-  final VoidCallback onHomeTap;
-  final ValueChanged<String> onOtherTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return BottomNavigationBar(
-      currentIndex: 0,
-      onTap: (index) {
-        const labels = ['Beranda', 'Skrining', 'Riwayat', 'Pengingat', 'Profil'];
-        if (index == 0) {
-          onHomeTap();
-        } else {
-          onOtherTap(labels[index]);
-        }
-      },
-      type: BottomNavigationBarType.fixed,
-      backgroundColor: Colors.white,
-      selectedItemColor: _C.accentDark,
-      unselectedItemColor: const Color(0xFFB9B2A8),
-      selectedFontSize: 11.5,
-      unselectedFontSize: 11.5,
-      elevation: 12,
-      items: const [
-        BottomNavigationBarItem(
-          icon: Icon(Icons.home_outlined),
-          activeIcon: Icon(Icons.home_rounded),
-          label: 'Beranda',
-        ),
-        BottomNavigationBarItem(
-          icon: Icon(Icons.fact_check_outlined),
-          activeIcon: Icon(Icons.fact_check_rounded),
-          label: 'Skrining',
-        ),
-        BottomNavigationBarItem(
-          icon: Icon(Icons.history_rounded),
-          label: 'Riwayat',
-        ),
-        BottomNavigationBarItem(
-          icon: Icon(Icons.medication_outlined),
-          activeIcon: Icon(Icons.medication_rounded),
-          label: 'Pengingat',
-        ),
-        BottomNavigationBarItem(
-          icon: Icon(Icons.person_outline_rounded),
-          activeIcon: Icon(Icons.person_rounded),
-          label: 'Profil',
-        ),
-      ],
-    );
-  }
-}
