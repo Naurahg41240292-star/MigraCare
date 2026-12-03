@@ -1,4 +1,6 @@
+
 import 'package:flutter/material.dart';
+
 import 'beranda.dart' hide AppColors;
 import 'konsultasi.dart';
 import 'skrining.dart';
@@ -7,7 +9,8 @@ import '../theme.dart';
 import 'profil.dart' hide AppColors;
 
 /// Shell utama — SATU-SATUNYA pemilik bottom nav.
-/// Semua tab tinggal di dalam IndexedStack, nav tidak pernah berpindah.
+/// Semua tab tinggal di dalam IndexedStack,
+/// sehingga state setiap halaman tetap terjaga.
 class HalamanUtama extends StatefulWidget {
   const HalamanUtama({super.key});
 
@@ -18,8 +21,13 @@ class HalamanUtama extends StatefulWidget {
 class _HalamanUtamaState extends State<HalamanUtama> {
   int _index = 0;
 
+  // Pindah tab
   void _pindahTab(int i) {
-    setState(() => _index = i);
+    if (i < 0 || i > 4) return;
+
+    setState(() {
+      _index = i;
+    });
   }
 
   @override
@@ -51,12 +59,13 @@ class _HalamanUtamaState extends State<HalamanUtama> {
           ),
 
           // TAB 4 — PROFIL
-ProfilPage(
-  onKembali: () => _pindahTab(0),
-),
+          ProfilPage(
+            onKembali: () => _pindahTab(0),
+          ),
         ],
       ),
 
+      // BOTTOM NAVIGATION
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _index,
         onTap: _pindahTab,
@@ -97,4 +106,3 @@ ProfilPage(
     );
   }
 }
-

@@ -5,7 +5,7 @@ import '../services/screening_service.dart';
 import '../utils/penjelasan_migrain.dart';
 
 /// Halaman hasil analisis AI skrining migrain
-/// ✅ [REVISI DOSEN] tiap hasil diberi PENJELASAN makna + KESIMPULAN +
+/// tiap hasil diberi PENJELASAN makna + KESIMPULAN +
 /// REKOMENDASI. Sumber data: lib/utils/penjelasan_migrain.dart
 /// (dipakai bersama halaman Detail Skrining biar konsisten)
 class HasilAnalisisPage extends StatelessWidget {
