@@ -11,7 +11,8 @@ import '../../services/profil_service.dart';
 
 /// ==========================================================================
 ///  MIGRACARE — Halaman Masuk (Login)
-///  File: lib/screens/masuk.dart
+///  File: lib/screens/auth/masuk.dart
+///  Login email/password + Google (login & daftar: semua akun Google bisa)
 /// ==========================================================================
 
 abstract class _Mk {
@@ -119,12 +120,26 @@ class _MasukPageState extends State<MasukPage> {
     }
   }
 
+  /// --------------------------------------------------------------------
+  ///  MASUK DENGAN GOOGLE
+  ///  Semua akun Google bisa dipakai (login + daftar sekaligus):
+  ///  - Sudah pernah daftar         -> langsung masuk.
+  ///  - Belum pernah daftar         -> otomatis DIDAFTARKAN, lalu
+  ///    diarahkan ke LengkapiProfil untuk melengkapi data.
+  ///  - Daftar pakai email+password -> diminta password sekali untuk
+  ///    menghubungkan akun Google, lalu masuk.
+  ///  - GoogleSignIn().signOut() dipanggil dulu supaya dialog "pilih akun"
+  ///    SELALU muncul, jadi pengguna bisa memilih akun Google-nya.
+  /// --------------------------------------------------------------------
   Future<void> _masukDenganGoogle() async {
     setState(() => _loading = true);
     try {
+      // Bersihkan sesi Google lama agar pemilih akun selalu muncul
+      await GoogleSignIn().signOut();
+
       final googleUser = await GoogleSignIn().signIn();
       if (googleUser == null) {
-        setState(() => _loading = false);
+        // Pengguna batal memilih akun -> batalkan saja
         return;
       }
       final googleAuth = await googleUser.authentication;
@@ -134,16 +149,154 @@ class _MasukPageState extends State<MasukPage> {
         idToken: googleAuth.idToken,
       );
 
-      await FirebaseAuth.instance.signInWithCredential(credential);
+      final hasil =
+          await FirebaseAuth.instance.signInWithCredential(credential);
+
+      // << SATU-SATUNYA YANG DIUBAH: akun Google baru tidak ditolak lagi.
+      // Kalau akun ini baru (belum pernah daftar), dianggap langsung
+      // BERHASIL DAFTAR -> tampil sambutan, lalu lanjut ke LengkapiProfil.
+      final akunBaru = hasil.additionalUserInfo?.isNewUser ?? false;
+      if (akunBaru) {
+        if (!mounted) return;
+        _showSnack('Pendaftaran berhasil! Selamat datang di MigraCare.');
+      }
+
       if (!mounted) return;
       await _arahkanSesuaiRole();
     } on FirebaseAuthException catch (e) {
-      if (mounted) _showSnack('Gagal masuk dengan Google (${e.code})');
+      if (!mounted) return;
+      if (e.code == 'account-exists-with-different-credential' &&
+          e.email != null &&
+          e.credential != null) {
+        // Email Google ini pernah DAFTAR pakai email + password.
+        // Minta password sekali untuk menghubungkan akun Google-nya.
+        await _tautkanDenganPassword(e.email!, e.credential!);
+      } else if (e.code == 'account-exists-with-different-credential') {
+        _showSnack('Email Google ini sudah terdaftar dengan password. '
+            'Silakan masuk menggunakan email & password.');
+      } else {
+        _showSnack('Gagal masuk dengan Google (${e.code})');
+      }
     } catch (e) {
       if (mounted) _showSnack('ERROR: $e');
     } finally {
       if (mounted) setState(() => _loading = false);
     }
+  }
+
+  /// Dialog: pengguna memasukkan password akun lama (yang daftar pakai
+  /// email+password) supaya akun Google bisa dihubungkan ke akun itu.
+  /// Setelah berhasil dihubungkan sekali, login Google berikutnya langsung masuk.
+  Future<void> _tautkanDenganPassword(
+      String email, AuthCredential googleCred) async {
+    final passwordC = TextEditingController();
+    bool proses = false;
+    String? error;
+
+    await showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) => AlertDialog(
+          backgroundColor: Colors.white,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          title: const Text('Satu Langkah Lagi',
+              style: TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w800,
+                  color: _Mk.textDark)),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Email $email sudah terdaftar pakai password.\n'
+                'Masukkan password untuk menghubungkan akun Google ini, '
+                'biar selanjutnya bisa langsung masuk dengan Google.',
+                style:
+                    const TextStyle(fontSize: 12.5, color: _Mk.textDark),
+              ),
+              const SizedBox(height: 14),
+              TextField(
+                controller: passwordC,
+                obscureText: true,
+                style: const TextStyle(fontSize: 13, color: _Mk.textDark),
+                decoration: _inputDecoration('Password akun kamu'),
+              ),
+              if (error != null) ...[
+                const SizedBox(height: 10),
+                Text(error!,
+                    style: const TextStyle(
+                        fontSize: 12, color: Color(0xFFC0392B))),
+              ],
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: proses ? null : () => Navigator.of(ctx).pop(),
+              child:
+                  const Text('Batal', style: TextStyle(color: _Mk.textGrey)),
+            ),
+            ElevatedButton(
+              onPressed: proses
+                  ? null
+                  : () async {
+                      if (passwordC.text.isEmpty) {
+                        setDialogState(() => error = 'Password wajib diisi');
+                        return;
+                      }
+                      setDialogState(() {
+                        proses = true;
+                        error = null;
+                      });
+                      try {
+                        final userCred = await FirebaseAuth.instance
+                            .signInWithEmailAndPassword(
+                          email: email,
+                          password: passwordC.text,
+                        );
+                        await userCred.user?.linkWithCredential(googleCred);
+                        if (ctx.mounted) Navigator.of(ctx).pop();
+                        if (!mounted) return;
+                        await _arahkanSesuaiRole();
+                      } on FirebaseAuthException catch (e) {
+                        setDialogState(() {
+                          proses = false;
+                          error = (e.code == 'wrong-password' ||
+                                  e.code == 'invalid-credential')
+                              ? 'Password salah, coba lagi.'
+                              : 'Gagal (${e.code}), coba lagi.';
+                        });
+                      } catch (_) {
+                        setDialogState(() {
+                          proses = false;
+                          error = 'Terjadi kesalahan, coba lagi.';
+                        });
+                      }
+                    },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: _Mk.button,
+                foregroundColor: Colors.white,
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10)),
+              ),
+              child: proses
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(
+                          strokeWidth: 2, color: Colors.white))
+                  : const Text('Hubungkan & Masuk',
+                      style: TextStyle(
+                          fontSize: 13, fontWeight: FontWeight.w700)),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    passwordC.dispose();
   }
 
   @override

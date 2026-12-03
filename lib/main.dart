@@ -1,17 +1,27 @@
+import 'package:firebase_app_check/firebase_app_check.dart';
+
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_app_check/firebase_app_check.dart';
+
 import 'firebase_options.dart';
 import 'screens/auth/splash.dart';
 import 'screens/alarm_screen.dart';
 import 'services/notifikasi_service.dart';
 
-final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
+final GlobalKey<NavigatorState> navigatorKey =
+    GlobalKey<NavigatorState>();
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
+  );
+
+  // Firebase App Check
+  await FirebaseAppCheck.instance.activate(
+    androidProvider: AndroidProvider.debug,
   );
 
   await NotificationService.instance.init();
@@ -21,7 +31,9 @@ Future<void> main() async {
     _handleNotificationTap(response.payload);
   };
 
-  final launchDetails = await NotificationService.instance.getLaunchDetails();
+  final launchDetails =
+      await NotificationService.instance.getLaunchDetails();
+
   if (launchDetails != null && launchDetails.payload != null) {
     Future.delayed(const Duration(milliseconds: 500), () {
       _handleNotificationTap(launchDetails.payload);
@@ -55,7 +67,9 @@ class MigracareApp extends StatelessWidget {
       navigatorKey: navigatorKey,
       theme: ThemeData(
         useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF6B4A2B)),
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: const Color(0xFF6B4A2B),
+        ),
         scaffoldBackgroundColor: const Color(0xFFFAF4EA),
       ),
       home: const SplashScreen(),

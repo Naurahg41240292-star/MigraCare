@@ -22,6 +22,14 @@
           }
         },
         {
+          "client_id": "283085367518-k6anoab5ch6uia4bje3ols8eh822c3c6.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.migracare",
+            "certificate_hash": "c88c77d4fee13d9a95ea44041ded2bff0a206764"
+          }
+        },
+        {
           "client_id": "283085367518-3hgs3k8mue5lakd4se8pi4g85ju9896b.apps.googleusercontent.com",
           "client_type": 3
         }
