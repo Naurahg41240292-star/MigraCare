@@ -8,6 +8,8 @@ import 'auth/masuk.dart';
 import 'pengaturan_notifikasi.dart' hide AppColors;
 import 'tentang.dart' hide AppColors;
 import 'keamanan_akun.dart' hide AppColors;
+import 'hubungkan_satusehat_page.dart';
+
 
 /// MIGRACARE — Halaman Profil
 /// File: lib/screens/profil.dart
@@ -36,6 +38,7 @@ class ProfilPage extends StatefulWidget {
 class _ProfilPageState extends State<ProfilPage> {
   String _nama = '...';
   String _email = '...';
+    String? _satusehatId; // IHS number, null = belum terhubung
 
   @override
   void initState() {
@@ -53,6 +56,8 @@ class _ProfilPageState extends State<ProfilPage> {
         final doc = await FirebaseFirestore.instance.collection('users').doc(user.uid).get();
         if (doc.exists) {
           final data = doc.data()!;
+                    final ihs = data['satusehatId'];
+          if (ihs is String && ihs.isNotEmpty) _satusehatId = ihs;
           nama = (data['profile']?['namaLengkap'] ??
                   data['akun']?['namaLengkap'] ??
                   '') as String;
@@ -82,6 +87,40 @@ class _ProfilPageState extends State<ProfilPage> {
     );
     if (!mounted) return;
     _muatProfil();
+  }
+
+    /// Buka halaman hubungkan SATUSEHAT / tampilkan status jika sudah terhubung
+  Future<void> _bukaSatusehat() async {
+    if (_satusehatId != null) {
+      await showDialog<void>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          backgroundColor: AppColors.surface,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          title: const Text(
+            'SATUSEHAT Terhubung',
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.textDark),
+          ),
+          content: Text(
+            'Akun migracare-mu sudah terintegrasi dengan SATUSEHAT.\n\nIHS Number:\n$_satusehatId',
+            style: const TextStyle(fontSize: 13, color: AppColors.textGrey),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('Tutup', style: TextStyle(color: AppColors.accentDark)),
+            ),
+          ],
+        ),
+      );
+      return;
+    }
+
+    await Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => const HubungkanSatusehatPage()),
+    );
+    if (!mounted) return;
+    _muatProfil(); // refresh status setelah kembali dari form
   }
 
   Future<void> _konfirmasiKeluar() async {
@@ -222,6 +261,21 @@ class _ProfilPageState extends State<ProfilPage> {
                     ),
                   ],
                 ),
+              ),
+                            const SizedBox(height: 12),
+              _MenuSetting(
+                icon: Icons.health_and_safety_rounded,
+                iconBg: _satusehatId == null
+                    ? const Color(0xFFFDF3D7)
+                    : const Color(0xFFE7F4E7),
+                iconColor: _satusehatId == null
+                    ? const Color(0xFFC99A2C)
+                    : const Color(0xFF3E9B4F),
+                judul: 'SATUSEHAT',
+                sub: _satusehatId == null
+                    ? 'Hubungkan akun dengan rekam medis nasional'
+                    : 'Terhubung • IHS: $_satusehatId',
+                onTap: _bukaSatusehat,
               ),
               const SizedBox(height: 20),
               const Text(
