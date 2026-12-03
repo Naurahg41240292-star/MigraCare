@@ -137,7 +137,8 @@ class AdminBerandaPage extends StatefulWidget {
 
 class _AdminBerandaPageState extends State<AdminBerandaPage> {
   int _index = 0;
-
+  int _jumlahArtikel = 0;
+  int _jumlahLayanan = 0;
   int _totalPengguna = 0;
   int _totalDokter = 0;
   List<Map<String, dynamic>> _aktivitas = [];
@@ -146,8 +147,30 @@ class _AdminBerandaPageState extends State<AdminBerandaPage> {
   @override
   void initState() {
     super.initState();
+    _dengarJumlah();
     NotifikasiService.init();
     _muatData();
+  }
+
+  /// Pantau jumlah artikel & layanan secara real-time.
+  /// Nama koleksi harus sama dengan yang dipakai halaman admin
+  /// Artikel / Layanan (dan admin_laporan.dart): 'artikel' & 'layanan'.
+  void _dengarJumlah() {
+    FirebaseFirestore.instance
+        .collection('artikel')
+        .snapshots()
+        .listen((snapshot) {
+      if (!mounted) return;
+      setState(() => _jumlahArtikel = snapshot.docs.length);
+    });
+
+    FirebaseFirestore.instance
+        .collection('layanan')
+        .snapshots()
+        .listen((snapshot) {
+      if (!mounted) return;
+      setState(() => _jumlahLayanan = snapshot.docs.length);
+    });
   }
 
   Future<void> _muatData() async {
@@ -207,7 +230,7 @@ class _AdminBerandaPageState extends State<AdminBerandaPage> {
             const AdminLaporanPage(),
             const AdminArtikelPage(),
             AdminLayananPage(),
-                        const AdminPengaturanTab(),
+            const AdminPengaturanTab(),
           ],
         ),
       ),
@@ -414,10 +437,10 @@ class _AdminBerandaPageState extends State<AdminBerandaPage> {
             // ---------- 3 STAT KECIL (semua bisa ditekan) ----------
             Row(
               children: [
-                _statKecil('Artikel', '0',
+                _statKecil('Artikel', '$_jumlahArtikel',
                     onTap: () => setState(() => _index = 2)),
                 const SizedBox(width: 12),
-                _statKecil('Layanan', '0',
+                _statKecil('Layanan', '$_jumlahLayanan',
                     onTap: () => setState(() => _index = 3)),
                 const SizedBox(width: 12),
                 _statKecil('Manajemen User', '$_totalDokter',
@@ -495,45 +518,43 @@ class _AdminBerandaPageState extends State<AdminBerandaPage> {
     );
   }
 
-  
-Widget _statKecil(String judul, String nilai, {VoidCallback? onTap}) {
-  return Expanded(
-    child: GestureDetector(
-      onTap: onTap,
-      child: Container(
-        height: 97,
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: _Ab.outline),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(
-              judul,
-              maxLines: 2,
-              style: const TextStyle(
-                fontSize: 11.5,
-                color: _Ab.textGrey,
+  Widget _statKecil(String judul, String nilai, {VoidCallback? onTap}) {
+    return Expanded(
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          height: 97,
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: _Ab.outline),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(
+                judul,
+                maxLines: 2,
+                style: const TextStyle(
+                  fontSize: 11.5,
+                  color: _Ab.textGrey,
+                ),
               ),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              nilai,
-              style: const TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.w800,
-                color: _Ab.textDark,
+              const SizedBox(height: 6),
+              Text(
+                nilai,
+                style: const TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w800,
+                  color: _Ab.textDark,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
-}
-
