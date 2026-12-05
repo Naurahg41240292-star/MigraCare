@@ -1,4 +1,3 @@
-import 'admin_laporan.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
@@ -35,17 +34,18 @@ class _AdminPanelPageState extends State<AdminPanelPage> {
   Future<void> _muat() async {
     setState(() => _loading = true);
     try {
-      final snap =
-          await FirebaseFirestore.instance.collection('users').get();
+      final snap = await FirebaseFirestore.instance.collection('users').get();
       if (!mounted) return;
       setState(() {
         _users = snap.docs.map((d) {
           final data = d.data();
           return {
             'uid': d.id,
-            'nama': (data['profile']?['namaLengkap'] ??
-                    data['akun']?['namaLengkap'] ??
-                    'Tanpa nama') as String,
+            'nama':
+                (data['profile']?['namaLengkap'] ??
+                        data['akun']?['namaLengkap'] ??
+                        'Tanpa nama')
+                    as String,
             'email': (data['akun']?['email'] ?? '-') as String,
             'role': (data['role'] ?? 'pasien') as String,
           };
@@ -62,10 +62,9 @@ class _AdminPanelPageState extends State<AdminPanelPage> {
   }
 
   Future<void> _ubahRole(String uid, String role) async {
-    await FirebaseFirestore.instance
-        .collection('users')
-        .doc(uid)
-        .update({'role': role});
+    await FirebaseFirestore.instance.collection('users').doc(uid).update({
+      'role': role,
+    });
     _muat();
   }
 
@@ -77,11 +76,14 @@ class _AdminPanelPageState extends State<AdminPanelPage> {
         backgroundColor: _Ak.bg,
         elevation: 0,
         centerTitle: false,
-        title: const Text('Panel Admin',
-            style: TextStyle(
-                fontSize: 17,
-                fontWeight: FontWeight.w800,
-                color: _Ak.textDark)),
+        title: const Text(
+          'Panel Admin',
+          style: TextStyle(
+            fontSize: 17,
+            fontWeight: FontWeight.w800,
+            color: _Ak.textDark,
+          ),
+        ),
         actions: [
           IconButton(
             onPressed: _muat,
@@ -94,12 +96,17 @@ class _AdminPanelPageState extends State<AdminPanelPage> {
           : RefreshIndicator(
               onRefresh: _muat,
               child: _users.isEmpty
-                  ? ListView(children: const [
-                      SizedBox(height: 140),
-                      Center(
-                          child: Text('Belum ada pengguna terdaftar.',
-                              style: TextStyle(color: _Ak.textGrey))),
-                    ])
+                  ? ListView(
+                      children: const [
+                        SizedBox(height: 140),
+                        Center(
+                          child: Text(
+                            'Belum ada pengguna terdaftar.',
+                            style: TextStyle(color: _Ak.textGrey),
+                          ),
+                        ),
+                      ],
+                    )
                   : ListView.builder(
                       padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
                       itemCount: _users.length,
@@ -121,34 +128,38 @@ class _AdminPanelPageState extends State<AdminPanelPage> {
                                 child: Text(
                                   u['nama'].toString().isEmpty
                                       ? '?'
-                                      : u['nama']
-                                          .toString()[0]
-                                          .toUpperCase(),
+                                      : u['nama'].toString()[0].toUpperCase(),
                                   style: const TextStyle(
-                                      fontWeight: FontWeight.w800,
-                                      color: _Ak.gold),
+                                    fontWeight: FontWeight.w800,
+                                    color: _Ak.gold,
+                                  ),
                                 ),
                               ),
                               const SizedBox(width: 12),
                               Expanded(
                                 child: Column(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.start,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text(u['nama'],
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: const TextStyle(
-                                            fontSize: 14,
-                                            fontWeight: FontWeight.w700,
-                                            color: _Ak.textDark)),
+                                    Text(
+                                      u['nama'],
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w700,
+                                        color: _Ak.textDark,
+                                      ),
+                                    ),
                                     const SizedBox(height: 2),
-                                    Text(u['email'],
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: const TextStyle(
-                                            fontSize: 11,
-                                            color: _Ak.textGrey)),
+                                    Text(
+                                      u['email'],
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        fontSize: 11,
+                                        color: _Ak.textGrey,
+                                      ),
+                                    ),
                                   ],
                                 ),
                               ),
@@ -157,19 +168,23 @@ class _AdminPanelPageState extends State<AdminPanelPage> {
                                 value: u['role'],
                                 underline: const SizedBox(),
                                 style: const TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w700,
-                                    color: _Ak.gold),
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                  color: _Ak.gold,
+                                ),
                                 items: const [
                                   DropdownMenuItem(
-                                      value: 'pasien',
-                                      child: Text('Pasien')),
+                                    value: 'pasien',
+                                    child: Text('Pasien'),
+                                  ),
                                   DropdownMenuItem(
-                                      value: 'dokter',
-                                      child: Text('Dokter')),
+                                    value: 'dokter',
+                                    child: Text('Dokter'),
+                                  ),
                                   DropdownMenuItem(
-                                      value: 'admin',
-                                      child: Text('Admin')),
+                                    value: 'admin',
+                                    child: Text('Admin'),
+                                  ),
                                 ],
                                 onChanged: (v) {
                                   if (v != null && v != u['role']) {

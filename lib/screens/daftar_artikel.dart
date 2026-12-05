@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+
 import '../models/artikel.dart';
 import 'detail_artikel.dart';
 
@@ -21,7 +22,6 @@ abstract class _C {
   static const Color background = Color(0xFFFAF4EA);
   static const Color surface = Colors.white;
   static const Color darkBrown = Color(0xFF3D2B1A);
-  static const Color accent = Color(0xFFF2C230);
   static const Color accentDark = Color(0xFFB07E1F);
   static const Color textDark = Color(0xFF33261A);
   static const Color textGrey = Color(0xFF9C948A);
@@ -29,8 +29,18 @@ abstract class _C {
 }
 
 const _namaBulan = [
-  'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
-  'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des',
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'Mei',
+  'Jun',
+  'Jul',
+  'Agu',
+  'Sep',
+  'Okt',
+  'Nov',
+  'Des',
 ];
 
 DateTime? _tanggalDoc(Map<String, dynamic> d) {
@@ -60,8 +70,9 @@ Artikel _artikelDariDoc(QueryDocumentSnapshot<Map<String, dynamic>> doc) {
 
   // Estimasi waktu baca: ±200 kata per menit
   final teksHitung = isi.isNotEmpty ? isi : ringkasan;
-  final jumlahKata =
-      teksHitung.trim().isEmpty ? 0 : teksHitung.trim().split(RegExp(r'\s+')).length;
+  final jumlahKata = teksHitung.trim().isEmpty
+      ? 0
+      : teksHitung.trim().split(RegExp(r'\s+')).length;
   final menit = (jumlahKata / 200).ceil();
   final readMinutes = jumlahKata == 0
       ? null
@@ -129,9 +140,11 @@ class _DaftarArtikelPageState extends State<DaftarArtikelPage> {
 
             // Hanya artikel published yang tampil di sisi pasien
             final docs = (snap.data?.docs ?? const [])
-                .where((d) =>
-                    ((d.data()['status'] ?? 'published').toString()) ==
-                    'published')
+                .where(
+                  (d) =>
+                      ((d.data()['status'] ?? 'published').toString()) ==
+                      'published',
+                )
                 .toList();
             docs.sort((a, b) {
               final ta = _tanggalDoc(a.data()), tb = _tanggalDoc(b.data());
@@ -152,18 +165,14 @@ class _DaftarArtikelPageState extends State<DaftarArtikelPage> {
                   padding: const EdgeInsets.fromLTRB(20, 6, 20, 0),
                   child: Text(
                     '${semua.length} artikel',
-                    style: const TextStyle(
-                      fontSize: 11,
-                      color: _C.textGrey,
-                    ),
+                    style: const TextStyle(fontSize: 11, color: _C.textGrey),
                   ),
                 ),
                 Expanded(
                   child: ListView.separated(
                     padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
                     itemCount: semua.length,
-                    separatorBuilder: (_, index) =>
-                        const SizedBox(height: 12),
+                    separatorBuilder: (_, index) => const SizedBox(height: 12),
                     itemBuilder: (context, index) {
                       final artikel = semua[index];
 
@@ -191,11 +200,7 @@ class _DaftarArtikelPageState extends State<DaftarArtikelPage> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: const [
-            Icon(
-              Icons.article_outlined,
-              size: 56,
-              color: Color(0x669C948A),
-            ),
+            Icon(Icons.article_outlined, size: 56, color: Color(0x669C948A)),
             SizedBox(height: 12),
             Text(
               'Belum ada artikel',
@@ -210,10 +215,7 @@ class _DaftarArtikelPageState extends State<DaftarArtikelPage> {
             Text(
               'Artikel yang dipublikasikan admin akan muncul di sini.',
               textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 12.5,
-                color: _C.textGrey,
-              ),
+              style: TextStyle(fontSize: 12.5, color: _C.textGrey),
             ),
           ],
         ),
@@ -253,10 +255,7 @@ class _DaftarArtikelPageState extends State<DaftarArtikelPage> {
                 SizedBox(height: 2),
                 Text(
                   'Baca informasi seputar migrain dan cara mengatasinya',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: _C.textGrey,
-                  ),
+                  style: TextStyle(fontSize: 12, color: _C.textGrey),
                 ),
               ],
             ),
@@ -272,10 +271,7 @@ class _DaftarArtikelPageState extends State<DaftarArtikelPage> {
 // =======================================================================
 
 class _ArtikelListCard extends StatelessWidget {
-  const _ArtikelListCard({
-    required this.artikel,
-    required this.onTap,
-  });
+  const _ArtikelListCard({required this.artikel, required this.onTap});
 
   final Artikel artikel;
   final VoidCallback onTap;
@@ -457,10 +453,7 @@ class _CardImage extends StatelessWidget {
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [
-                Color(0xFFEFE3CF),
-                Color(0xFFE0CDAF),
-              ],
+              colors: [Color(0xFFEFE3CF), Color(0xFFE0CDAF)],
             ),
           ),
           alignment: Alignment.center,
@@ -470,7 +463,7 @@ class _CardImage extends StatelessWidget {
             size: 30,
           ),
         ),
-        if (gambar != null) gambar!,
+        if (gambar != null) gambar,
       ],
     );
   }

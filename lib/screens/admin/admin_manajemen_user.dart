@@ -73,13 +73,18 @@ class _AdminManajemenUserPageState extends State<AdminManajemenUserPage> {
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: const [
-            Text('Manajemen User',
-                style: TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w800,
-                    color: _Mu.textDark)),
-            Text('Kelola pengguna & akun',
-                style: TextStyle(fontSize: 11.5, color: _Mu.textGrey)),
+            Text(
+              'Manajemen User',
+              style: TextStyle(
+                fontSize: 17,
+                fontWeight: FontWeight.w800,
+                color: _Mu.textDark,
+              ),
+            ),
+            Text(
+              'Kelola pengguna & akun',
+              style: TextStyle(fontSize: 11.5, color: _Mu.textGrey),
+            ),
           ],
         ),
       ),
@@ -104,32 +109,35 @@ class _AdminManajemenUserPageState extends State<AdminManajemenUserPage> {
           }
 
           final q = _cari.toLowerCase().trim();
-          final hasil = docs.where((doc) {
-            final data = doc.data();
-            if (_filter != 'semua' && _roleNormal(data) != _filter) return false;
-            if (q.isEmpty) return true;
-            final nama = (data['profile']?['namaLengkap'] ??
-                    data['akun']?['namaLengkap'] ??
-                    '')
-                .toString()
-                .toLowerCase();
-            final email =
-                (data['akun']?['email'] ?? '').toString().toLowerCase();
-            return nama.contains(q) || email.contains(q);
-          }).toList()
-            ..sort((a, b) {
-              final ta = _tanggalDoc(a.data()), tb = _tanggalDoc(b.data());
-              if (ta == null && tb == null) return 0;
-              if (ta == null) return 1;
-              if (tb == null) return -1;
-              return tb.compareTo(ta);
-            });
+          final hasil =
+              docs.where((doc) {
+                final data = doc.data();
+                if (_filter != 'semua' && _roleNormal(data) != _filter)
+                  return false;
+                if (q.isEmpty) return true;
+                final nama =
+                    (data['profile']?['namaLengkap'] ??
+                            data['akun']?['namaLengkap'] ??
+                            '')
+                        .toString()
+                        .toLowerCase();
+                final email = (data['akun']?['email'] ?? '')
+                    .toString()
+                    .toLowerCase();
+                return nama.contains(q) || email.contains(q);
+              }).toList()..sort((a, b) {
+                final ta = _tanggalDoc(a.data()), tb = _tanggalDoc(b.data());
+                if (ta == null && tb == null) return 0;
+                if (ta == null) return 1;
+                if (tb == null) return -1;
+                return tb.compareTo(ta);
+              });
 
-          final riwayat = docs
-              .where((d) => _tanggalDoc(d.data()) != null)
-              .toList()
-            ..sort((a, b) =>
-                _tanggalDoc(b.data())!.compareTo(_tanggalDoc(a.data())!));
+          final riwayat =
+              docs.where((d) => _tanggalDoc(d.data()) != null).toList()..sort(
+                (a, b) =>
+                    _tanggalDoc(b.data())!.compareTo(_tanggalDoc(a.data())!),
+              );
 
           return RefreshIndicator(
             onRefresh: () async => _muatUlang(),
@@ -162,12 +170,19 @@ class _AdminManajemenUserPageState extends State<AdminManajemenUserPage> {
                       style: FilledButton.styleFrom(
                         backgroundColor: const Color(0xFFC9822E),
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 14, vertical: 14),
+                          horizontal: 14,
+                          vertical: 14,
+                        ),
                       ),
                       onPressed: _bukaSheetTambah,
-                      icon: const Icon(Icons.person_add_alt_1_rounded,
-                          size: 18),
-                      label: const Text('Tambah', style: TextStyle(fontSize: 13)),
+                      icon: const Icon(
+                        Icons.person_add_alt_1_rounded,
+                        size: 18,
+                      ),
+                      label: const Text(
+                        'Tambah',
+                        style: TextStyle(fontSize: 13),
+                      ),
                     ),
                   ],
                 ),
@@ -191,9 +206,11 @@ class _AdminManajemenUserPageState extends State<AdminManajemenUserPage> {
                   const Padding(
                     padding: EdgeInsets.symmetric(vertical: 24),
                     child: Center(
-                        child: Text('Tidak ada pengguna yang cocok.',
-                            style: TextStyle(
-                                fontSize: 12.5, color: _Mu.textGrey))),
+                      child: Text(
+                        'Tidak ada pengguna yang cocok.',
+                        style: TextStyle(fontSize: 12.5, color: _Mu.textGrey),
+                      ),
+                    ),
                   )
                 else
                   for (final doc in hasil) _kartuUser(doc),
@@ -201,15 +218,20 @@ class _AdminManajemenUserPageState extends State<AdminManajemenUserPage> {
                 const SizedBox(height: 22),
 
                 // ---- riwayat pengguna baru ----
-                const Text('Riwayat Pengguna Baru',
-                    style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
-                        color: _Mu.textDark)),
+                const Text(
+                  'Riwayat Pengguna Baru',
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: _Mu.textDark,
+                  ),
+                ),
                 const SizedBox(height: 10),
                 if (riwayat.isEmpty)
-                  const Text('Belum ada riwayat pendaftaran.',
-                      style: TextStyle(fontSize: 12, color: _Mu.textGrey))
+                  const Text(
+                    'Belum ada riwayat pendaftaran.',
+                    style: TextStyle(fontSize: 12, color: _Mu.textGrey),
+                  )
                 else
                   for (final d in riwayat.take(5)) _itemRiwayat(d.data()),
               ],
@@ -230,19 +252,21 @@ class _AdminManajemenUserPageState extends State<AdminManajemenUserPage> {
       showCheckmark: false,
       backgroundColor: Colors.white,
       labelStyle: TextStyle(
-          fontSize: 12,
-          fontWeight: FontWeight.w600,
-          color: terpilih ? Colors.white : _Mu.textDark),
+        fontSize: 12,
+        fontWeight: FontWeight.w600,
+        color: terpilih ? Colors.white : _Mu.textDark,
+      ),
     );
   }
 
   Widget _kartuUser(QueryDocumentSnapshot<Map<String, dynamic>> doc) {
     final data = doc.data();
     final role = _roleNormal(data);
-    final nama = (data['profile']?['namaLengkap'] ??
-            data['akun']?['namaLengkap'] ??
-            'Tanpa nama')
-        .toString();
+    final nama =
+        (data['profile']?['namaLengkap'] ??
+                data['akun']?['namaLengkap'] ??
+                'Tanpa nama')
+            .toString();
     final email = (data['akun']?['email'] ?? '-').toString();
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
@@ -258,18 +282,22 @@ class _AdminManajemenUserPageState extends State<AdminManajemenUserPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(nama,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
-                        color: _Mu.textDark)),
-                Text(email,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style:
-                        const TextStyle(fontSize: 11, color: _Mu.textGrey)),
+                Text(
+                  nama,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: _Mu.textDark,
+                  ),
+                ),
+                Text(
+                  email,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 11, color: _Mu.textGrey),
+                ),
               ],
             ),
           ),
@@ -277,9 +305,10 @@ class _AdminManajemenUserPageState extends State<AdminManajemenUserPage> {
             value: role,
             underline: const SizedBox(),
             style: const TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
-                color: _Mu.gold),
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+              color: _Mu.gold,
+            ),
             items: const [
               DropdownMenuItem(value: 'pasien', child: Text('Pasien')),
               DropdownMenuItem(value: 'dokter', child: Text('Dokter')),
@@ -294,7 +323,8 @@ class _AdminManajemenUserPageState extends State<AdminManajemenUserPage> {
               _muatUlang();
               if (!mounted) return;
               ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text('Role $nama diubah menjadi $v')));
+                SnackBar(content: Text('Role $nama diubah menjadi $v')),
+              );
             },
           ),
         ],
@@ -304,10 +334,11 @@ class _AdminManajemenUserPageState extends State<AdminManajemenUserPage> {
 
   Widget _itemRiwayat(Map<String, dynamic> data) {
     final role = _roleNormal(data);
-    final nama = (data['profile']?['namaLengkap'] ??
-            data['akun']?['namaLengkap'] ??
-            'Tanpa nama')
-        .toString();
+    final nama =
+        (data['profile']?['namaLengkap'] ??
+                data['akun']?['namaLengkap'] ??
+                'Tanpa nama')
+            .toString();
     final tgl = _tanggalDoc(data)!;
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
@@ -323,13 +354,16 @@ class _AdminManajemenUserPageState extends State<AdminManajemenUserPage> {
             width: 40,
             height: 40,
             decoration: const BoxDecoration(
-                color: Color(0xFFFDF3D7), shape: BoxShape.circle),
+              color: Color(0xFFFDF3D7),
+              shape: BoxShape.circle,
+            ),
             child: Icon(
-                role == 'dokter'
-                    ? Icons.medical_services_outlined
-                    : Icons.person_rounded,
-                color: const Color(0xFFC99A2C),
-                size: 20),
+              role == 'dokter'
+                  ? Icons.medical_services_outlined
+                  : Icons.person_rounded,
+              color: const Color(0xFFC99A2C),
+              size: 20,
+            ),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -337,21 +371,26 @@ class _AdminManajemenUserPageState extends State<AdminManajemenUserPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                    role == 'dokter'
-                        ? 'Dokter baru terdaftar'
-                        : 'Pengguna baru mendaftar',
-                    style: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                        color: _Mu.textDark)),
-                Text(nama,
-                    style: const TextStyle(
-                        fontSize: 11.5, color: _Mu.textGrey)),
+                  role == 'dokter'
+                      ? 'Dokter baru terdaftar'
+                      : 'Pengguna baru mendaftar',
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: _Mu.textDark,
+                  ),
+                ),
+                Text(
+                  nama,
+                  style: const TextStyle(fontSize: 11.5, color: _Mu.textGrey),
+                ),
               ],
             ),
           ),
-          Text(_fmtWaktuLalu(tgl),
-              style: const TextStyle(fontSize: 10.5, color: _Mu.textGrey)),
+          Text(
+            _fmtWaktuLalu(tgl),
+            style: const TextStyle(fontSize: 10.5, color: _Mu.textGrey),
+          ),
         ],
       ),
     );
@@ -362,7 +401,8 @@ class _AdminManajemenUserPageState extends State<AdminManajemenUserPage> {
       context: context,
       backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
       builder: (ctx) => SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
@@ -370,14 +410,19 @@ class _AdminManajemenUserPageState extends State<AdminManajemenUserPage> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('Tambah Pengguna',
-                  style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w800,
-                      color: _Mu.textDark)),
+              const Text(
+                'Tambah Pengguna',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w800,
+                  color: _Mu.textDark,
+                ),
+              ),
               const SizedBox(height: 4),
-              const Text('Pilih jenis akun yang ingin dibuat:',
-                  style: TextStyle(fontSize: 12, color: _Mu.textGrey)),
+              const Text(
+                'Pilih jenis akun yang ingin dibuat:',
+                style: TextStyle(fontSize: 12, color: _Mu.textGrey),
+              ),
               const SizedBox(height: 14),
               _opsiAkun(
                 ctx,
@@ -387,9 +432,11 @@ class _AdminManajemenUserPageState extends State<AdminManajemenUserPage> {
                 onTap: () {
                   Navigator.pop(ctx);
                   Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                          builder: (_) => const AdminTambahDokterPage()));
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const AdminTambahDokterPage(),
+                    ),
+                  );
                 },
               ),
             ],
@@ -399,11 +446,13 @@ class _AdminManajemenUserPageState extends State<AdminManajemenUserPage> {
     );
   }
 
-  Widget _opsiAkun(BuildContext ctx,
-      {required IconData ikon,
-      required String judul,
-      required String deskripsi,
-      required VoidCallback onTap}) {
+  Widget _opsiAkun(
+    BuildContext ctx, {
+    required IconData ikon,
+    required String judul,
+    required String deskripsi,
+    required VoidCallback onTap,
+  }) {
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(14),
@@ -419,7 +468,9 @@ class _AdminManajemenUserPageState extends State<AdminManajemenUserPage> {
             Container(
               padding: const EdgeInsets.all(10),
               decoration: const BoxDecoration(
-                  color: Colors.white, shape: BoxShape.circle),
+                color: Colors.white,
+                shape: BoxShape.circle,
+              ),
               child: Icon(ikon, color: const Color(0xFFC99A2C), size: 22),
             ),
             const SizedBox(width: 12),
@@ -427,14 +478,18 @@ class _AdminManajemenUserPageState extends State<AdminManajemenUserPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(judul,
-                      style: const TextStyle(
-                          fontWeight: FontWeight.w800,
-                          fontSize: 13.5,
-                          color: _Mu.textDark)),
-                  Text(deskripsi,
-                      style: const TextStyle(
-                          fontSize: 11.5, color: _Mu.textGrey)),
+                  Text(
+                    judul,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w800,
+                      fontSize: 13.5,
+                      color: _Mu.textDark,
+                    ),
+                  ),
+                  Text(
+                    deskripsi,
+                    style: const TextStyle(fontSize: 11.5, color: _Mu.textGrey),
+                  ),
                 ],
               ),
             ),

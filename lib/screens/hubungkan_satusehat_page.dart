@@ -1,16 +1,23 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../services/satusehat_service.dart';
 
 class HubungkanSatusehatPage extends StatefulWidget {
-  const HubungkanSatusehatPage({super.key});
+  final String? Function()? getCurrentUserId;
+  final Future<void> Function(String uid, Map<String, dynamic> data)?
+  saveUserConnection;
+
+  const HubungkanSatusehatPage({
+    super.key,
+    this.getCurrentUserId,
+    this.saveUserConnection,
+  });
 
   @override
-  State<HubungkanSatusehatPage> createState() =>
-      _HubungkanSatusehatPageState();
+  State<HubungkanSatusehatPage> createState() => _HubungkanSatusehatPageState();
 }
 
 class _HubungkanSatusehatPageState extends State<HubungkanSatusehatPage> {
@@ -31,6 +38,7 @@ class _HubungkanSatusehatPageState extends State<HubungkanSatusehatPage> {
 
   bool _loading = false;
   bool _loadingWilayah = false;
+  String? _errorWilayah;
 
   List<Map<String, String>> _provinsiList = [];
   List<Map<String, String>> _kabupatenList = [];
@@ -64,9 +72,24 @@ class _HubungkanSatusehatPageState extends State<HubungkanSatusehatPage> {
   // MEMUAT MASTER WILAYAH
   // ============================================================
 
+  String _pesanErrorSingkat(Object e, String konteks) {
+    if (e is SatuSehatException) {
+      debugPrint(
+        '[SATUSEHAT][UI] $konteks category=${e.category.name} '
+        'status=${e.statusCode} issues=${e.issueDetails.length}',
+      );
+      return e.message;
+    }
+    debugPrint('[SATUSEHAT][UI] $konteks unexpected=${e.runtimeType}');
+    return 'Terjadi kesalahan saat memproses permintaan. Silakan coba lagi.';
+  }
+
   Future<void> _muatProvinsi() async {
     if (mounted) {
-      setState(() => _loadingWilayah = true);
+      setState(() {
+        _loadingWilayah = true;
+        _errorWilayah = null;
+      });
     }
 
     try {
@@ -77,9 +100,12 @@ class _HubungkanSatusehatPageState extends State<HubungkanSatusehatPage> {
       });
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Gagal memuat provinsi: $e')),
-      );
+      final pesan = _pesanErrorSingkat(e, 'muat provinsi');
+      setState(() {
+        _errorWilayah = pesan;
+      });
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(pesan)));
     } finally {
       if (mounted) {
         setState(() => _loadingWilayah = false);
@@ -99,6 +125,7 @@ class _HubungkanSatusehatPageState extends State<HubungkanSatusehatPage> {
       _kecamatanList = [];
       _kelurahanList = [];
       _loadingWilayah = true;
+      _errorWilayah = null;
     });
 
     try {
@@ -107,9 +134,12 @@ class _HubungkanSatusehatPageState extends State<HubungkanSatusehatPage> {
       setState(() => _kabupatenList = data);
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Gagal memuat kabupaten/kota: $e')),
-      );
+      final pesan = _pesanErrorSingkat(e, 'muat kabupaten');
+      setState(() {
+        _errorWilayah = pesan;
+      });
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(pesan)));
     } finally {
       if (mounted) setState(() => _loadingWilayah = false);
     }
@@ -125,6 +155,7 @@ class _HubungkanSatusehatPageState extends State<HubungkanSatusehatPage> {
       _kecamatanList = [];
       _kelurahanList = [];
       _loadingWilayah = true;
+      _errorWilayah = null;
     });
 
     try {
@@ -133,9 +164,12 @@ class _HubungkanSatusehatPageState extends State<HubungkanSatusehatPage> {
       setState(() => _kecamatanList = data);
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Gagal memuat kecamatan: $e')),
-      );
+      final pesan = _pesanErrorSingkat(e, 'muat kecamatan');
+      setState(() {
+        _errorWilayah = pesan;
+      });
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(pesan)));
     } finally {
       if (mounted) setState(() => _loadingWilayah = false);
     }
@@ -149,6 +183,7 @@ class _HubungkanSatusehatPageState extends State<HubungkanSatusehatPage> {
       _kodeKelurahan = null;
       _kelurahanList = [];
       _loadingWilayah = true;
+      _errorWilayah = null;
     });
 
     try {
@@ -157,9 +192,12 @@ class _HubungkanSatusehatPageState extends State<HubungkanSatusehatPage> {
       setState(() => _kelurahanList = data);
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Gagal memuat desa/kelurahan: $e')),
-      );
+      final pesan = _pesanErrorSingkat(e, 'muat kelurahan');
+      setState(() {
+        _errorWilayah = pesan;
+      });
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(pesan)));
     } finally {
       if (mounted) setState(() => _loadingWilayah = false);
     }
@@ -205,7 +243,8 @@ class _HubungkanSatusehatPageState extends State<HubungkanSatusehatPage> {
         inputFormatters: formatters,
         maxLength: maxLen,
         enabled: !_loading,
-        validator: validator ??
+        validator:
+            validator ??
             (wajib
                 ? (v) {
                     if (v == null || v.trim().isEmpty) {
@@ -230,11 +269,15 @@ class _HubungkanSatusehatPageState extends State<HubungkanSatusehatPage> {
     required ValueChanged<String?>? onChanged,
   }) {
     final tersedia = items.any((item) => item['code'] == value);
+    final nilaiTerpilih = tersedia ? value : null;
 
     return Padding(
       padding: const EdgeInsets.only(top: 12),
       child: DropdownButtonFormField<String>(
-        value: tersedia ? value : null,
+        key: ValueKey(
+          'wilayah-$label-${nilaiTerpilih ?? "none"}-${items.length}',
+        ),
+        initialValue: nilaiTerpilih,
         isExpanded: true,
         decoration: InputDecoration(
           labelText: label,
@@ -242,16 +285,15 @@ class _HubungkanSatusehatPageState extends State<HubungkanSatusehatPage> {
         ),
         hint: Text('Pilih $label'),
         items: items
-            .where((item) =>
-                (item['code'] ?? '').isNotEmpty &&
-                (item['name'] ?? '').isNotEmpty)
+            .where(
+              (item) =>
+                  (item['code'] ?? '').isNotEmpty &&
+                  (item['name'] ?? '').isNotEmpty,
+            )
             .map(
               (item) => DropdownMenuItem<String>(
                 value: item['code'],
-                child: Text(
-                  item['name']!,
-                  overflow: TextOverflow.ellipsis,
-                ),
+                child: Text(item['name']!, overflow: TextOverflow.ellipsis),
               ),
             )
             .toList(),
@@ -262,9 +304,174 @@ class _HubungkanSatusehatPageState extends State<HubungkanSatusehatPage> {
     );
   }
 
+  String _cariNamaWilayah(List<Map<String, String>> list, String? kode) {
+    if (kode == null) return '';
+    for (final item in list) {
+      if (item['code'] == kode) {
+        return item['name'] ?? '';
+      }
+    }
+    return '';
+  }
+
+  String _judulErrorKategori(SatuSehatErrorCategory category) {
+    switch (category) {
+      case SatuSehatErrorCategory.fhirFormatError:
+        return 'Format Data Tidak Sesuai';
+      case SatuSehatErrorCategory.administrativeCodeError:
+        return 'Kendala Data Wilayah Alamat';
+      case SatuSehatErrorCategory.credentialsOrPermission:
+        return 'Izin Layanan SATUSEHAT Bermasalah';
+      case SatuSehatErrorCategory.networkError:
+        return 'Koneksi Bermasalah';
+      case SatuSehatErrorCategory.serverError:
+        return 'Layanan SATUSEHAT Sedang Gangguan';
+      case SatuSehatErrorCategory.patientAlreadyRegistered:
+        return 'Pasien Sudah Terdaftar';
+      case SatuSehatErrorCategory.validationError:
+        return 'Data Identitas Belum Sesuai';
+    }
+  }
+
+  IconData _ikonErrorKategori(SatuSehatErrorCategory category) {
+    switch (category) {
+      case SatuSehatErrorCategory.fhirFormatError:
+        return Icons.data_object_outlined;
+      case SatuSehatErrorCategory.administrativeCodeError:
+        return Icons.edit_location_alt_outlined;
+      case SatuSehatErrorCategory.credentialsOrPermission:
+        return Icons.lock_outline;
+      case SatuSehatErrorCategory.networkError:
+        return Icons.wifi_off_outlined;
+      case SatuSehatErrorCategory.serverError:
+        return Icons.cloud_off_outlined;
+      case SatuSehatErrorCategory.patientAlreadyRegistered:
+        return Icons.person_outline;
+      case SatuSehatErrorCategory.validationError:
+        return Icons.error_outline;
+    }
+  }
+
+  Future<void> _tampilkanDialogErrorSatusehat(SatuSehatException e) async {
+    debugPrint(
+      '[SATUSEHAT][UI] error category=${e.category.name} '
+      'status=${e.statusCode} bugAdminCode=${e.isAdministrativeCodeServerBug} '
+      'issues=${e.issueDetails.join(" | ")}',
+    );
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          icon: Icon(
+            _ikonErrorKategori(e.category),
+            color: Colors.red.shade700,
+            size: 32,
+          ),
+          title: Text(_judulErrorKategori(e.category)),
+          content: SingleChildScrollView(child: Text(e.message)),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('Tutup'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Future<void> _tampilkanDialogSukses(SatuSehatResult result) async {
+    final parsial = result.tanpaKodeWilayah;
+    final pesanUtama = result.sudahTerdaftarSebelumnya
+        ? 'NIK Anda sudah terdaftar di SATUSEHAT dan berhasil dihubungkan '
+              'dengan akun MigraCare.'
+        : parsial
+        ? 'Akun MigraCare berhasil terhubung dengan SATUSEHAT, tetapi '
+              'kode wilayah alamat belum dapat disimpan lengkap karena '
+              'kendala validasi pada server uji coba.'
+        : 'Akun MigraCare berhasil terhubung dengan SATUSEHAT.';
+
+    if (parsial) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text(
+            'Terhubung ke SATUSEHAT, tetapi kode wilayah alamat belum lengkap.',
+          ),
+          backgroundColor: Colors.amber.shade800,
+          duration: const Duration(seconds: 4),
+        ),
+      );
+    }
+
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          icon: Icon(
+            parsial ? Icons.warning_amber_rounded : Icons.check_circle_outline,
+            color: parsial ? Colors.amber.shade800 : Colors.green.shade700,
+            size: 34,
+          ),
+          title: Text(
+            parsial ? 'Berhasil Terhubung (Perlu Perhatian)' : 'Berhasil!',
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (parsial)
+                Container(
+                  margin: const EdgeInsets.only(bottom: 12),
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: Colors.amber.shade50,
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: Colors.amber.shade700),
+                  ),
+                  child: Text(
+                    'Data alamat belum tersimpan lengkap (tanpa kode wilayah).',
+                    style: TextStyle(
+                      color: Colors.amber.shade900,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 12,
+                    ),
+                  ),
+                ),
+              Text('$pesanUtama\n\nIHS Number:\n${result.ihsNumber}'),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('OK'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
   // ============================================================
   // HUBUNGKAN DENGAN SATUSEHAT
   // ============================================================
+
+  String? _ambilUserId() {
+    if (widget.getCurrentUserId != null) {
+      return widget.getCurrentUserId!();
+    }
+    return FirebaseAuth.instance.currentUser?.uid;
+  }
+
+  Future<void> _simpanKoneksi(String uid, Map<String, dynamic> data) async {
+    if (widget.saveUserConnection != null) {
+      await widget.saveUserConnection!(uid, data);
+      return;
+    }
+    await FirebaseFirestore.instance
+        .collection('users')
+        .doc(uid)
+        .set(data, SetOptions(merge: true));
+  }
 
   Future<void> _hubungkan() async {
     if (_loading) return;
@@ -273,9 +480,7 @@ class _HubungkanSatusehatPageState extends State<HubungkanSatusehatPage> {
 
     if (_tglLahir == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Pilih tanggal lahir terlebih dahulu'),
-        ),
+        const SnackBar(content: Text('Pilih tanggal lahir terlebih dahulu')),
       );
       return;
     }
@@ -296,21 +501,28 @@ class _HubungkanSatusehatPageState extends State<HubungkanSatusehatPage> {
 
     try {
       final nik = _nikC.text.trim();
-      final user = FirebaseAuth.instance.currentUser;
+      final uid = _ambilUserId();
 
-      if (user == null) {
-        throw Exception('Silakan login terlebih dahulu.');
+      if (uid == null || uid.isEmpty) {
+        throw const SatuSehatException(
+          'Sesi akun tidak ditemukan. Silakan masuk kembali terlebih dahulu.',
+          category: SatuSehatErrorCategory.credentialsOrPermission,
+        );
       }
 
-      String? ihs = await SatuSehatService.cekIhsByNik(nik);
+      final existingIhs = await SatuSehatService.cekIhsByNik(nik);
+      final SatuSehatResult result;
 
-      if (ihs == null) {
-        final namaProvinsi = _provinsiList
-            .firstWhere((e) => e['code'] == _kodeProvinsi)['name']!;
-        final namaKabupaten = _kabupatenList
-            .firstWhere((e) => e['code'] == _kodeKabupaten)['name']!;
+      if (existingIhs != null) {
+        result = SatuSehatResult(
+          ihsNumber: existingIhs,
+          sudahTerdaftarSebelumnya: true,
+        );
+      } else {
+        final namaProvinsi = _cariNamaWilayah(_provinsiList, _kodeProvinsi);
+        final namaKabupaten = _cariNamaWilayah(_kabupatenList, _kodeKabupaten);
 
-        ihs = await SatuSehatService.daftarkanPasien(
+        result = await SatuSehatService.daftarkanPasien(
           nik: nik,
           namaLengkap: _namaC.text.trim(),
           gender: _gender,
@@ -330,13 +542,11 @@ class _HubungkanSatusehatPageState extends State<HubungkanSatusehatPage> {
         );
       }
 
-      await FirebaseFirestore.instance
-          .collection('users')
-          .doc(user.uid)
-          .set({
-        'satusehatId': ihs,
+      await _simpanKoneksi(uid, {
+        'satusehatId': result.ihsNumber,
         'nik': nik,
         'satusehatConnected': true,
+        'satusehatPartialAddress': result.tanpaKodeWilayah,
         'satusehatConnectedAt': FieldValue.serverTimestamp(),
         'satusehatAddress': {
           'provinceCode': _kodeProvinsi,
@@ -346,43 +556,34 @@ class _HubungkanSatusehatPageState extends State<HubungkanSatusehatPage> {
           'rt': _rtC.text.trim(),
           'rw': _rwC.text.trim(),
         },
-      }, SetOptions(merge: true));
+      });
 
       if (!mounted) return;
+      setState(() => _loading = false);
 
-      await showDialog(
-        context: context,
-        builder: (dialogContext) {
-          return AlertDialog(
-            title: const Text('Berhasil!'),
-            content: Text(
-              'Akun MigraCare berhasil terhubung '
-              'dengan SATUSEHAT.\n\n'
-              'IHS Number:\n$ihs',
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(dialogContext),
-                child: const Text('OK'),
-              ),
-            ],
-          );
-        },
-      );
+      await _tampilkanDialogSukses(result);
 
       if (mounted) Navigator.pop(context);
-    } catch (e) {
+    } on SatuSehatException catch (e) {
       if (!mounted) return;
+      setState(() => _loading = false);
+      await _tampilkanDialogErrorSatusehat(e);
+    } catch (e) {
+      debugPrint('[SATUSEHAT][UI] gagal simpan/koneksi: ${e.runtimeType}');
+      if (!mounted) return;
+      setState(() => _loading = false);
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Gagal: $e'),
+        const SnackBar(
+          content: Text(
+            'Gagal menyimpan status koneksi SATUSEHAT. Silakan coba lagi.',
+          ),
           backgroundColor: Colors.red,
-          duration: const Duration(seconds: 5),
+          duration: Duration(seconds: 5),
         ),
       );
     } finally {
-      if (mounted) setState(() => _loading = false);
+      if (mounted && _loading) setState(() => _loading = false);
     }
   }
 
@@ -393,9 +594,7 @@ class _HubungkanSatusehatPageState extends State<HubungkanSatusehatPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Hubungkan SATUSEHAT'),
-      ),
+      appBar: AppBar(title: const Text('Hubungkan SATUSEHAT')),
       body: Form(
         key: _formKey,
         child: ListView(
@@ -419,9 +618,7 @@ class _HubungkanSatusehatPageState extends State<HubungkanSatusehatPage> {
               _nikC,
               'NIK (16 digit)',
               keyboard: TextInputType.number,
-              formatters: [
-                FilteringTextInputFormatter.digitsOnly,
-              ],
+              formatters: [FilteringTextInputFormatter.digitsOnly],
               maxLen: 16,
               validator: (v) {
                 if (v == null || !RegExp(r'^\d{16}$').hasMatch(v)) {
@@ -448,20 +645,14 @@ class _HubungkanSatusehatPageState extends State<HubungkanSatusehatPage> {
             Padding(
               padding: const EdgeInsets.only(top: 12),
               child: DropdownButtonFormField<String>(
-                value: _gender,
+                initialValue: _gender,
                 decoration: const InputDecoration(
                   labelText: 'Jenis kelamin',
                   border: OutlineInputBorder(),
                 ),
                 items: const [
-                  DropdownMenuItem(
-                    value: 'female',
-                    child: Text('Perempuan'),
-                  ),
-                  DropdownMenuItem(
-                    value: 'male',
-                    child: Text('Laki-laki'),
-                  ),
+                  DropdownMenuItem(value: 'female', child: Text('Perempuan')),
+                  DropdownMenuItem(value: 'male', child: Text('Laki-laki')),
                 ],
                 onChanged: _loading
                     ? null
@@ -474,28 +665,16 @@ class _HubungkanSatusehatPageState extends State<HubungkanSatusehatPage> {
             Padding(
               padding: const EdgeInsets.only(top: 12),
               child: DropdownButtonFormField<String>(
-                value: _marital,
+                initialValue: _marital,
                 decoration: const InputDecoration(
                   labelText: 'Status pernikahan',
                   border: OutlineInputBorder(),
                 ),
                 items: const [
-                  DropdownMenuItem(
-                    value: 'S',
-                    child: Text('Belum menikah'),
-                  ),
-                  DropdownMenuItem(
-                    value: 'M',
-                    child: Text('Menikah'),
-                  ),
-                  DropdownMenuItem(
-                    value: 'D',
-                    child: Text('Cerai'),
-                  ),
-                  DropdownMenuItem(
-                    value: 'U',
-                    child: Text('Tidak diketahui'),
-                  ),
+                  DropdownMenuItem(value: 'S', child: Text('Belum menikah')),
+                  DropdownMenuItem(value: 'M', child: Text('Menikah')),
+                  DropdownMenuItem(value: 'D', child: Text('Cerai')),
+                  DropdownMenuItem(value: 'U', child: Text('Tidak diketahui')),
                 ],
                 onChanged: _loading
                     ? null
@@ -525,8 +704,7 @@ class _HubungkanSatusehatPageState extends State<HubungkanSatusehatPage> {
               label: 'Kecamatan',
               items: _kecamatanList,
               value: _kodeKecamatan,
-              onChanged:
-                  _kodeKabupaten == null ? null : _pilihKecamatan,
+              onChanged: _kodeKabupaten == null ? null : _pilihKecamatan,
             ),
 
             _dropdownWilayah(
@@ -546,13 +724,56 @@ class _HubungkanSatusehatPageState extends State<HubungkanSatusehatPage> {
                 child: LinearProgressIndicator(),
               ),
 
+            if (_errorWilayah != null && !_loadingWilayah)
+              Padding(
+                padding: const EdgeInsets.only(top: 12),
+                child: Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: Colors.red.shade50,
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: Colors.red.shade200),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          _errorWilayah!,
+                          style: TextStyle(
+                            color: Colors.red.shade900,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: () {
+                          if (_provinsiList.isEmpty) {
+                            _muatProvinsi();
+                          } else if (_kodeProvinsi != null &&
+                              _kabupatenList.isEmpty) {
+                            _pilihProvinsi(_kodeProvinsi);
+                          } else if (_kodeKabupaten != null &&
+                              _kecamatanList.isEmpty) {
+                            _pilihKabupaten(_kodeKabupaten);
+                          } else if (_kodeKecamatan != null &&
+                              _kelurahanList.isEmpty) {
+                            _pilihKecamatan(_kodeKecamatan);
+                          } else {
+                            _muatProvinsi();
+                          }
+                        },
+                        child: const Text('Coba Lagi'),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+
             _field(
               _rtC,
               'RT',
               keyboard: TextInputType.number,
-              formatters: [
-                FilteringTextInputFormatter.digitsOnly,
-              ],
+              formatters: [FilteringTextInputFormatter.digitsOnly],
               maxLen: 3,
             ),
 
@@ -560,9 +781,7 @@ class _HubungkanSatusehatPageState extends State<HubungkanSatusehatPage> {
               _rwC,
               'RW',
               keyboard: TextInputType.number,
-              formatters: [
-                FilteringTextInputFormatter.digitsOnly,
-              ],
+              formatters: [FilteringTextInputFormatter.digitsOnly],
               maxLen: 3,
             ),
 
@@ -570,9 +789,7 @@ class _HubungkanSatusehatPageState extends State<HubungkanSatusehatPage> {
               _kodePosC,
               'Kode pos',
               keyboard: TextInputType.number,
-              formatters: [
-                FilteringTextInputFormatter.digitsOnly,
-              ],
+              formatters: [FilteringTextInputFormatter.digitsOnly],
               maxLen: 5,
               validator: (v) {
                 if (v == null || !RegExp(r'^\d{5}$').hasMatch(v)) {
@@ -595,9 +812,7 @@ class _HubungkanSatusehatPageState extends State<HubungkanSatusehatPage> {
               width: double.infinity,
               height: 50,
               child: FilledButton(
-                onPressed: (_loading || _loadingWilayah)
-                    ? null
-                    : _hubungkan,
+                onPressed: (_loading || _loadingWilayah) ? null : _hubungkan,
                 child: _loading
                     ? const SizedBox(
                         width: 22,

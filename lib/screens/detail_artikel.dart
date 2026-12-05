@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+
 import '../models/artikel.dart';
 
 /// =======================================================================
@@ -139,10 +140,7 @@ class _TitleCard extends StatelessWidget {
               const Spacer(),
               Text(
                 artikel.date,
-                style: const TextStyle(
-                  fontSize: 10.5,
-                  color: _C.textGrey,
-                ),
+                style: const TextStyle(fontSize: 10.5, color: _C.textGrey),
               ),
             ],
           ),

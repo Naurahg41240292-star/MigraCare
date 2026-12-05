@@ -1,7 +1,9 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+
 import 'informasi_layanan.dart';
+
 import 'package:url_launcher/url_launcher.dart';
 
 /// ==========================================================================
@@ -97,7 +99,9 @@ class _DetailLayananPageState extends State<DetailLayananPage> {
                   Text(
                     l.location,
                     style: const TextStyle(
-                        fontSize: 14, color: AppColors.textDark),
+                      fontSize: 14,
+                      color: AppColors.textDark,
+                    ),
                   ),
                   const SizedBox(height: 16),
                   _FullWidthButton(
@@ -235,10 +239,7 @@ class _DetailLayananPageState extends State<DetailLayananPage> {
                   child: SizedBox(
                     height: 190,
                     width: double.infinity,
-                    child: _SmartImage(
-                      path: l.imagePath,
-                      icon: l.icon,
-                    ),
+                    child: _SmartImage(path: l.imagePath, icon: l.icon),
                   ),
                 ),
               ),
@@ -263,7 +264,9 @@ class _DetailLayananPageState extends State<DetailLayananPage> {
                     const SizedBox(width: 8),
                     Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 10, vertical: 4),
+                        horizontal: 10,
+                        vertical: 4,
+                      ),
                       decoration: BoxDecoration(
                         color: const Color(0xFFFDEFD9),
                         borderRadius: BorderRadius.circular(8),
@@ -285,28 +288,33 @@ class _DetailLayananPageState extends State<DetailLayananPage> {
               // ================= RATING + JARAK =================
               if (l.rating > 0)
                 Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Row(
-                  children: [
-                    const Icon(Icons.star_rounded,
-                        size: 18, color: Color(0xFFF2B01E)),
-                    const SizedBox(width: 4),
-                    Text(
-                      '${l.rating}',
-                      style: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.textDark,
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.star_rounded,
+                        size: 18,
+                        color: Color(0xFFF2B01E),
                       ),
-                    ),
-                    Text(
-                      '  (${l.reviews} ulasan)',
-                      style: const TextStyle(
-                          fontSize: 12, color: AppColors.textGrey),
-                    ),
-                  ],
+                      const SizedBox(width: 4),
+                      Text(
+                        '${l.rating}',
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.textDark,
+                        ),
+                      ),
+                      Text(
+                        '  (${l.reviews} ulasan)',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: AppColors.textGrey,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
               const SizedBox(height: 12),
 
               // ================= DESKRIPSI =================
@@ -350,7 +358,7 @@ class _DetailLayananPageState extends State<DetailLayananPage> {
               ),
               const SizedBox(height: 24),
 
-                           // ================= LAYANAN TERSEDIA =================
+              // ================= LAYANAN TERSEDIA =================
               Visibility(
                 visible: l.services.isNotEmpty,
                 child: const Padding(
@@ -375,13 +383,13 @@ class _DetailLayananPageState extends State<DetailLayananPage> {
                       .map(
                         (s) => Container(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 12, vertical: 7),
+                            horizontal: 12,
+                            vertical: 7,
+                          ),
                           decoration: BoxDecoration(
                             color: const Color(0xFFFBEFD4),
                             borderRadius: BorderRadius.circular(20),
-                            border: Border.all(
-                              color: AppColors.outline,
-                            ),
+                            border: Border.all(color: AppColors.outline),
                           ),
                           child: Text(
                             s,
@@ -485,13 +493,17 @@ class _InfoCard extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                            fontSize: 11.5, color: AppColors.textGrey),
+                          fontSize: 11.5,
+                          color: AppColors.textGrey,
+                        ),
                       ),
                     ],
                   ),
                 ),
-                const Icon(Icons.chevron_right_rounded,
-                    color: AppColors.textGrey),
+                const Icon(
+                  Icons.chevron_right_rounded,
+                  color: AppColors.textGrey,
+                ),
               ],
             ),
           ),
@@ -538,14 +550,21 @@ class _InfoRow extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(label,
-                          style: const TextStyle(
-                              fontSize: 11, color: AppColors.textGrey)),
-                      Text(value,
-                          style: const TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.textDark)),
+                      Text(
+                        label,
+                        style: const TextStyle(
+                          fontSize: 11,
+                          color: AppColors.textGrey,
+                        ),
+                      ),
+                      Text(
+                        value,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textDark,
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -585,9 +604,10 @@ class _FullWidthButton extends StatelessWidget {
           ),
         ),
         icon: Icon(icon, size: 18),
-        label: Text(label,
-            style: const TextStyle(
-                fontSize: 13, fontWeight: FontWeight.w700)),
+        label: Text(
+          label,
+          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+        ),
       ),
     );
   }

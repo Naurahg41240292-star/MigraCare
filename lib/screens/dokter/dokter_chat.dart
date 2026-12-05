@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+
 import 'chat_booking.dart';
 
 abstract class _Ct {
@@ -58,8 +59,8 @@ class _DokterChatViewState extends State<DokterChatView> {
     } catch (e) {
       if (mounted) {
         setState(() => _loading = false);
-        ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Gagal memuat chat: $e')));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('Gagal memuat chat: $e')));
       }
     }
   }
@@ -71,32 +72,41 @@ class _DokterChatViewState extends State<DokterChatView> {
       appBar: AppBar(
         backgroundColor: _Ct.bg,
         elevation: 0,
-        title: const Text('Chat Pasien',
-            style: TextStyle(
-                fontSize: 17,
-                fontWeight: FontWeight.w800,
-                color: _Ct.textDark)),
+        title: const Text(
+          'Chat Pasien',
+          style: TextStyle(
+            fontSize: 17,
+            fontWeight: FontWeight.w800,
+            color: _Ct.textDark,
+          ),
+        ),
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : RefreshIndicator(
               onRefresh: _muat,
               child: _bookings.isEmpty
-                  ? ListView(children: const [
-                      SizedBox(height: 140),
-                      Icon(Icons.chat_bubble_outline_rounded,
-                          size: 48, color: _Ct.textGrey),
-                      SizedBox(height: 12),
-                      Center(
-                          child: Text('Belum ada chat dengan pasien.',
-                              style: TextStyle(
-                                  color: _Ct.textGrey, fontSize: 13))),
-                    ])
+                  ? ListView(
+                      children: const [
+                        SizedBox(height: 140),
+                        Icon(
+                          Icons.chat_bubble_outline_rounded,
+                          size: 48,
+                          color: _Ct.textGrey,
+                        ),
+                        SizedBox(height: 12),
+                        Center(
+                          child: Text(
+                            'Belum ada chat dengan pasien.',
+                            style: TextStyle(color: _Ct.textGrey, fontSize: 13),
+                          ),
+                        ),
+                      ],
+                    )
                   : ListView.separated(
                       padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
                       itemCount: _bookings.length,
-                      separatorBuilder: (_, _) =>
-                          const SizedBox(height: 12),
+                      separatorBuilder: (_, _) => const SizedBox(height: 12),
                       itemBuilder: (context, i) {
                         final b = _bookings[i];
                         final bisaChat = b['status'] == 'dikonfirmasi';
@@ -127,19 +137,17 @@ class _DokterChatViewState extends State<DokterChatView> {
                               children: [
                                 CircleAvatar(
                                   radius: 22,
-                                  backgroundColor:
-                                      const Color(0xFFF6DFC8),
+                                  backgroundColor: const Color(0xFFF6DFC8),
                                   child: Text(
-                                    b['pasienNama']
-                                        .toString()
-                                        .isEmpty
+                                    b['pasienNama'].toString().isEmpty
                                         ? '?'
                                         : b['pasienNama']
-                                            .toString()[0]
-                                            .toUpperCase(),
+                                              .toString()[0]
+                                              .toUpperCase(),
                                     style: const TextStyle(
-                                        fontWeight: FontWeight.w800,
-                                        color: _Ct.gold),
+                                      fontWeight: FontWeight.w800,
+                                      color: _Ct.gold,
+                                    ),
                                   ),
                                 ),
                                 const SizedBox(width: 12),
@@ -148,50 +156,54 @@ class _DokterChatViewState extends State<DokterChatView> {
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
                                     children: [
-                                      Text(b['pasienNama'],
-                                          maxLines: 1,
-                                          overflow:
-                                              TextOverflow.ellipsis,
-                                          style: const TextStyle(
-                                              fontSize: 14,
-                                              fontWeight:
-                                                  FontWeight.w700,
-                                              color: _Ct.textDark)),
+                                      Text(
+                                        b['pasienNama'],
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w700,
+                                          color: _Ct.textDark,
+                                        ),
+                                      ),
                                       const SizedBox(height: 3),
                                       Text(
-                                          '${b['hari']}, ${b['tanggal']} • ${b['jam']}',
-                                          maxLines: 1,
-                                          overflow:
-                                              TextOverflow.ellipsis,
-                                          style: const TextStyle(
-                                              fontSize: 11.5,
-                                              color: _Ct.textGrey)),
+                                        '${b['hari']}, ${b['tanggal']} • ${b['jam']}',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(
+                                          fontSize: 11.5,
+                                          color: _Ct.textGrey,
+                                        ),
+                                      ),
                                     ],
                                   ),
                                 ),
                                 Container(
                                   padding: const EdgeInsets.symmetric(
-                                      horizontal: 10, vertical: 4),
+                                    horizontal: 10,
+                                    vertical: 4,
+                                  ),
                                   decoration: BoxDecoration(
                                     color: b['status'] == 'dikonfirmasi'
                                         ? const Color(0xFFE4F3E4)
                                         : (b['status'] == 'ditolak'
-                                            ? const Color(0xFFFCE8E6)
-                                            : const Color(0xFFFDF3D7)),
-                                    borderRadius:
-                                        BorderRadius.circular(20),
+                                              ? const Color(0xFFFCE8E6)
+                                              : const Color(0xFFFDF3D7)),
+                                    borderRadius: BorderRadius.circular(20),
                                   ),
-                                  child: Text(b['status'],
-                                      style: TextStyle(
-                                          fontSize: 10.5,
-                                          fontWeight: FontWeight.w700,
-                                          color: b['status'] ==
-                                                  'dikonfirmasi'
-                                              ? const Color(0xFF3E7C3E)
-                                              : (b['status'] == 'ditolak'
-                                                  ? const Color(0xFFE55555)
-                                                  : const Color(
-                                                      0xFFC99A2C)))),
+                                  child: Text(
+                                    b['status'],
+                                    style: TextStyle(
+                                      fontSize: 10.5,
+                                      fontWeight: FontWeight.w700,
+                                      color: b['status'] == 'dikonfirmasi'
+                                          ? const Color(0xFF3E7C3E)
+                                          : (b['status'] == 'ditolak'
+                                                ? const Color(0xFFE55555)
+                                                : const Color(0xFFC99A2C)),
+                                    ),
+                                  ),
                                 ),
                               ],
                             ),

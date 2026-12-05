@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+
 import 'welcome.dart';
 
 /// ==========================================================================
@@ -18,9 +19,6 @@ abstract class _Ob {
   static const Color textGrey = Color(0xFF8F8578);
   static const Color dotActive = Color(0xFFBC7D33);
   static const Color dotInactive = Color(0xFFE3D7C0);
-  static const Color sparkle = Color(0xFFE0A852); // kilauan bintang
-  static const Color sparkleSoft = Color(0xFFF0CE8E);
-  static const Color cardBorder = Color(0xFFF3E7CE);
 }
 
 class _OnboardData {
@@ -52,20 +50,17 @@ class _OnboardingPageState extends State<OnboardingPage>
   static const List<_OnboardData> _pages = [
     _OnboardData(
       title: 'Kenali Migraine Anda',
-      description:
-          'Aplikasi yang membantu Anda melakukan skrining, memantau, mengelola migrain, dan menjaga kesehatan dengan lebih baik',
+      description: 'Aplikasi yang membantu Anda melakukan skrining, memantau, mengelola migrain, dan menjaga kesehatan dengan lebih baik',
       image: 'assets/images/foto_onboarding 1.png',
     ),
     _OnboardData(
       title: 'Pantau Migraine Anda',
-      description:
-          'Catat intensitas, durasi, gejala, dan pemicu migraine dari waktu ke waktu',
+      description: 'Catat intensitas, durasi, gejala, dan pemicu migraine dari waktu ke waktu',
       image: 'assets/images/foto_onboarding 2.png',
     ),
     _OnboardData(
       title: 'Kelola Kesehatan Anda',
-      description:
-          'Dapatkan wawasan dan rekomendasi pribadi berbantuan AI untuk hidup lebih nyaman tanpa migrain',
+      description: 'Dapatkan wawasan dan rekomendasi pribadi berbantuan AI untuk hidup lebih nyaman tanpa migrain',
       image: 'assets/images/foto_onboarding 3.png',
     ),
   ];
@@ -132,9 +127,13 @@ class _OnboardingPageState extends State<OnboardingPage>
                     AnimatedBuilder(
                       animation: _controller,
                       builder: (context, _) {
-                        final page =
-                            _controller.hasClients ? (_controller.page ?? 0) : 0.0;
-                        final nomor = (page.round() + 1).toString().padLeft(2, '0');
+                        final page = _controller.hasClients
+                            ? (_controller.page ?? 0)
+                            : 0.0;
+                        final nomor = (page.round() + 1).toString().padLeft(
+                          2,
+                          '0',
+                        );
                         return Text(
                           '$nomor / ${_pages.length.toString().padLeft(2, '0')}',
                           style: isiFont(
@@ -371,7 +370,9 @@ class _SlideContent extends StatelessWidget {
                   return Opacity(
                     opacity: t.clamp(0.0, 1.0),
                     child: Transform.scale(
-                        scale: 0.88 + 0.12 * t, child: child),
+                      scale: 0.88 + 0.12 * t,
+                      child: child,
+                    ),
                   );
                 },
                 child: AnimatedBuilder(
@@ -430,24 +431,24 @@ class _SlideContent extends StatelessWidget {
 // ===========================================================================
 class _FadeRoute<T> extends PageRouteBuilder<T> {
   _FadeRoute({required Widget page})
-      : super(
-          transitionDuration: const Duration(milliseconds: 450),
-          pageBuilder: (_, __, ___) => page,
-          transitionsBuilder: (_, animation, __, child) {
-            final curved = CurvedAnimation(
-              parent: animation,
-              curve: Curves.easeOutCubic,
-            );
-            return FadeTransition(
-              opacity: curved,
-              child: SlideTransition(
-                position: Tween(
-                  begin: const Offset(0, 0.05),
-                  end: Offset.zero,
-                ).animate(curved),
-                child: child,
-              ),
-            );
-          },
-        );
+    : super(
+        transitionDuration: const Duration(milliseconds: 450),
+        pageBuilder: (_, __, ___) => page,
+        transitionsBuilder: (_, animation, __, child) {
+          final curved = CurvedAnimation(
+            parent: animation,
+            curve: Curves.easeOutCubic,
+          );
+          return FadeTransition(
+            opacity: curved,
+            child: SlideTransition(
+              position: Tween(
+                begin: const Offset(0, 0.05),
+                end: Offset.zero,
+              ).animate(curved),
+              child: child,
+            ),
+          );
+        },
+      );
 }

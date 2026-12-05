@@ -20,8 +20,18 @@ class ProfilPengguna {
 }
 
 const List<String> _bulan = [
-  'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
-  'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
+  'Januari',
+  'Februari',
+  'Maret',
+  'April',
+  'Mei',
+  'Juni',
+  'Juli',
+  'Agustus',
+  'September',
+  'Oktober',
+  'November',
+  'Desember',
 ];
 
 String formatTanggal(DateTime d) => '${d.day} ${_bulan[d.month - 1]} ${d.year}';

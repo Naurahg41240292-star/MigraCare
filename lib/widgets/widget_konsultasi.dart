@@ -12,11 +12,7 @@ class AvatarDokter extends StatelessWidget {
   final Dokter dokter;
   final double size;
 
-  const AvatarDokter({
-    super.key,
-    required this.dokter,
-    this.size = 44,
-  });
+  const AvatarDokter({super.key, required this.dokter, this.size = 44});
 
   @override
   Widget build(BuildContext context) {
@@ -40,10 +36,7 @@ class AvatarDokter extends StatelessWidget {
 
   Widget _fallback() {
     return Center(
-      child: Text(
-        '🩺',
-        style: TextStyle(fontSize: size * 0.45),
-      ),
+      child: Text('🩺', style: TextStyle(fontSize: size * 0.45)),
     );
   }
 }
@@ -71,10 +64,7 @@ class BadgeOnline extends StatelessWidget {
           Container(
             width: 6,
             height: 6,
-            decoration: BoxDecoration(
-              color: warna,
-              shape: BoxShape.circle,
-            ),
+            decoration: BoxDecoration(color: warna, shape: BoxShape.circle),
           ),
           const SizedBox(width: 4),
           Text(

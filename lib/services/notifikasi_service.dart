@@ -26,7 +26,6 @@ class NotifikasiService {
   /// Daftar isi notifikasi (paling baru di atas) untuk halaman notifikasi
   static final ValueNotifier<List<Map<String, String>>> daftarNotifikasi =
       ValueNotifier<List<Map<String, String>>>([]);
-  static StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? _sub;
   static bool _sudahInit = false;
   static bool _snapshotPertama = false;
 
@@ -35,38 +34,37 @@ class NotifikasiService {
     _sudahInit = true;
 
     // 1) Pantau koleksi users -> deteksi pengguna yang baru mendaftar
-    _sub = FirebaseFirestore.instance.collection('users').snapshots().listen(
-      (snap) {
-        // snapshot pertama = data lama, jangan dihitung sebagai "baru"
-        if (!_snapshotPertama) {
-          _snapshotPertama = true;
-          return;
-        }
-        for (final change in snap.docChanges) {
-          if (change.type == DocumentChangeType.added) {
-            penggunaBaru.value++;
+    FirebaseFirestore.instance.collection('users').snapshots().listen((snap) {
+      // snapshot pertama = data lama, jangan dihitung sebagai "baru"
+      if (!_snapshotPertama) {
+        _snapshotPertama = true;
+        return;
+      }
+      for (final change in snap.docChanges) {
+        if (change.type == DocumentChangeType.added) {
+          penggunaBaru.value++;
 
-            // simpan detail notifikasi agar bisa ditampilkan di halaman
-            final data = change.doc.data();
-            final nama = (data?['profile']?['namaLengkap'] ??
-                    data?['akun']?['namaLengkap'] ??
-                    'Pengguna baru')
-                .toString();
-            final role = (data?['role'] ?? 'pasien').toString();
-            daftarNotifikasi.value = [
-              {
-                'judul': role == 'dokter'
-                    ? 'Dokter baru terdaftar'
-                    : 'Pengguna baru mendaftar',
-                'isi': nama,
-                'waktu': DateTime.now().toIso8601String(),
-              },
-              ...daftarNotifikasi.value,
-            ];
-          }
+          // simpan detail notifikasi agar bisa ditampilkan di halaman
+          final data = change.doc.data();
+          final nama =
+              (data?['profile']?['namaLengkap'] ??
+                      data?['akun']?['namaLengkap'] ??
+                      'Pengguna baru')
+                  .toString();
+          final role = (data?['role'] ?? 'pasien').toString();
+          daftarNotifikasi.value = [
+            {
+              'judul': role == 'dokter'
+                  ? 'Dokter baru terdaftar'
+                  : 'Pengguna baru mendaftar',
+              'isi': nama,
+              'waktu': DateTime.now().toIso8601String(),
+            },
+            ...daftarNotifikasi.value,
+          ];
         }
-      },
-    );
+      }
+    });
 
     // 2) Izin notifikasi FCM (Android 13+ butuh permission)
     try {
@@ -75,8 +73,7 @@ class NotifikasiService {
       final token = await fcm.getToken();
       debugPrint('FCM Token: $token');
       FirebaseMessaging.onMessage.listen((RemoteMessage message) {
-        debugPrint(
-            'Notifikasi (foreground): ${message.notification?.title}');
+        debugPrint('Notifikasi (foreground): ${message.notification?.title}');
       });
     } catch (e) {
       debugPrint('FCM dilewati: $e');
@@ -122,10 +119,10 @@ class NotificationService {
 
     const DarwinInitializationSettings iosSettings =
         DarwinInitializationSettings(
-      requestAlertPermission: true,
-      requestBadgePermission: true,
-      requestSoundPermission: true,
-    );
+          requestAlertPermission: true,
+          requestBadgePermission: true,
+          requestSoundPermission: true,
+        );
 
     const InitializationSettings settings = InitializationSettings(
       android: androidSettings,
@@ -151,29 +148,40 @@ class NotificationService {
       sound: const RawResourceAndroidNotificationSound('alarm'),
       enableVibration: true,
       vibrationPattern: Int64List.fromList([
-        0, 1000, 500, 1000, 500, 1000, 500, 1000, 500, 1000,
+        0,
+        1000,
+        500,
+        1000,
+        500,
+        1000,
+        500,
+        1000,
+        500,
+        1000,
       ]),
     );
 
     await _plugin
         .resolvePlatformSpecificImplementation<
-            AndroidFlutterLocalNotificationsPlugin>()
+          AndroidFlutterLocalNotificationsPlugin
+        >()
         ?.createNotificationChannel(channel);
   }
 
   Future<bool> requestPermissions() async {
-    final android = _plugin.resolvePlatformSpecificImplementation<
-        AndroidFlutterLocalNotificationsPlugin>();
+    final android = _plugin
+        .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin
+        >();
     final androidGranted =
         await android?.requestNotificationsPermission() ?? false;
 
-    final ios = _plugin.resolvePlatformSpecificImplementation<
-        IOSFlutterLocalNotificationsPlugin>();
-    final iosGranted = await ios?.requestPermissions(
-          alert: true,
-          badge: true,
-          sound: true,
-        ) ??
+    final ios = _plugin
+        .resolvePlatformSpecificImplementation<
+          IOSFlutterLocalNotificationsPlugin
+        >();
+    final iosGranted =
+        await ios?.requestPermissions(alert: true, badge: true, sound: true) ??
         false;
 
     return androidGranted || iosGranted;
@@ -213,10 +221,7 @@ class NotificationService {
     });
   }
 
-  Future<void> jadwalkanSatu({
-    required Obat obat,
-    required String jam,
-  }) async {
+  Future<void> jadwalkanSatu({required Obat obat, required String jam}) async {
     final parts = jam.split('.');
     final hour = int.tryParse(parts[0]) ?? 8;
     final minute = parts.length > 1 ? (int.tryParse(parts[1]) ?? 0) : 0;
@@ -249,7 +254,16 @@ class NotificationService {
       fullScreenIntent: true,
       additionalFlags: Int32List.fromList([4]),
       vibrationPattern: Int64List.fromList([
-        0, 1000, 500, 1000, 500, 1000, 500, 1000, 500, 1000,
+        0,
+        1000,
+        500,
+        1000,
+        500,
+        1000,
+        500,
+        1000,
+        500,
+        1000,
       ]),
       styleInformation: BigTextStyleInformation(
         '${obat.nama} ${obat.dosis}\n'
@@ -357,7 +371,16 @@ class NotificationService {
       fullScreenIntent: true,
       additionalFlags: Int32List.fromList([4]),
       vibrationPattern: Int64List.fromList([
-        0, 1000, 500, 1000, 500, 1000, 500, 1000, 500, 1000,
+        0,
+        1000,
+        500,
+        1000,
+        500,
+        1000,
+        500,
+        1000,
+        500,
+        1000,
       ]),
       styleInformation: BigTextStyleInformation(
         '$nama $dosis\n$bentuk • $aturan',
@@ -378,9 +401,8 @@ class NotificationService {
       iOS: iosDetails,
     );
 
-    final scheduled = tz.TZDateTime.now(tz.local).add(
-      Duration(minutes: menitTunda),
-    );
+    final scheduled = tz.TZDateTime.now(tz.local)
+        .add(Duration(minutes: menitTunda));
 
     await _plugin.zonedSchedule(
       id: idTunda,

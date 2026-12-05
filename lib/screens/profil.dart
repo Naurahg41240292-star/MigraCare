@@ -1,7 +1,9 @@
 import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+
 import '../models/profil_pengguna.dart';
 import 'edit_profil.dart';
 import 'auth/masuk.dart';
@@ -9,7 +11,6 @@ import 'pengaturan_notifikasi.dart' hide AppColors;
 import 'tentang.dart' hide AppColors;
 import 'keamanan_akun.dart' hide AppColors;
 import 'hubungkan_satusehat_page.dart';
-
 
 /// MIGRACARE — Halaman Profil
 /// File: lib/screens/profil.dart
@@ -38,7 +39,7 @@ class ProfilPage extends StatefulWidget {
 class _ProfilPageState extends State<ProfilPage> {
   String _nama = '...';
   String _email = '...';
-    String? _satusehatId; // IHS number, null = belum terhubung
+  String? _satusehatId; // IHS number, null = belum terhubung
 
   @override
   void initState() {
@@ -53,14 +54,19 @@ class _ProfilPageState extends State<ProfilPage> {
       var email = user?.email ?? '';
 
       if (user != null) {
-        final doc = await FirebaseFirestore.instance.collection('users').doc(user.uid).get();
+        final doc = await FirebaseFirestore.instance
+            .collection('users')
+            .doc(user.uid)
+            .get();
         if (doc.exists) {
           final data = doc.data()!;
-                    final ihs = data['satusehatId'];
+          final ihs = data['satusehatId'];
           if (ihs is String && ihs.isNotEmpty) _satusehatId = ihs;
-          nama = (data['profile']?['namaLengkap'] ??
-                  data['akun']?['namaLengkap'] ??
-                  '') as String;
+          nama =
+              (data['profile']?['namaLengkap'] ??
+                      data['akun']?['namaLengkap'] ??
+                      '')
+                  as String;
           if (email.isEmpty) {
             email = (data['akun']?['email'] ?? '') as String;
           }
@@ -82,24 +88,29 @@ class _ProfilPageState extends State<ProfilPage> {
   }
 
   Future<void> _bukaEditProfil() async {
-    await Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => const EditProfilPage()),
-    );
+    await Navigator.of(context)
+        .push(MaterialPageRoute(builder: (_) => const EditProfilPage()));
     if (!mounted) return;
     _muatProfil();
   }
 
-    /// Buka halaman hubungkan SATUSEHAT / tampilkan status jika sudah terhubung
+  /// Buka halaman hubungkan SATUSEHAT / tampilkan status jika sudah terhubung
   Future<void> _bukaSatusehat() async {
     if (_satusehatId != null) {
       await showDialog<void>(
         context: context,
         builder: (dialogContext) => AlertDialog(
           backgroundColor: AppColors.surface,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
           title: const Text(
             'SATUSEHAT Terhubung',
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.textDark),
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+              color: AppColors.textDark,
+            ),
           ),
           content: Text(
             'Akun migracare-mu sudah terintegrasi dengan SATUSEHAT.\n\nIHS Number:\n$_satusehatId',
@@ -108,7 +119,10 @@ class _ProfilPageState extends State<ProfilPage> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext),
-              child: const Text('Tutup', style: TextStyle(color: AppColors.accentDark)),
+              child: const Text(
+                'Tutup',
+                style: TextStyle(color: AppColors.accentDark),
+              ),
             ),
           ],
         ),
@@ -116,9 +130,9 @@ class _ProfilPageState extends State<ProfilPage> {
       return;
     }
 
-    await Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => const HubungkanSatusehatPage()),
-    );
+    await Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (_) => const HubungkanSatusehatPage()));
     if (!mounted) return;
     _muatProfil(); // refresh status setelah kembali dari form
   }
@@ -131,7 +145,11 @@ class _ProfilPageState extends State<ProfilPage> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: const Text(
           'Keluar dari Akun?',
-          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.textDark),
+          style: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w700,
+            color: AppColors.textDark,
+          ),
         ),
         content: const Text(
           'Kamu harus masuk lagi untuk mengakses akunmu.',
@@ -140,13 +158,19 @@ class _ProfilPageState extends State<ProfilPage> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Batal', style: TextStyle(color: AppColors.textGrey)),
+            child: const Text(
+              'Batal',
+              style: TextStyle(color: AppColors.textGrey),
+            ),
           ),
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, true),
             child: const Text(
               'Keluar',
-              style: TextStyle(color: Color(0xFFE55555), fontWeight: FontWeight.w700),
+              style: TextStyle(
+                color: Color(0xFFE55555),
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
         ],
@@ -192,7 +216,11 @@ class _ProfilPageState extends State<ProfilPage> {
                   const SizedBox(width: 12),
                   const Text(
                     'Profil',
-                    style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: AppColors.textDark),
+                    style: TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.textDark,
+                    ),
                   ),
                 ],
               ),
@@ -213,7 +241,11 @@ class _ProfilPageState extends State<ProfilPage> {
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(color: AppColors.outline),
                   boxShadow: const [
-                    BoxShadow(color: Color(0x14A52A2A), blurRadius: 10, offset: Offset(0, 4)),
+                    BoxShadow(
+                      color: Color(0x14A52A2A),
+                      blurRadius: 10,
+                      offset: Offset(0, 4),
+                    ),
                   ],
                 ),
                 child: Column(
@@ -230,14 +262,21 @@ class _ProfilPageState extends State<ProfilPage> {
                                 _nama,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700, color: AppColors.textDark),
+                                style: const TextStyle(
+                                  fontSize: 15.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.textDark,
+                                ),
                               ),
                               const SizedBox(height: 3),
                               Text(
                                 _email,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(fontSize: 12, color: AppColors.textGrey),
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  color: AppColors.textGrey,
+                                ),
                               ),
                             ],
                           ),
@@ -253,16 +292,27 @@ class _ProfilPageState extends State<ProfilPage> {
                           backgroundColor: AppColors.accentDark,
                           foregroundColor: Colors.white,
                           elevation: 0,
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 8,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
                         ),
-                        child: const Text('Edit Profil', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+                        child: const Text(
+                          'Edit Profil',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
                       ),
                     ),
                   ],
                 ),
               ),
-                            const SizedBox(height: 12),
+              const SizedBox(height: 12),
               _MenuSetting(
                 icon: Icons.health_and_safety_rounded,
                 iconBg: _satusehatId == null
@@ -280,7 +330,11 @@ class _ProfilPageState extends State<ProfilPage> {
               const SizedBox(height: 20),
               const Text(
                 'Pengaturan Aplikasi',
-                style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: AppColors.textDark),
+                style: TextStyle(
+                  fontSize: 14.5,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.textDark,
+                ),
               ),
               const SizedBox(height: 10),
               _MenuSetting(
@@ -290,7 +344,9 @@ class _ProfilPageState extends State<ProfilPage> {
                 judul: 'Notifikasi',
                 sub: 'Kelola pengingat dan notifikasi penting',
                 onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const PengaturanNotifikasiPage()),
+                  MaterialPageRoute(
+                    builder: (_) => const PengaturanNotifikasiPage(),
+                  ),
                 ),
               ),
               _MenuSetting(
@@ -309,9 +365,9 @@ class _ProfilPageState extends State<ProfilPage> {
                 iconColor: const Color(0xFFC99A2C),
                 judul: 'Tentang MigraCare',
                 sub: 'Tentang aplikasi MigraCare',
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const TentangPage()),
-                ),
+                onTap: () => Navigator.of(
+                  context,
+                ).push(MaterialPageRoute(builder: (_) => const TentangPage())),
               ),
               const SizedBox(height: 20),
               SizedBox(
@@ -322,10 +378,15 @@ class _ProfilPageState extends State<ProfilPage> {
                     foregroundColor: const Color(0xFFE55555),
                     side: const BorderSide(color: Color(0xFFE55555)),
                     padding: const EdgeInsets.symmetric(vertical: 12),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                   ),
                   icon: const Icon(Icons.logout_rounded, size: 18),
-                  label: const Text('Keluar dari Akun', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+                  label: const Text(
+                    'Keluar dari Akun',
+                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+                  ),
                 ),
               ),
               const SizedBox(height: 24),
@@ -375,7 +436,10 @@ class _MenuSetting extends StatelessWidget {
                 Container(
                   width: 40,
                   height: 40,
-                  decoration: BoxDecoration(color: iconBg, borderRadius: BorderRadius.circular(11)),
+                  decoration: BoxDecoration(
+                    color: iconBg,
+                    borderRadius: BorderRadius.circular(11),
+                  ),
                   child: Icon(icon, color: iconColor, size: 20),
                 ),
                 const SizedBox(width: 12),
@@ -383,14 +447,30 @@ class _MenuSetting extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(judul, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: AppColors.textDark)),
+                      Text(
+                        judul,
+                        style: const TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.textDark,
+                        ),
+                      ),
                       const SizedBox(height: 2),
-                      Text(sub, style: const TextStyle(fontSize: 11, color: AppColors.textGrey)),
+                      Text(
+                        sub,
+                        style: const TextStyle(
+                          fontSize: 11,
+                          color: AppColors.textGrey,
+                        ),
+                      ),
                     ],
                   ),
                 ),
                 const SizedBox(width: 4),
-                const Icon(Icons.chevron_right_rounded, color: AppColors.textGrey),
+                const Icon(
+                  Icons.chevron_right_rounded,
+                  color: AppColors.textGrey,
+                ),
               ],
             ),
           ),
@@ -433,12 +513,19 @@ class AvatarPengguna extends StatelessWidget {
         Container(
           width: radius * 2,
           height: radius * 2,
-          decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0xFFF5C04E)),
+          decoration: const BoxDecoration(
+            shape: BoxShape.circle,
+            color: Color(0xFFF5C04E),
+          ),
           child: profil.fotoPath == null
               ? Center(
                   child: Text(
                     _inisial,
-                    style: TextStyle(fontSize: radius * 0.72, fontWeight: FontWeight.w800, color: AppColors.darkBrown),
+                    style: TextStyle(
+                      fontSize: radius * 0.72,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.darkBrown,
+                    ),
                   ),
                 )
               : ClipOval(
@@ -450,7 +537,11 @@ class AvatarPengguna extends StatelessWidget {
                     errorBuilder: (context, error, stackTrace) => Center(
                       child: Text(
                         _inisial,
-                        style: TextStyle(fontSize: radius * 0.72, fontWeight: FontWeight.w800, color: AppColors.darkBrown),
+                        style: TextStyle(
+                          fontSize: radius * 0.72,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.darkBrown,
+                        ),
                       ),
                     ),
                   ),
@@ -468,7 +559,11 @@ class AvatarPengguna extends StatelessWidget {
                 color: AppColors.darkBrown,
                 border: Border.all(color: AppColors.surface, width: 2),
               ),
-              child: Icon(Icons.photo_camera_rounded, color: Colors.white, size: badgeD * 0.5),
+              child: Icon(
+                Icons.photo_camera_rounded,
+                color: Colors.white,
+                size: badgeD * 0.5,
+              ),
             ),
           ),
       ],

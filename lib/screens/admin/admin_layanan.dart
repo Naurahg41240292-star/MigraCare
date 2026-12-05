@@ -69,13 +69,18 @@ class _AdminLayananPageState extends State<AdminLayananPage> {
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: const [
-            Text('Informasi Layanan',
-                style: TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w800,
-                    color: _W.textDark)),
-            Text('RS, klinik & fasilitas kesehatan',
-                style: TextStyle(fontSize: 11.5, color: _W.textGrey)),
+            Text(
+              'Informasi Layanan',
+              style: TextStyle(
+                fontSize: 17,
+                fontWeight: FontWeight.w800,
+                color: _W.textDark,
+              ),
+            ),
+            Text(
+              'RS, klinik & fasilitas kesehatan',
+              style: TextStyle(fontSize: 11.5, color: _W.textGrey),
+            ),
           ],
         ),
       ),
@@ -101,11 +106,16 @@ class _AdminLayananPageState extends State<AdminLayananPage> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: const [
-                  Icon(Icons.local_hospital_outlined,
-                      size: 64, color: Colors.black26),
+                  Icon(
+                    Icons.local_hospital_outlined,
+                    size: 64,
+                    color: Colors.black26,
+                  ),
                   SizedBox(height: 12),
-                  Text('Belum ada layanan',
-                      style: TextStyle(color: Colors.black45)),
+                  Text(
+                    'Belum ada layanan',
+                    style: TextStyle(color: Colors.black45),
+                  ),
                 ],
               ),
             );
@@ -125,8 +135,8 @@ class _AdminLayananPageState extends State<AdminLayananPage> {
     Navigator.push(
       context,
       MaterialPageRoute(
-          builder: (_) =>
-              FormAdminLayanan(docId: docId, dataLama: dataLama)),
+        builder: (_) => FormAdminLayanan(docId: docId, dataLama: dataLama),
+      ),
     );
   }
 
@@ -160,8 +170,9 @@ class _AdminLayananPageState extends State<AdminLayananPage> {
         content: Text('"$nama" akan dihapus permanen.'),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Batal')),
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Batal'),
+          ),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: Colors.red),
             onPressed: () => Navigator.pop(ctx, true),
@@ -207,8 +218,11 @@ class _AdminLayananPageState extends State<AdminLayananPage> {
                   ? _GambarLayanan(url: gambar)
                   : Container(
                       color: const Color(0xFFFDF3D7),
-                      child: Icon(_ikonJenis(jenis),
-                          color: const Color(0xFFC99A2C), size: 24),
+                      child: Icon(
+                        _ikonJenis(jenis),
+                        color: const Color(0xFFC99A2C),
+                        size: 24,
+                      ),
                     ),
             ),
           ),
@@ -217,47 +231,63 @@ class _AdminLayananPageState extends State<AdminLayananPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(nama,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
-                        color: _W.textDark)),
+                Text(
+                  nama,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: _W.textDark,
+                  ),
+                ),
                 const SizedBox(height: 4),
                 Row(
                   children: [
                     Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 8, vertical: 2),
+                        horizontal: 8,
+                        vertical: 2,
+                      ),
                       decoration: BoxDecoration(
                         color: _W.bg,
                         borderRadius: BorderRadius.circular(20),
                       ),
-                      child: Text(jenis,
-                          style: const TextStyle(
-                              fontSize: 10.5,
-                              fontWeight: FontWeight.w700,
-                              color: _W.gold)),
+                      child: Text(
+                        jenis,
+                        style: const TextStyle(
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w700,
+                          color: _W.gold,
+                        ),
+                      ),
                     ),
                     if (jam.isNotEmpty) ...[
                       const SizedBox(width: 8),
-                      Icon(Icons.schedule_rounded,
-                          size: 13, color: _W.textGrey),
+                      Icon(
+                        Icons.schedule_rounded,
+                        size: 13,
+                        color: _W.textGrey,
+                      ),
                       const SizedBox(width: 3),
-                      Text(jam,
-                          style: const TextStyle(
-                              fontSize: 11, color: _W.textGrey)),
+                      Text(
+                        jam,
+                        style: const TextStyle(
+                          fontSize: 11,
+                          color: _W.textGrey,
+                        ),
+                      ),
                     ],
                   ],
                 ),
                 if (alamat.isNotEmpty) ...[
                   const SizedBox(height: 4),
-                  Text(alamat,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                          fontSize: 11.5, color: _W.textGrey)),
+                  Text(
+                    alamat,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 11.5, color: _W.textGrey),
+                  ),
                 ],
                 if (telepon.isNotEmpty) ...[
                   const SizedBox(height: 4),
@@ -266,14 +296,20 @@ class _AdminLayananPageState extends State<AdminLayananPage> {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(Icons.call_rounded,
-                            size: 13, color: Color(0xFF2E7D32)),
+                        const Icon(
+                          Icons.call_rounded,
+                          size: 13,
+                          color: Color(0xFF2E7D32),
+                        ),
                         const SizedBox(width: 4),
-                        Text(telepon,
-                            style: const TextStyle(
-                                fontSize: 11.5,
-                                color: Color(0xFF2E7D32),
-                                fontWeight: FontWeight.w600)),
+                        Text(
+                          telepon,
+                          style: const TextStyle(
+                            fontSize: 11.5,
+                            color: Color(0xFF2E7D32),
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -286,8 +322,11 @@ class _AdminLayananPageState extends State<AdminLayananPage> {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: const [
-                        Icon(Icons.map_rounded,
-                            size: 13, color: Color(0xFF1A73E8)),
+                        Icon(
+                          Icons.map_rounded,
+                          size: 13,
+                          color: Color(0xFF1A73E8),
+                        ),
                         SizedBox(width: 4),
                         Text(
                           'Lihat lokasi di peta',
@@ -358,8 +397,9 @@ class _FormAdminLayananState extends State<FormAdminLayanan> {
     _alamat = TextEditingController(text: (d?['alamat'] ?? '').toString());
     _telepon = TextEditingController(text: (d?['telepon'] ?? '').toString());
     _jam = TextEditingController(text: (d?['jamBuka'] ?? '').toString());
-    _deskripsi =
-        TextEditingController(text: (d?['deskripsi'] ?? '').toString());
+    _deskripsi = TextEditingController(
+      text: (d?['deskripsi'] ?? '').toString(),
+    );
     final k = (d?['jenis'] ?? '').toString();
     if (_jenisLayanan.contains(k)) _jenis = k;
     final lat = d?['lat'];
@@ -385,9 +425,10 @@ class _FormAdminLayananState extends State<FormAdminLayanan> {
   // (sama seperti cara simpan gambar artikel & foto profil).
   Future<void> _pilihGambar() async {
     final x = await ImagePicker().pickImage(
-        source: ImageSource.gallery,
-        imageQuality: 60,
-        maxWidth: 800); // kompres agar base64 muat di batas 1MB Firestore
+      source: ImageSource.gallery,
+      imageQuality: 60,
+      maxWidth: 800,
+    ); // kompres agar base64 muat di batas 1MB Firestore
     if (x != null) setState(() => _file = File(x.path));
   }
 
@@ -395,9 +436,10 @@ class _FormAdminLayananState extends State<FormAdminLayanan> {
   Future<List<Map<String, dynamic>>> _cariLokasi(String query) async {
     if (query.trim().length < 3) return const [];
     final url = Uri.parse(
-        'https://nominatim.openstreetmap.org/search'
-        '?q=${Uri.encodeQueryComponent(query.trim())}'
-        '&format=json&limit=5&accept-language=id&countrycodes=id');
+      'https://nominatim.openstreetmap.org/search'
+      '?q=${Uri.encodeQueryComponent(query.trim())}'
+      '&format=json&limit=5&accept-language=id&countrycodes=id',
+    );
     try {
       final client = HttpClient();
       client.connectionTimeout = const Duration(seconds: 10);
@@ -430,8 +472,7 @@ class _FormAdminLayananState extends State<FormAdminLayanan> {
       _sedangCari = false;
       _hasilCari = hasil;
       if (hasil.isEmpty) {
-        _cariGagal =
-            'Lokasi nggak ketemu, coba kata kunci lain (mis. "Rumah Sakit Paru Jember")';
+        _cariGagal = 'Lokasi nggak ketemu, coba kata kunci lain (mis. "Rumah Sakit Paru Jember")';
       }
     });
   }
@@ -445,8 +486,7 @@ class _FormAdminLayananState extends State<FormAdminLayanan> {
       _titik = titik;
       _hasilCari = const [];
       _cariGagal = null;
-      final namaTempat =
-          _bersihkanAlamat((r['display_name'] ?? '').toString());
+      final namaTempat = _bersihkanAlamat((r['display_name'] ?? '').toString());
       if (namaTempat.isNotEmpty) _alamat.text = namaTempat;
     });
     FocusScope.of(context).unfocus();
@@ -466,9 +506,10 @@ class _FormAdminLayananState extends State<FormAdminLayanan> {
 
   Future<String> _reverseGeocode(LatLng titik) async {
     final url = Uri.parse(
-        'https://nominatim.openstreetmap.org/reverse'
-        '?lat=${titik.latitude}&lon=${titik.longitude}'
-        '&format=json&accept-language=id');
+      'https://nominatim.openstreetmap.org/reverse'
+      '?lat=${titik.latitude}&lon=${titik.longitude}'
+      '&format=json&accept-language=id',
+    );
     try {
       final client = HttpClient();
       client.connectionTimeout = const Duration(seconds: 10);
@@ -517,7 +558,8 @@ class _FormAdminLayananState extends State<FormAdminLayanan> {
       if (!mounted) return;
       Navigator.pop(context);
       msg.showSnackBar(
-          const SnackBar(content: Text('Layanan berhasil disimpan')));
+        const SnackBar(content: Text('Layanan berhasil disimpan')),
+      );
     } catch (e) {
       msg.showSnackBar(SnackBar(content: Text('Gagal menyimpan: $e')));
     } finally {
@@ -526,41 +568,42 @@ class _FormAdminLayananState extends State<FormAdminLayanan> {
   }
 
   InputDecoration _dekor(String hint) => InputDecoration(
-        hintText: hint,
-        filled: true,
-        fillColor: Colors.white,
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide.none,
-        ),
-      );
+    hintText: hint,
+    filled: true,
+    fillColor: Colors.white,
+    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+    border: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(14),
+      borderSide: BorderSide.none,
+    ),
+  );
 
   Widget _label(String teks, {bool wajib = false}) => Padding(
-        padding: const EdgeInsets.only(bottom: 6),
-        child: Row(
-          children: [
-            Text(teks,
-                style: const TextStyle(fontWeight: FontWeight.w600)),
-            if (wajib) const Text(' *', style: TextStyle(color: Colors.red)),
-          ],
-        ),
-      );
+    padding: const EdgeInsets.only(bottom: 6),
+    child: Row(
+      children: [
+        Text(teks, style: const TextStyle(fontWeight: FontWeight.w600)),
+        if (wajib) const Text(' *', style: TextStyle(color: Colors.red)),
+      ],
+    ),
+  );
 
   Widget _placeholderUpload() => Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: const [
-          Icon(Icons.cloud_upload_outlined, size: 40, color: _W.gold),
-          SizedBox(height: 6),
-          Text('Unggah gambar layanan',
-              style: TextStyle(
-                  fontWeight: FontWeight.w600, color: _W.textDark)),
-          SizedBox(height: 2),
-          Text('Format: JPG, PNG (Max 2MB)',
-              style: TextStyle(fontSize: 11, color: _W.textGrey)),
-        ],
-      );
+    mainAxisAlignment: MainAxisAlignment.center,
+    children: const [
+      Icon(Icons.cloud_upload_outlined, size: 40, color: _W.gold),
+      SizedBox(height: 6),
+      Text(
+        'Unggah gambar layanan',
+        style: TextStyle(fontWeight: FontWeight.w600, color: _W.textDark),
+      ),
+      SizedBox(height: 2),
+      Text(
+        'Format: JPG, PNG (Max 2MB)',
+        style: TextStyle(fontSize: 11, color: _W.textGrey),
+      ),
+    ],
+  );
 
   Widget _bagianCari() {
     return Column(
@@ -571,10 +614,11 @@ class _FormAdminLayananState extends State<FormAdminLayanan> {
           controller: _cari,
           textInputAction: TextInputAction.search,
           onFieldSubmitted: (_) => _jalankanCari(),
-          decoration:
-              _dekor('Contoh: Rumah Sakit Paru Jember').copyWith(
-            prefixIcon: const Icon(Icons.location_on_outlined,
-                color: _W.textGrey),
+          decoration: _dekor('Contoh: Rumah Sakit Paru Jember').copyWith(
+            prefixIcon: const Icon(
+              Icons.location_on_outlined,
+              color: _W.textGrey,
+            ),
             suffixIcon: _sedangCari
                 ? const Padding(
                     padding: EdgeInsets.all(12),
@@ -585,17 +629,17 @@ class _FormAdminLayananState extends State<FormAdminLayanan> {
                     ),
                   )
                 : IconButton(
-                    icon:
-                        const Icon(Icons.search_rounded, color: _W.gold),
+                    icon: const Icon(Icons.search_rounded, color: _W.gold),
                     onPressed: _jalankanCari,
                   ),
           ),
         ),
         if (_cariGagal != null) ...[
           const SizedBox(height: 6),
-          Text(_cariGagal!,
-              style: const TextStyle(
-                  fontSize: 11.5, color: Colors.redAccent)),
+          Text(
+            _cariGagal!,
+            style: const TextStyle(fontSize: 11.5, color: Colors.redAccent),
+          ),
         ],
         if (_hasilCari.isNotEmpty) ...[
           const SizedBox(height: 8),
@@ -611,21 +655,24 @@ class _FormAdminLayananState extends State<FormAdminLayanan> {
                   ListTile(
                     dense: true,
                     onTap: () => _pilihHasilCari(r),
-                    leading: const Icon(Icons.place_rounded,
-                        color: Color(0xFFC99A2C)),
+                    leading: const Icon(
+                      Icons.place_rounded,
+                      color: Color(0xFFC99A2C),
+                    ),
                     title: Text(
                       _judulHasilCari(r),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                          fontSize: 13, fontWeight: FontWeight.w600),
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                     subtitle: Text(
                       (r['display_name'] ?? '').toString(),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                          fontSize: 11, color: _W.textGrey),
+                      style: const TextStyle(fontSize: 11, color: _W.textGrey),
                     ),
                   ),
               ],
@@ -649,8 +696,10 @@ class _FormAdminLayananState extends State<FormAdminLayanan> {
         backgroundColor: _W.bg,
         elevation: 0,
         foregroundColor: _W.textDark,
-        title: Text(_isEdit ? 'Edit Layanan' : 'Tambah Layanan',
-            style: const TextStyle(fontWeight: FontWeight.bold)),
+        title: Text(
+          _isEdit ? 'Edit Layanan' : 'Tambah Layanan',
+          style: const TextStyle(fontWeight: FontWeight.bold),
+        ),
       ),
       body: Form(
         key: _formKey,
@@ -681,8 +730,7 @@ class _FormAdminLayananState extends State<FormAdminLayanan> {
             TextFormField(
               controller: _alamat,
               maxLines: 2,
-              decoration:
-                  _dekor('Terisi otomatis dari peta, bisa diedit juga'),
+              decoration: _dekor('Terisi otomatis dari peta, bisa diedit juga'),
             ),
             const SizedBox(height: 14),
             _label('No. Telepon'),
@@ -691,8 +739,8 @@ class _FormAdminLayananState extends State<FormAdminLayanan> {
               keyboardType: TextInputType.phone,
               maxLength: 13,
               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              decoration:
-                  _dekor('Contoh: 081234567890').copyWith(counterText: ''),
+              decoration: _dekor('Contoh: 081234567890')
+                  .copyWith(counterText: ''),
             ),
             const SizedBox(height: 14),
             _label('Jam Buka'),
@@ -722,13 +770,18 @@ class _FormAdminLayananState extends State<FormAdminLayanan> {
                 child: _file != null
                     ? ClipRRect(
                         borderRadius: BorderRadius.circular(16),
-                        child: Image.file(_file!,
-                            fit: BoxFit.cover, width: double.infinity))
+                        child: Image.file(
+                          _file!,
+                          fit: BoxFit.cover,
+                          width: double.infinity,
+                        ),
+                      )
                     : _urlLama.isNotEmpty
-                        ? ClipRRect(
-                            borderRadius: BorderRadius.circular(16),
-                            child: _GambarLayanan(url: _urlLama))
-                        : _placeholderUpload(),
+                    ? ClipRRect(
+                        borderRadius: BorderRadius.circular(16),
+                        child: _GambarLayanan(url: _urlLama),
+                      )
+                    : _placeholderUpload(),
               ),
             ),
             const SizedBox(height: 14),
@@ -746,7 +799,8 @@ class _FormAdminLayananState extends State<FormAdminLayanan> {
                   child: OutlinedButton(
                     onPressed: () => Navigator.pop(context),
                     style: OutlinedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(vertical: 14)),
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                    ),
                     child: const Text('Batal'),
                   ),
                 ),
@@ -755,14 +809,18 @@ class _FormAdminLayananState extends State<FormAdminLayanan> {
                   child: FilledButton(
                     onPressed: _sedangSimpan ? null : _simpan,
                     style: FilledButton.styleFrom(
-                        backgroundColor: const Color(0xFFC9822E),
-                        padding: const EdgeInsets.symmetric(vertical: 14)),
+                      backgroundColor: const Color(0xFFC9822E),
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                    ),
                     child: _sedangSimpan
                         ? const SizedBox(
                             width: 18,
                             height: 18,
                             child: CircularProgressIndicator(
-                                strokeWidth: 2, color: Colors.white))
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
+                          )
                         : const Text('Simpan'),
                   ),
                 ),
@@ -785,9 +843,11 @@ class _FormAdminLayananState extends State<FormAdminLayanan> {
             // ketuk peta / mode edit), peta langsung melompat & zoom
             // ke titiknya — tanpa perlu API/controller tambahan
             FlutterMap(
-              key: ValueKey(_titik == null
-                  ? 'peta-kosong'
-                  : 'peta-${_titik!.latitude.toStringAsFixed(6)}-${_titik!.longitude.toStringAsFixed(6)}'),
+              key: ValueKey(
+                _titik == null
+                    ? 'peta-kosong'
+                    : 'peta-${_titik!.latitude.toStringAsFixed(6)}-${_titik!.longitude.toStringAsFixed(6)}',
+              ),
               options: MapOptions(
                 initialCenter: _titik ?? const LatLng(-8.1728, 113.6983),
                 initialZoom: _titik != null ? 16 : 13,
@@ -798,8 +858,7 @@ class _FormAdminLayananState extends State<FormAdminLayanan> {
               ),
               children: [
                 TileLayer(
-                  urlTemplate:
-                      'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                  urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
                   userAgentPackageName: 'com.example.migracare',
                 ),
                 MarkerLayer(
@@ -809,8 +868,11 @@ class _FormAdminLayananState extends State<FormAdminLayanan> {
                         point: _titik!,
                         width: 46,
                         height: 46,
-                        child: const Icon(Icons.location_on_rounded,
-                            color: Colors.redAccent, size: 40),
+                        child: const Icon(
+                          Icons.location_on_rounded,
+                          color: Colors.redAccent,
+                          size: 40,
+                        ),
                       ),
                   ],
                 ),
@@ -821,8 +883,10 @@ class _FormAdminLayananState extends State<FormAdminLayanan> {
               right: 10,
               bottom: 10,
               child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
                   color: Colors.black.withValues(alpha: 0.6),
                   borderRadius: BorderRadius.circular(10),
@@ -857,7 +921,8 @@ class PetaLayananPage extends StatelessWidget {
 
   Future<void> _bukaArah() async {
     final url = Uri.parse(
-        'https://www.google.com/maps/search/?api=1&query=${titik.latitude},${titik.longitude}');
+      'https://www.google.com/maps/search/?api=1&query=${titik.latitude},${titik.longitude}',
+    );
     try {
       await launchUrl(url, mode: LaunchMode.externalApplication);
     } catch (_) {}
@@ -871,9 +936,10 @@ class PetaLayananPage extends StatelessWidget {
         backgroundColor: _W.bg,
         elevation: 0,
         foregroundColor: _W.textDark,
-        title: Text(nama,
-            style:
-                const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+        title: Text(
+          nama,
+          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+        ),
       ),
       body: Column(
         children: [
@@ -882,8 +948,7 @@ class PetaLayananPage extends StatelessWidget {
               options: MapOptions(initialCenter: titik, initialZoom: 16),
               children: [
                 TileLayer(
-                  urlTemplate:
-                      'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                  urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
                   userAgentPackageName: 'com.example.migracare',
                 ),
                 MarkerLayer(
@@ -892,8 +957,11 @@ class PetaLayananPage extends StatelessWidget {
                       point: titik,
                       width: 46,
                       height: 46,
-                      child: const Icon(Icons.location_on_rounded,
-                          color: Colors.redAccent, size: 42),
+                      child: const Icon(
+                        Icons.location_on_rounded,
+                        color: Colors.redAccent,
+                        size: 42,
+                      ),
                     ),
                   ],
                 ),
@@ -911,13 +979,20 @@ class PetaLayananPage extends StatelessWidget {
                 if (alamat.isNotEmpty) ...[
                   Row(
                     children: [
-                      const Icon(Icons.place_rounded,
-                          size: 14, color: _W.textGrey),
+                      const Icon(
+                        Icons.place_rounded,
+                        size: 14,
+                        color: _W.textGrey,
+                      ),
                       const SizedBox(width: 5),
                       Expanded(
-                        child: Text(alamat,
-                            style: const TextStyle(
-                                fontSize: 12, color: _W.textGrey)),
+                        child: Text(
+                          alamat,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: _W.textGrey,
+                          ),
+                        ),
                       ),
                     ],
                   ),
@@ -955,8 +1030,9 @@ class _GambarLayanan extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (url.startsWith('data:image')) {
-      final base64Str =
-          url.contains(',') ? url.substring(url.indexOf(',') + 1) : '';
+      final base64Str = url.contains(',')
+          ? url.substring(url.indexOf(',') + 1)
+          : '';
       return Image.memory(
         base64Decode(base64Str),
         fit: BoxFit.cover,
@@ -972,8 +1048,11 @@ class _GambarLayanan extends StatelessWidget {
     }
     return Container(
       color: const Color(0xFFFDF3D7),
-      child: const Icon(Icons.local_hospital_rounded,
-          color: Color(0xFFC99A2C), size: 24),
+      child: const Icon(
+        Icons.local_hospital_rounded,
+        color: Color(0xFFC99A2C),
+        size: 24,
+      ),
     );
   }
 }

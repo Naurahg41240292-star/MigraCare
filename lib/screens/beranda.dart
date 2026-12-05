@@ -1,6 +1,8 @@
 import 'dart:convert';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+
 import '../models/artikel.dart';
 import '../services/profil_service.dart';
 import 'detail_artikel.dart';
@@ -83,28 +85,12 @@ class _BerandaPageState extends State<BerandaPage> {
     if (mounted) setState(() {});
   }
 
-  void _showSnack(String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(message),
-          behavior: SnackBarBehavior.floating,
-          backgroundColor: AppColors.darkBrown,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(10),
-          ),
-        ),
-      );
-  }
-
   void _bukaSkrining() {
     if (widget.onBukaSkrining != null) {
       widget.onBukaSkrining!();
     } else {
-      Navigator.of(context).push(
-        MaterialPageRoute(builder: (_) => SkriningPage()),
-      );
+      Navigator.of(context)
+          .push(MaterialPageRoute(builder: (_) => SkriningPage()));
     }
   }
 
@@ -115,9 +101,7 @@ class _BerandaPageState extends State<BerandaPage> {
   /// kita tinggal teruskan ke DetailLayananPage.
   void _bukaDetailLayanan(Layanan layanan) {
     Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => DetailLayananPage(layanan: layanan),
-      ),
+      MaterialPageRoute(builder: (_) => DetailLayananPage(layanan: layanan)),
     );
   }
 
@@ -173,8 +157,11 @@ class _BerandaPageState extends State<BerandaPage> {
                       color: AppColors.accent,
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(Icons.medication_rounded,
-                        color: AppColors.darkBrown, size: 22),
+                    child: const Icon(
+                      Icons.medication_rounded,
+                      color: AppColors.darkBrown,
+                      size: 22,
+                    ),
                   ),
                   const SizedBox(width: 12),
                   const Expanded(
@@ -184,21 +171,26 @@ class _BerandaPageState extends State<BerandaPage> {
                         Text(
                           'Kelola Pengingat Obat',
                           style: TextStyle(
-                              fontSize: 14.5,
-                              fontWeight: FontWeight.w800,
-                              color: AppColors.textDark),
+                            fontSize: 14.5,
+                            fontWeight: FontWeight.w800,
+                            color: AppColors.textDark,
+                          ),
                         ),
                         SizedBox(height: 2),
                         Text(
                           'Tambah obat, atur jadwal & lihat riwayat',
                           style: TextStyle(
-                              fontSize: 11.5, color: AppColors.textGrey),
+                            fontSize: 11.5,
+                            color: AppColors.textGrey,
+                          ),
                         ),
                       ],
                     ),
                   ),
-                  const Icon(Icons.chevron_right_rounded,
-                      color: AppColors.accentDark),
+                  const Icon(
+                    Icons.chevron_right_rounded,
+                    color: AppColors.accentDark,
+                  ),
                 ],
               ),
             ),
@@ -216,111 +208,145 @@ class _BerandaPageState extends State<BerandaPage> {
     final store = PengingatStore.instance;
 
     if (store.daftarObat.isEmpty) {
-      return _kartuPengingat(Row(
-        children: [
-          _ikonBulat(Icons.medication_outlined),
-          const SizedBox(width: 12),
-          const Expanded(
-            child: Text(
-              'Belum ada pengingat obat',
-              style: TextStyle(color: AppColors.textGrey, height: 1.4),
+      return _kartuPengingat(
+        Row(
+          children: [
+            _ikonBulat(Icons.medication_outlined),
+            const SizedBox(width: 12),
+            const Expanded(
+              child: Text(
+                'Belum ada pengingat obat',
+                style: TextStyle(color: AppColors.textGrey, height: 1.4),
+              ),
             ),
-          ),
-        ],
-      ));
+          ],
+        ),
+      );
     }
 
     final jadwal = store.jadwalBerikutnyaHariIni();
     if (jadwal == null) {
-      return _kartuPengingat(Row(
-        children: [
-          _ikonBulat(Icons.check_circle_rounded),
-          const SizedBox(width: 12),
-          const Expanded(
-            child: Text(
-              'Semua obat sudah diminum hari ini 🎉',
-              style: TextStyle(
-                  fontWeight: FontWeight.w700, color: AppColors.textDark),
+      return _kartuPengingat(
+        Row(
+          children: [
+            _ikonBulat(Icons.check_circle_rounded),
+            const SizedBox(width: 12),
+            const Expanded(
+              child: Text(
+                'Semua obat sudah diminum hari ini 🎉',
+                style: TextStyle(
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.textDark,
+                ),
+              ),
             ),
-          ),
-        ],
-      ));
+          ],
+        ),
+      );
     }
 
     final obat = jadwal.obat;
-    final keterangan =
-        obat.catatanMinum.isNotEmpty ? obat.catatanMinum : obat.bentukSediaan;
+    final keterangan = obat.catatanMinum.isNotEmpty
+        ? obat.catatanMinum
+        : obat.bentukSediaan;
 
-    return _kartuPengingat(Row(
-      children: [
-        _ikonBulat(Icons.access_time_rounded),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(jadwal.jam,
+    return _kartuPengingat(
+      Row(
+        children: [
+          _ikonBulat(Icons.access_time_rounded),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  jadwal.jam,
                   style: const TextStyle(
-                      color: AppColors.textGrey, fontSize: 13)),
-              Text('${obat.nama} ${obat.dosis}',
+                    color: AppColors.textGrey,
+                    fontSize: 13,
+                  ),
+                ),
+                Text(
+                  '${obat.nama} ${obat.dosis}',
                   style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w800,
-                      color: AppColors.textDark)),
-              Text(keterangan,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.textDark,
+                  ),
+                ),
+                Text(
+                  keterangan,
                   style: const TextStyle(
-                      color: AppColors.textGrey, fontSize: 13)),
-            ],
-          ),
-        ),
-        const SizedBox(width: 8),
-
-        if (!jadwal.sudahDiminum)
-          ElevatedButton(
-            onPressed: () =>
-                setState(() => store.tandaiDiminum(obat, jadwal.jam)),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.accent,
-              foregroundColor: AppColors.darkBrown,
-              elevation: 0,
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10)),
+                    color: AppColors.textGrey,
+                    fontSize: 13,
+                  ),
+                ),
+              ],
             ),
-            child: const Text('Sudah Diminum',
-                style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700)),
-          )
-        else
-          InkWell(
-            onTap: () {
-              setState(() => store.batalkanDiminum(obat, jadwal.jam));
-              showAppSnack(context, 'Ditandai belum diminum');
-            },
-            borderRadius: BorderRadius.circular(10),
-            child: Container(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-              decoration: BoxDecoration(
-                color: const Color(0xFFE4F3E4),
-                borderRadius: BorderRadius.circular(10),
+          ),
+          const SizedBox(width: 8),
+
+          if (!jadwal.sudahDiminum)
+            ElevatedButton(
+              onPressed: () =>
+                  setState(() => store.tandaiDiminum(obat, jadwal.jam)),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.accent,
+                foregroundColor: AppColors.darkBrown,
+                elevation: 0,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 10,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
               ),
-              child: const Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(Icons.check_circle, color: Color(0xFF3E7C3E), size: 16),
-                  SizedBox(width: 6),
-                  Text('Sudah diminum',
+              child: const Text(
+                'Sudah Diminum',
+                style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700),
+              ),
+            )
+          else
+            InkWell(
+              onTap: () {
+                setState(() => store.batalkanDiminum(obat, jadwal.jam));
+                showAppSnack(context, 'Ditandai belum diminum');
+              },
+              borderRadius: BorderRadius.circular(10),
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 10,
+                ),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFE4F3E4),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: const Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.check_circle,
+                      color: Color(0xFF3E7C3E),
+                      size: 16,
+                    ),
+                    SizedBox(width: 6),
+                    Text(
+                      'Sudah diminum',
                       style: TextStyle(
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w700,
-                          color: Color(0xFF3E7C3E))),
-                ],
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF3E7C3E),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
-      ],
-    ));
+        ],
+      ),
+    );
   }
 
   Widget _kartuPengingat(Widget child) {
@@ -372,14 +398,13 @@ class _BerandaPageState extends State<BerandaPage> {
                 onSeeAll: () {
                   Navigator.of(context).push(
                     MaterialPageRoute(
-                        builder: (_) => const InformasiLayananPage()),
+                      builder: (_) => const InformasiLayananPage(),
+                    ),
                   );
                 },
               ),
               const SizedBox(height: 12),
-              _LayananBeranda(
-                onCardTap: _bukaDetailLayanan,
-              ),
+              _LayananBeranda(onCardTap: _bukaDetailLayanan),
               const SizedBox(height: 24),
 
               // ---------- PENGINGAT OBAT ----------
@@ -392,7 +417,8 @@ class _BerandaPageState extends State<BerandaPage> {
                 onSeeAll: () {
                   Navigator.of(context).push(
                     MaterialPageRoute(
-                        builder: (_) => const DaftarArtikelPage()),
+                      builder: (_) => const DaftarArtikelPage(),
+                    ),
                   );
                 },
               ),
@@ -507,7 +533,10 @@ class _AiMigraineBanner extends StatelessWidget {
                   const Text(
                     'Lakukan skrining migraine Anda dengan bantuan AI',
                     style: TextStyle(
-                        color: Colors.white70, fontSize: 12, height: 1.4),
+                      color: Colors.white70,
+                      fontSize: 12,
+                      height: 1.4,
+                    ),
                   ),
                   const SizedBox(height: 14),
                   ElevatedButton(
@@ -517,15 +546,19 @@ class _AiMigraineBanner extends StatelessWidget {
                       foregroundColor: AppColors.darkBrown,
                       elevation: 0,
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 20, vertical: 10),
+                        horizontal: 20,
+                        vertical: 10,
+                      ),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(10),
                       ),
                     ),
                     child: const Text(
                       'Mulai Skrining',
-                      style:
-                          TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                 ],
@@ -731,8 +764,7 @@ class _LayananCard extends StatelessWidget {
               SizedBox(
                 height: 84,
                 width: double.infinity,
-                child:
-                    _SmartImage(path: layanan.imagePath, icon: layanan.icon),
+                child: _SmartImage(path: layanan.imagePath, icon: layanan.icon),
               ),
               Expanded(
                 child: Padding(
@@ -756,7 +788,9 @@ class _LayananCard extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                            fontSize: 11, color: AppColors.textGrey),
+                          fontSize: 11,
+                          color: AppColors.textGrey,
+                        ),
                       ),
                       const Spacer(),
                       if (punyaRating)
@@ -788,8 +822,11 @@ class _LayananCard extends StatelessWidget {
                       else
                         Row(
                           children: [
-                            Icon(Icons.location_on_rounded,
-                                size: 14, color: AppColors.accentDark),
+                            Icon(
+                              Icons.location_on_rounded,
+                              size: 14,
+                              color: AppColors.accentDark,
+                            ),
                             const SizedBox(width: 4),
                             Flexible(
                               child: Text(
@@ -850,7 +887,9 @@ class _ArticleCard extends StatelessWidget {
     return GestureDetector(
       onTap: () {
         Navigator.of(context).push(
-          MaterialPageRoute(builder: (_) => DetailArtikelPage(artikel: article)),
+          MaterialPageRoute(
+            builder: (_) => DetailArtikelPage(artikel: article),
+          ),
         );
       },
       child: Container(
@@ -882,7 +921,9 @@ class _ArticleCard extends StatelessWidget {
                     children: [
                       Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 8, vertical: 3),
+                          horizontal: 8,
+                          vertical: 3,
+                        ),
                         decoration: BoxDecoration(
                           color: const Color(0xFFFBEFD4),
                           borderRadius: BorderRadius.circular(6),
@@ -1010,13 +1051,27 @@ class _ArtikelBeranda extends StatelessWidget {
   const _ArtikelBeranda();
 
   static const _bulan = [
-    'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
-    'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des',
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'Mei',
+    'Jun',
+    'Jul',
+    'Agu',
+    'Sep',
+    'Okt',
+    'Nov',
+    'Des',
   ];
 
   static DateTime? _tanggalDoc(Map<String, dynamic> d) {
-    for (final k
-        in const ['dibuatPada', 'createdAt', 'tanggal', 'diubahPada']) {
+    for (final k in const [
+      'dibuatPada',
+      'createdAt',
+      'tanggal',
+      'diubahPada',
+    ]) {
       final v = d[k];
       if (v is Timestamp) return v.toDate();
       if (v is String) return DateTime.tryParse(v);
@@ -1068,8 +1123,10 @@ class _ArtikelBeranda extends StatelessWidget {
           .limit(20)
           .get();
       final docs = snap.docs
-          .where((d) =>
-              ((d.data()['status'] ?? 'published').toString()) == 'published')
+          .where(
+            (d) =>
+                ((d.data()['status'] ?? 'published').toString()) == 'published',
+          )
           .toList();
       docs.sort((a, b) {
         final ta = _tanggalDoc(a.data()), tb = _tanggalDoc(b.data());
@@ -1091,10 +1148,10 @@ class _ArtikelBeranda extends StatelessWidget {
       builder: (context, snap) {
         final hasil =
             (snap.connectionState == ConnectionState.done &&
-                    snap.hasData &&
-                    snap.data!.isNotEmpty)
-                ? snap.data!
-                : artikelPopuler;
+                snap.hasData &&
+                snap.data!.isNotEmpty)
+            ? snap.data!
+            : artikelPopuler;
         return _ArticleList(articles: hasil);
       },
     );

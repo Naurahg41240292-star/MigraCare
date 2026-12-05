@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+
 import 'dokter_detail_pasien.dart';
 
 abstract class _Rw {
@@ -50,9 +51,11 @@ class _DokterRiwayatViewState extends State<DokterRiwayatView> {
 
         pasien.add({
           'uid': doc.id,
-          'nama': (data['profile']?['namaLengkap'] ??
-                  data['akun']?['namaLengkap'] ??
-                  'Tanpa nama') as String,
+          'nama':
+              (data['profile']?['namaLengkap'] ??
+                      data['akun']?['namaLengkap'] ??
+                      'Tanpa nama')
+                  as String,
           'email': (data['akun']?['email'] ?? '-') as String,
           'jumlah': skrining.docs.length,
           'terakhir': skrining.docs.isNotEmpty
@@ -69,8 +72,8 @@ class _DokterRiwayatViewState extends State<DokterRiwayatView> {
     } catch (e) {
       if (mounted) {
         setState(() => _loading = false);
-        ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Gagal memuat pasien: $e')));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('Gagal memuat pasien: $e')));
       }
     }
   }
@@ -82,27 +85,37 @@ class _DokterRiwayatViewState extends State<DokterRiwayatView> {
       appBar: AppBar(
         backgroundColor: _Rw.bg,
         elevation: 0,
-        title: const Text('Riwayat Pasien',
-            style: TextStyle(
-                fontSize: 17,
-                fontWeight: FontWeight.w800,
-                color: _Rw.textDark)),
+        title: const Text(
+          'Riwayat Pasien',
+          style: TextStyle(
+            fontSize: 17,
+            fontWeight: FontWeight.w800,
+            color: _Rw.textDark,
+          ),
+        ),
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : RefreshIndicator(
               onRefresh: _muat,
               child: _pasien.isEmpty
-                  ? ListView(children: const [
-                      SizedBox(height: 140),
-                      Icon(Icons.groups_rounded,
-                          size: 48, color: _Rw.textGrey),
-                      SizedBox(height: 12),
-                      Center(
-                          child: Text('Belum ada pasien terdaftar.',
-                              style: TextStyle(
-                                  color: _Rw.textGrey, fontSize: 13))),
-                    ])
+                  ? ListView(
+                      children: const [
+                        SizedBox(height: 140),
+                        Icon(
+                          Icons.groups_rounded,
+                          size: 48,
+                          color: _Rw.textGrey,
+                        ),
+                        SizedBox(height: 12),
+                        Center(
+                          child: Text(
+                            'Belum ada pasien terdaftar.',
+                            style: TextStyle(color: _Rw.textGrey, fontSize: 13),
+                          ),
+                        ),
+                      ],
+                    )
                   : ListView.builder(
                       padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
                       itemCount: _pasien.length,
@@ -136,17 +149,17 @@ class _DokterRiwayatViewState extends State<DokterRiwayatView> {
                                   children: [
                                     CircleAvatar(
                                       radius: 22,
-                                      backgroundColor:
-                                          const Color(0xFFF6DFC8),
+                                      backgroundColor: const Color(0xFFF6DFC8),
                                       child: Text(
                                         p['nama'].toString().isEmpty
                                             ? '?'
                                             : p['nama']
-                                                .toString()[0]
-                                                .toUpperCase(),
+                                                  .toString()[0]
+                                                  .toUpperCase(),
                                         style: const TextStyle(
-                                            fontWeight: FontWeight.w800,
-                                            color: _Rw.gold),
+                                          fontWeight: FontWeight.w800,
+                                          color: _Rw.gold,
+                                        ),
                                       ),
                                     ),
                                     const SizedBox(width: 12),
@@ -155,30 +168,33 @@ class _DokterRiwayatViewState extends State<DokterRiwayatView> {
                                         crossAxisAlignment:
                                             CrossAxisAlignment.start,
                                         children: [
-                                          Text(p['nama'],
-                                              maxLines: 1,
-                                              overflow:
-                                                  TextOverflow.ellipsis,
-                                              style: const TextStyle(
-                                                  fontSize: 14,
-                                                  fontWeight:
-                                                      FontWeight.w700,
-                                                  color: _Rw.textDark)),
+                                          Text(
+                                            p['nama'],
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: const TextStyle(
+                                              fontSize: 14,
+                                              fontWeight: FontWeight.w700,
+                                              color: _Rw.textDark,
+                                            ),
+                                          ),
                                           const SizedBox(height: 3),
                                           Text(
-                                              'Skrining ${p['jumlah']}x • Hasil terakhir: ${p['terakhir']}',
-                                              maxLines: 1,
-                                              overflow:
-                                                  TextOverflow.ellipsis,
-                                              style: const TextStyle(
-                                                  fontSize: 11.5,
-                                                  color: _Rw.textGrey)),
+                                            'Skrining ${p['jumlah']}x • Hasil terakhir: ${p['terakhir']}',
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: const TextStyle(
+                                              fontSize: 11.5,
+                                              color: _Rw.textGrey,
+                                            ),
+                                          ),
                                         ],
                                       ),
                                     ),
                                     const Icon(
-                                        Icons.chevron_right_rounded,
-                                        color: _Rw.textGrey),
+                                      Icons.chevron_right_rounded,
+                                      color: _Rw.textGrey,
+                                    ),
                                   ],
                                 ),
                               ),

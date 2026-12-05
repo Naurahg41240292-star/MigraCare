@@ -46,11 +46,14 @@ class _AdminNotifikasiPageState extends State<AdminNotifikasiPage> {
         backgroundColor: bg,
         elevation: 0,
         iconTheme: const IconThemeData(color: textDark),
-        title: const Text('Notifikasi',
-            style: TextStyle(
-                fontSize: 17,
-                fontWeight: FontWeight.w800,
-                color: textDark)),
+        title: const Text(
+          'Notifikasi',
+          style: TextStyle(
+            fontSize: 17,
+            fontWeight: FontWeight.w800,
+            color: textDark,
+          ),
+        ),
       ),
       body: ValueListenableBuilder<List<Map<String, String>>>(
         valueListenable: NotifikasiService.daftarNotifikasi,
@@ -60,11 +63,16 @@ class _AdminNotifikasiPageState extends State<AdminNotifikasiPage> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: const [
-                  Icon(Icons.notifications_off_outlined,
-                      size: 56, color: textGrey),
+                  Icon(
+                    Icons.notifications_off_outlined,
+                    size: 56,
+                    color: textGrey,
+                  ),
                   SizedBox(height: 12),
-                  Text('Belum ada notifikasi',
-                      style: TextStyle(fontSize: 13, color: textGrey)),
+                  Text(
+                    'Belum ada notifikasi',
+                    style: TextStyle(fontSize: 13, color: textGrey),
+                  ),
                 ],
               ),
             );
@@ -104,21 +112,29 @@ class _AdminNotifikasiPageState extends State<AdminNotifikasiPage> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(n['judul'] ?? '-',
-                              style: const TextStyle(
-                                  fontSize: 13.5,
-                                  fontWeight: FontWeight.w700,
-                                  color: textDark)),
+                          Text(
+                            n['judul'] ?? '-',
+                            style: const TextStyle(
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w700,
+                              color: textDark,
+                            ),
+                          ),
                           const SizedBox(height: 2),
-                          Text(n['isi'] ?? '-',
-                              style: const TextStyle(
-                                  fontSize: 12, color: textGrey)),
+                          Text(
+                            n['isi'] ?? '-',
+                            style: const TextStyle(
+                              fontSize: 12,
+                              color: textGrey,
+                            ),
+                          ),
                         ],
                       ),
                     ),
-                    Text(_waktuLalu(n['waktu'] ?? ''),
-                        style: const TextStyle(
-                            fontSize: 10.5, color: textGrey)),
+                    Text(
+                      _waktuLalu(n['waktu'] ?? ''),
+                      style: const TextStyle(fontSize: 10.5, color: textGrey),
+                    ),
                   ],
                 ),
               );

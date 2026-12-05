@@ -57,37 +57,41 @@ class _ChatKonsultasiScreenState extends State<ChatKonsultasiScreen> {
     return [
       _Pesan(
         'Dok, sudah 3 hari ini kepala saya terasa berdenyut di satu sisi, '
-            'kadang disertai mual ringan dan sensitif cahaya. Apakah ini migrain? '
-            'Apakah berbahaya?',
-        true, now.subtract(const Duration(minutes: 52)),
+        'kadang disertai mual ringan dan sensitif cahaya. Apakah ini migrain? '
+        'Apakah berbahaya?',
+        true,
+        now.subtract(const Duration(minutes: 52)),
       ),
       _Pesan(
         'Halo, Ananda 👋\n'
-            'Terima kasih sudah menghubungi. Nyeri berdenyut satu sisi yang disertai '
-            'mual dan sensitif cahaya memang paling sering dijumpai pada migrain tanpa '
-            'aura — umumnya tidak berbahaya, tapi cukup mengganggu aktivitas.\n\n'
-            'Untuk sementara: istirahat di ruangan redup & tenang, minum air putih yang '
-            'cukup, dan kurangi paparan layar HP dulu ya.\n\n'
-            'Apakah nyerinya memburuk saat beraktivitas? Ada anggota keluarga yang juga migrain?',
-        false, now.subtract(const Duration(minutes: 45)),
+        'Terima kasih sudah menghubungi. Nyeri berdenyut satu sisi yang disertai '
+        'mual dan sensitif cahaya memang paling sering dijumpai pada migrain tanpa '
+        'aura — umumnya tidak berbahaya, tapi cukup mengganggu aktivitas.\n\n'
+        'Untuk sementara: istirahat di ruangan redup & tenang, minum air putih yang '
+        'cukup, dan kurangi paparan layar HP dulu ya.\n\n'
+        'Apakah nyerinya memburuk saat beraktivitas? Ada anggota keluarga yang juga migrain?',
+        false,
+        now.subtract(const Duration(minutes: 45)),
       ),
       _Pesan(
         'Iya dok, memburuk kalau gerak. Ibu saya juga sering migrain. '
-            'Boleh minta rekomendasi buat mengurangi migrain?',
-        true, now.subtract(const Duration(minutes: 38)),
+        'Boleh minta rekomendasi buat mengurangi migrain?',
+        true,
+        now.subtract(const Duration(minutes: 38)),
       ),
       _Pesan(
         'Baik, saya catat ya. Rekomendasi untuk mengurangi migrain:\n\n'
-            '1. Tidur 7–8 jam dengan jadwal konsisten.\n'
-            '2. Minum air putih minimal 8 gelas/hari & jangan menunda makan.\n'
-            '3. Kompres dingin di dahi/leher; istirahat di ruangan redup & sunyi.\n'
-            '4. Hindari pemicu: stres, kafein & MSG berlebih, layar HP terlalu lama.\n'
-            '5. Pernapasan dalam, yoga ringan, atau peregangan leher & bahu.\n'
-            '6. Catat pemicu di fitur Skrining MigraCare sebagai diary migrain.\n\n'
-            'Karena Ibu Anda juga migrain, risikonya memang lebih besar — pemicunya '
-            'perlu lebih dijaga ya. Kalau nyeri semakin hebat, muntah terus, atau '
-            'disertai demam/lemah satu sisi tubuh, segera periksa ke dokter. 😊',
-        false, now.subtract(const Duration(minutes: 30)),
+        '1. Tidur 7–8 jam dengan jadwal konsisten.\n'
+        '2. Minum air putih minimal 8 gelas/hari & jangan menunda makan.\n'
+        '3. Kompres dingin di dahi/leher; istirahat di ruangan redup & sunyi.\n'
+        '4. Hindari pemicu: stres, kafein & MSG berlebih, layar HP terlalu lama.\n'
+        '5. Pernapasan dalam, yoga ringan, atau peregangan leher & bahu.\n'
+        '6. Catat pemicu di fitur Skrining MigraCare sebagai diary migrain.\n\n'
+        'Karena Ibu Anda juga migrain, risikonya memang lebih besar — pemicunya '
+        'perlu lebih dijaga ya. Kalau nyeri semakin hebat, muntah terus, atau '
+        'disertai demam/lemah satu sisi tubuh, segera periksa ke dokter. 😊',
+        false,
+        now.subtract(const Duration(minutes: 30)),
       ),
     ];
   }
@@ -117,17 +121,32 @@ class _ChatKonsultasiScreenState extends State<ChatKonsultasiScreen> {
       builder: (ctx) => AlertDialog(
         backgroundColor: AppColors.card,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text('Selesaikan konsultasi?',
-            style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: AppColors.textDark)),
+        title: const Text(
+          'Selesaikan konsultasi?',
+          style: TextStyle(
+            fontSize: 17,
+            fontWeight: FontWeight.w800,
+            color: AppColors.textDark,
+          ),
+        ),
         content: Text(
           'Percakapan Anda dengan ${widget.dokter.nama} akan disimpan ke menu Riwayat MigraCare.',
-          style: const TextStyle(fontSize: 13, height: 1.5, color: AppColors.textSoft),
+          style: const TextStyle(
+            fontSize: 13,
+            height: 1.5,
+            color: AppColors.textSoft,
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Lanjut Chat',
-                style: TextStyle(color: AppColors.textSoft, fontWeight: FontWeight.w700)),
+            child: const Text(
+              'Lanjut Chat',
+              style: TextStyle(
+                color: AppColors.textSoft,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -138,7 +157,10 @@ class _ChatKonsultasiScreenState extends State<ChatKonsultasiScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
             ),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Ya, Selesaikan', style: TextStyle(fontWeight: FontWeight.w800)),
+            child: const Text(
+              'Ya, Selesaikan',
+              style: TextStyle(fontWeight: FontWeight.w800),
+            ),
           ),
         ],
       ),
@@ -167,11 +189,11 @@ class _ChatKonsultasiScreenState extends State<ChatKonsultasiScreen> {
 
   /// Urutan item untuk ListView (list dibalik: item pertama = paling bawah layar).
   List<_Item> get _itemTampilan => [
-        if (_sedangMengetik) const _Item.mengetik(),
-        if (_selesai) const _Item.sistem(),
-        for (final p in _pesan.reversed) _Item.pesan(p),
-        const _Item.tanggal(),
-      ];
+    if (_sedangMengetik) const _Item.mengetik(),
+    if (_selesai) const _Item.sistem(),
+    for (final p in _pesan.reversed) _Item.pesan(p),
+    const _Item.tanggal(),
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -185,7 +207,10 @@ class _ChatKonsultasiScreenState extends State<ChatKonsultasiScreen> {
             Expanded(
               child: ListView.builder(
                 reverse: true,
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
                 itemCount: items.length,
                 itemBuilder: (_, i) => _buatItem(items[i]),
               ),
@@ -208,7 +233,10 @@ class _ChatKonsultasiScreenState extends State<ChatKonsultasiScreen> {
         children: [
           IconButton(
             onPressed: () => Navigator.maybePop(context),
-            icon: const Icon(Icons.arrow_back_rounded, color: AppColors.textDark),
+            icon: const Icon(
+              Icons.arrow_back_rounded,
+              color: AppColors.textDark,
+            ),
           ),
           AvatarDokter(dokter: widget.dokter, size: 40),
           const SizedBox(width: 10),
@@ -216,15 +244,31 @@ class _ChatKonsultasiScreenState extends State<ChatKonsultasiScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(widget.dokter.nama, maxLines: 1, overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: AppColors.textDark)),
+                Text(
+                  widget.dokter.nama,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.textDark,
+                  ),
+                ),
                 const SizedBox(height: 2),
-                const Row(children: [
-                  _TitikOnline(),
-                  SizedBox(width: 4),
-                  Text('Online', style: TextStyle(
-                      fontSize: 11.5, fontWeight: FontWeight.w600, color: AppColors.online)),
-                ]),
+                const Row(
+                  children: [
+                    _TitikOnline(),
+                    SizedBox(width: 4),
+                    Text(
+                      'Online',
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.online,
+                      ),
+                    ),
+                  ],
+                ),
               ],
             ),
           ),
@@ -233,20 +277,33 @@ class _ChatKonsultasiScreenState extends State<ChatKonsultasiScreen> {
               borderRadius: BorderRadius.circular(16),
               onTap: _onTapSelesai,
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
                   border: Border.all(color: AppColors.primary, width: 1.5),
                   borderRadius: BorderRadius.circular(16),
                 ),
-                child: const Text('Selesai', style: TextStyle(
-                    color: AppColors.primary, fontSize: 12.5, fontWeight: FontWeight.w800)),
+                child: const Text(
+                  'Selesai',
+                  style: TextStyle(
+                    color: AppColors.primary,
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
               ),
             ),
             const SizedBox(width: 4),
           ],
           IconButton(
             onPressed: () {},
-            icon: const Icon(Icons.more_vert_rounded, size: 20, color: AppColors.textDark),
+            icon: const Icon(
+              Icons.more_vert_rounded,
+              size: 20,
+              color: AppColors.textDark,
+            ),
           ),
         ],
       ),
@@ -259,8 +316,10 @@ class _ChatKonsultasiScreenState extends State<ChatKonsultasiScreen> {
         return Padding(
           padding: const EdgeInsets.symmetric(vertical: 8),
           child: Center(
-            child: Text(Tanggal.lengkap(DateTime.now()),
-                style: const TextStyle(fontSize: 12, color: AppColors.textFaint)),
+            child: Text(
+              Tanggal.lengkap(DateTime.now()),
+              style: const TextStyle(fontSize: 12, color: AppColors.textFaint),
+            ),
           ),
         );
       case 'sistem':
@@ -273,8 +332,10 @@ class _ChatKonsultasiScreenState extends State<ChatKonsultasiScreen> {
                 color: AppColors.chipBg,
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: const Text('Konsultasi telah selesai • Riwayat tersimpan',
-                  style: TextStyle(fontSize: 11.5, color: AppColors.textSoft)),
+              child: const Text(
+                'Konsultasi telah selesai • Riwayat tersimpan',
+                style: TextStyle(fontSize: 11.5, color: AppColors.textSoft),
+              ),
             ),
           ),
         );
@@ -313,7 +374,10 @@ class _ChatKonsultasiScreenState extends State<ChatKonsultasiScreen> {
                   child: Container(
                     width: 7,
                     height: 7,
-                    decoration: const BoxDecoration(color: Color(0xFFCBBFA8), shape: BoxShape.circle),
+                    decoration: const BoxDecoration(
+                      color: Color(0xFFCBBFA8),
+                      shape: BoxShape.circle,
+                    ),
                   ),
                 ),
               ),
@@ -329,7 +393,9 @@ class _ChatKonsultasiScreenState extends State<ChatKonsultasiScreen> {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Row(
-        mainAxisAlignment: dariSaya ? MainAxisAlignment.end : MainAxisAlignment.start,
+        mainAxisAlignment: dariSaya
+            ? MainAxisAlignment.end
+            : MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
           if (!dariSaya) ...[
@@ -339,7 +405,9 @@ class _ChatKonsultasiScreenState extends State<ChatKonsultasiScreen> {
           Flexible(
             child: Container(
               padding: const EdgeInsets.fromLTRB(14, 10, 14, 8),
-              constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * .78),
+              constraints: BoxConstraints(
+                maxWidth: MediaQuery.of(context).size.width * .78,
+              ),
               decoration: BoxDecoration(
                 color: dariSaya ? AppColors.userBubble : AppColors.card,
                 borderRadius: BorderRadius.only(
@@ -353,19 +421,35 @@ class _ChatKonsultasiScreenState extends State<ChatKonsultasiScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  Text(p.teks,
-                      style: const TextStyle(fontSize: 13.5, height: 1.45, color: AppColors.textDark)),
+                  Text(
+                    p.teks,
+                    style: const TextStyle(
+                      fontSize: 13.5,
+                      height: 1.45,
+                      color: AppColors.textDark,
+                    ),
+                  ),
                   const SizedBox(height: 3),
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       if (dariSaya) ...[
-                        const Icon(Icons.done_all_rounded, size: 12, color: Color(0xFF7FB08A)),
+                        const Icon(
+                          Icons.done_all_rounded,
+                          size: 12,
+                          color: Color(0xFF7FB08A),
+                        ),
                         const SizedBox(width: 3),
                       ],
-                      Text(Tanggal.jam(p.waktu), style: TextStyle(
+                      Text(
+                        Tanggal.jam(p.waktu),
+                        style: TextStyle(
                           fontSize: 10.5,
-                          color: dariSaya ? const Color(0xFFA9885B) : AppColors.textFaint)),
+                          color: dariSaya
+                              ? const Color(0xFFA9885B)
+                              : AppColors.textFaint,
+                        ),
+                      ),
                     ],
                   ),
                 ],
@@ -413,16 +497,28 @@ class _ChatKonsultasiScreenState extends State<ChatKonsultasiScreen> {
                       minLines: 1,
                       maxLines: 4,
                       cursorColor: AppColors.primary,
-                      style: const TextStyle(fontSize: 13.5, color: AppColors.textDark),
+                      style: const TextStyle(
+                        fontSize: 13.5,
+                        color: AppColors.textDark,
+                      ),
                       decoration: InputDecoration(
                         border: InputBorder.none,
                         isDense: true,
-                        hintText: _selesai ? 'Konsultasi telah selesai' : 'Ketik pesan...',
-                        hintStyle: const TextStyle(fontSize: 13.5, color: AppColors.textFaint),
+                        hintText: _selesai
+                            ? 'Konsultasi telah selesai'
+                            : 'Ketik pesan...',
+                        hintStyle: const TextStyle(
+                          fontSize: 13.5,
+                          color: AppColors.textFaint,
+                        ),
                       ),
                     ),
                   ),
-                  const Icon(Icons.emoji_emotions_outlined, size: 20, color: AppColors.textFaint),
+                  const Icon(
+                    Icons.emoji_emotions_outlined,
+                    size: 20,
+                    color: AppColors.textFaint,
+                  ),
                 ],
               ),
             ),
@@ -438,7 +534,11 @@ class _ChatKonsultasiScreenState extends State<ChatKonsultasiScreen> {
                 shape: BoxShape.circle,
                 boxShadow: bisaKirim ? AppShadows.button : null,
               ),
-              child: const Icon(Icons.send_rounded, size: 18, color: Colors.white),
+              child: const Icon(
+                Icons.send_rounded,
+                size: 18,
+                color: Colors.white,
+              ),
             ),
           ),
         ],
@@ -455,7 +555,10 @@ class _TitikOnline extends StatelessWidget {
     return Container(
       width: 7,
       height: 7,
-      decoration: const BoxDecoration(color: AppColors.online, shape: BoxShape.circle),
+      decoration: const BoxDecoration(
+        color: AppColors.online,
+        shape: BoxShape.circle,
+      ),
     );
   }
 }
@@ -473,7 +576,10 @@ class _TombolIkonBulat extends StatelessWidget {
       child: Container(
         width: 40,
         height: 40,
-        decoration: const BoxDecoration(color: AppColors.card, shape: BoxShape.circle),
+        decoration: const BoxDecoration(
+          color: AppColors.card,
+          shape: BoxShape.circle,
+        ),
         child: Icon(icon, size: 20, color: AppColors.textSoft),
       ),
     );
@@ -512,19 +618,38 @@ class _DialogRingkasanState extends State<_DialogRingkasan> {
             Container(
               width: 62,
               height: 62,
-              decoration: const BoxDecoration(color: AppColors.online, shape: BoxShape.circle),
-              child: const Icon(Icons.check_rounded, color: Colors.white, size: 34),
+              decoration: const BoxDecoration(
+                color: AppColors.online,
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.check_rounded,
+                color: Colors.white,
+                size: 34,
+              ),
             ),
             const SizedBox(height: 12),
-            const Text('Konsultasi Selesai 🎉', style: TextStyle(
-                fontSize: 17, fontWeight: FontWeight.w800, color: AppColors.textDark)),
+            const Text(
+              'Konsultasi Selesai 🎉',
+              style: TextStyle(
+                fontSize: 17,
+                fontWeight: FontWeight.w800,
+                color: AppColors.textDark,
+              ),
+            ),
             const SizedBox(height: 8),
             _barisInfo('Dokter', widget.namaDokter),
             _barisInfo('Tanggal', widget.tanggalLabel),
             _barisInfo('Total pesan', '${widget.totalPesan}'),
             const SizedBox(height: 12),
-            const Text('Bagaimana penilaian Anda?', style: TextStyle(
-                fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.textDark)),
+            const Text(
+              'Bagaimana penilaian Anda?',
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+                color: AppColors.textDark,
+              ),
+            ),
             const SizedBox(height: 6),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -534,7 +659,9 @@ class _DialogRingkasanState extends State<_DialogRingkasan> {
                   visualDensity: VisualDensity.compact,
                   onPressed: () => setState(() => _rating = n),
                   icon: Icon(
-                    n <= _rating ? Icons.star_rounded : Icons.star_outline_rounded,
+                    n <= _rating
+                        ? Icons.star_rounded
+                        : Icons.star_outline_rounded,
                     color: AppColors.star,
                     size: 30,
                   ),
@@ -555,21 +682,29 @@ class _DialogRingkasanState extends State<_DialogRingkasan> {
                 onPressed: () {
                   Navigator.of(context)
                     ..pop() // tutup dialog ringkasan
-                    ..popUntil((route) =>
-                        route.settings.name != Rute.chatKonsultasi &&
-                        route.settings.name != Rute.detailDokter);
+                    ..popUntil(
+                      (route) =>
+                          route.settings.name != Rute.chatKonsultasi &&
+                          route.settings.name != Rute.detailDokter,
+                    );
                   // → berhenti di halaman daftar dokter,
                   //   di manapun KonsultasiScreen dibuka (tab maupun push).
                 },
-                child: const Text('Kembali ke Daftar Dokter',
-                    style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5)),
+                child: const Text(
+                  'Kembali ke Daftar Dokter',
+                  style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5),
+                ),
               ),
             ),
             const SizedBox(height: 12),
             const Text(
               'Konsultasi ini bersifat edukatif dan bukan pengganti pemeriksaan medis langsung.',
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 10.5, height: 1.4, color: AppColors.textFaint),
+              style: TextStyle(
+                fontSize: 10.5,
+                height: 1.4,
+                color: AppColors.textFaint,
+              ),
             ),
           ],
         ),
@@ -582,16 +717,26 @@ class _DialogRingkasanState extends State<_DialogRingkasan> {
       padding: const EdgeInsets.only(top: 8),
       child: Row(
         children: [
-          Text(label, style: const TextStyle(fontSize: 13, color: AppColors.textSoft)),
+          Text(
+            label,
+            style: const TextStyle(fontSize: 13, color: AppColors.textSoft),
+          ),
           const Spacer(),
           Flexible(
-            child: Text(value, maxLines: 1, overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.right,
-                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.textDark)),
+            child: Text(
+              value,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.right,
+              style: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+                color: AppColors.textDark,
+              ),
+            ),
           ),
         ],
       ),
     );
   }
 }
-

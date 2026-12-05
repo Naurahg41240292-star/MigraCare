@@ -1,11 +1,12 @@
 import 'dart:convert';
+
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:tflite_flutter/tflite_flutter.dart';
 
 /// Hasil prediksi yang siap ditampilkan ke UI
 class ScreeningResult {
-  final String label;          // nama tipe migrain
-  final double confidence;     // 0.0 - 1.0
+  final String label; // nama tipe migrain
+  final double confidence; // 0.0 - 1.0
   final List<MapEntry<String, double>> probabilities; // semua kelas, terurut
 
   ScreeningResult({
@@ -31,7 +32,9 @@ class ScreeningService {
     if (isLoaded) return;
 
     // 1. Muat metadata (mapping label + min/max scaling)
-    final raw = await rootBundle.loadString('assets/images/model_metadata.json');
+    final raw = await rootBundle.loadString(
+      'assets/images/model_metadata.json',
+    );
     final meta = jsonDecode(raw);
     _min = (meta['scaler_min'] as List)
         .map((e) => (e as num).toDouble())
@@ -39,14 +42,17 @@ class ScreeningService {
     _max = (meta['scaler_max'] as List)
         .map((e) => (e as num).toDouble())
         .toList();
-    _labels = (meta['label_mapping'] as Map)
-        .map((k, v) => MapEntry(k.toString(), v.toString()));
+    _labels = (meta['label_mapping'] as Map).map(
+      (k, v) => MapEntry(k.toString(), v.toString()),
+    );
 
     // 2. Muat model TFLite
-    _interpreter = await Interpreter.fromAsset('assets/images/model_migrain.tflite');
+    _interpreter = await Interpreter.fromAsset(
+      'assets/images/model_migrain.tflite',
+    );
   }
 
-  /// Input: 23 fitur MENTAH (urutan WAJIB sama dengan kolom CSV!)
+  /// Input: 23 fitur MENTAH
   ScreeningResult predict(List<double> features) {
     if (!isLoaded) throw StateError('Model belum dimuat');
     if (features.length != 23) {

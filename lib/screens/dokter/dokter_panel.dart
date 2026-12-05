@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import 'dokter_beranda.dart';
 import 'dokter_jadwal.dart';
 import 'dokter_chat.dart';
@@ -44,24 +45,29 @@ class _DokterPanelPageState extends State<DokterPanelPage> {
         elevation: 8,
         items: const [
           BottomNavigationBarItem(
-              icon: Icon(Icons.home_outlined),
-              activeIcon: Icon(Icons.home_rounded),
-              label: 'Beranda'),
+            icon: Icon(Icons.home_outlined),
+            activeIcon: Icon(Icons.home_rounded),
+            label: 'Beranda',
+          ),
           BottomNavigationBarItem(
-              icon: Icon(Icons.event_available_outlined),
-              activeIcon: Icon(Icons.event_available_rounded),
-              label: 'Jadwal'),
+            icon: Icon(Icons.event_available_outlined),
+            activeIcon: Icon(Icons.event_available_rounded),
+            label: 'Jadwal',
+          ),
           BottomNavigationBarItem(
-              icon: Icon(Icons.chat_bubble_outline_rounded),
-              activeIcon: Icon(Icons.chat_bubble_rounded),
-              label: 'Chat'),
+            icon: Icon(Icons.chat_bubble_outline_rounded),
+            activeIcon: Icon(Icons.chat_bubble_rounded),
+            label: 'Chat',
+          ),
           BottomNavigationBarItem(
-              icon: Icon(Icons.history_rounded),
-              label: 'Riwayat Pasien'),
+            icon: Icon(Icons.history_rounded),
+            label: 'Riwayat Pasien',
+          ),
           BottomNavigationBarItem(
-              icon: Icon(Icons.person_outline_rounded),
-              activeIcon: Icon(Icons.person_rounded),
-              label: 'Profil'),
+            icon: Icon(Icons.person_outline_rounded),
+            activeIcon: Icon(Icons.person_rounded),
+            label: 'Profil',
+          ),
         ],
       ),
     );

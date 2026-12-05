@@ -7,9 +7,9 @@ import 'admin_artikel.dart';
 import 'admin_layanan.dart';
 import 'admin_notifikasi.dart';
 import 'admin_pengaturan.dart';
-import '../../models/artikel.dart';
+
 import '../../services/notifikasi_service.dart';
-import '../informasi_layanan.dart' show daftarLayanan;
+
 import '../auth/masuk.dart';
 
 /// ==========================================================================
@@ -105,8 +105,11 @@ class _SprinkleDekor extends StatelessWidget {
             angle: -0.16,
             child: Opacity(
               opacity: 0.10,
-              child: Image.asset('assets/images/logo_atas.png',
-                  height: 50, fit: BoxFit.contain),
+              child: Image.asset(
+                'assets/images/logo_atas.png',
+                height: 50,
+                fit: BoxFit.contain,
+              ),
             ),
           ),
         ),
@@ -118,8 +121,11 @@ class _SprinkleDekor extends StatelessWidget {
             angle: 0.2,
             child: Opacity(
               opacity: 0.07,
-              child: Image.asset('assets/images/logo_atas.png',
-                  height: 32, fit: BoxFit.contain),
+              child: Image.asset(
+                'assets/images/logo_atas.png',
+                height: 32,
+                fit: BoxFit.contain,
+              ),
             ),
           ),
         ),
@@ -156,18 +162,16 @@ class _AdminBerandaPageState extends State<AdminBerandaPage> {
   /// Nama koleksi harus sama dengan yang dipakai halaman admin
   /// Artikel / Layanan (dan admin_laporan.dart): 'artikel' & 'layanan'.
   void _dengarJumlah() {
-    FirebaseFirestore.instance
-        .collection('artikel')
-        .snapshots()
-        .listen((snapshot) {
+    FirebaseFirestore.instance.collection('artikel').snapshots().listen((
+      snapshot,
+    ) {
       if (!mounted) return;
       setState(() => _jumlahArtikel = snapshot.docs.length);
     });
 
-    FirebaseFirestore.instance
-        .collection('layanan')
-        .snapshots()
-        .listen((snapshot) {
+    FirebaseFirestore.instance.collection('layanan').snapshots().listen((
+      snapshot,
+    ) {
       if (!mounted) return;
       setState(() => _jumlahLayanan = snapshot.docs.length);
     });
@@ -176,8 +180,9 @@ class _AdminBerandaPageState extends State<AdminBerandaPage> {
   Future<void> _muatData() async {
     setState(() => _loading = true);
     try {
-      final usersSnap =
-          await FirebaseFirestore.instance.collection('users').get();
+      final usersSnap = await FirebaseFirestore.instance
+          .collection('users')
+          .get();
 
       int dokter = 0;
       final aktivitas = <Map<String, dynamic>>[];
@@ -190,16 +195,19 @@ class _AdminBerandaPageState extends State<AdminBerandaPage> {
         final dibuat = data['akun']?['dibuatPada'];
         if (dibuat != null) {
           aktivitas.add({
-            'nama': (data['profile']?['namaLengkap'] ??
-                    data['akun']?['namaLengkap'] ??
-                    'Tanpa nama') as String,
+            'nama':
+                (data['profile']?['namaLengkap'] ??
+                        data['akun']?['namaLengkap'] ??
+                        'Tanpa nama')
+                    as String,
             'waktu': (dibuat as Timestamp).toDate(),
             'role': role,
           });
         }
       }
-      aktivitas.sort((a, b) =>
-          (b['waktu'] as DateTime).compareTo(a['waktu'] as DateTime));
+      aktivitas.sort(
+        (a, b) => (b['waktu'] as DateTime).compareTo(a['waktu'] as DateTime),
+      );
 
       if (!mounted) return;
       setState(() {
@@ -249,25 +257,30 @@ class _AdminBerandaPageState extends State<AdminBerandaPage> {
         elevation: 8,
         items: const [
           BottomNavigationBarItem(
-              icon: Icon(Icons.home_outlined),
-              activeIcon: Icon(Icons.home_rounded),
-              label: 'Beranda'),
+            icon: Icon(Icons.home_outlined),
+            activeIcon: Icon(Icons.home_rounded),
+            label: 'Beranda',
+          ),
           BottomNavigationBarItem(
-              icon: Icon(Icons.bar_chart_rounded),
-              activeIcon: Icon(Icons.bar_chart_rounded),
-              label: 'Laporan'),
+            icon: Icon(Icons.bar_chart_rounded),
+            activeIcon: Icon(Icons.bar_chart_rounded),
+            label: 'Laporan',
+          ),
           BottomNavigationBarItem(
-              icon: Icon(Icons.menu_book_rounded),
-              activeIcon: Icon(Icons.menu_book_rounded),
-              label: 'Artikel'),
+            icon: Icon(Icons.menu_book_rounded),
+            activeIcon: Icon(Icons.menu_book_rounded),
+            label: 'Artikel',
+          ),
           BottomNavigationBarItem(
-              icon: Icon(Icons.local_hospital_outlined),
-              activeIcon: Icon(Icons.local_hospital_rounded),
-              label: 'Layanan'),
+            icon: Icon(Icons.local_hospital_outlined),
+            activeIcon: Icon(Icons.local_hospital_rounded),
+            label: 'Layanan',
+          ),
           BottomNavigationBarItem(
-              icon: Icon(Icons.settings_outlined),
-              activeIcon: Icon(Icons.settings_rounded),
-              label: 'Pengaturan'),
+            icon: Icon(Icons.settings_outlined),
+            activeIcon: Icon(Icons.settings_rounded),
+            label: 'Pengaturan',
+          ),
         ],
       ),
     );
@@ -286,21 +299,28 @@ class _AdminBerandaPageState extends State<AdminBerandaPage> {
             // ---------- HEADER ----------
             Row(
               children: [
-                Image.asset('assets/images/logo_atas.png',
-                    height: 34, fit: BoxFit.contain),
+                Image.asset(
+                  'assets/images/logo_atas.png',
+                  height: 34,
+                  fit: BoxFit.contain,
+                ),
                 const Spacer(),
                 GestureDetector(
                   onTap: () => Navigator.push(
                     context,
                     MaterialPageRoute(
-                        builder: (_) => const AdminNotifikasiPage()),
+                      builder: (_) => const AdminNotifikasiPage(),
+                    ),
                   ),
                   child: ValueListenableBuilder<int>(
                     valueListenable: NotifikasiService.penggunaBaru,
                     builder: (context, jumlah, _) => Stack(
                       children: [
-                        const Icon(Icons.notifications_none_rounded,
-                            color: _Ab.textDark, size: 26),
+                        const Icon(
+                          Icons.notifications_none_rounded,
+                          color: _Ab.textDark,
+                          size: 26,
+                        ),
                         if (jumlah > 0)
                           Positioned(
                             right: 0,
@@ -308,13 +328,17 @@ class _AdminBerandaPageState extends State<AdminBerandaPage> {
                             child: Container(
                               padding: const EdgeInsets.all(3),
                               decoration: const BoxDecoration(
-                                  color: Colors.redAccent,
-                                  shape: BoxShape.circle),
-                              child: Text('$jumlah',
-                                  style: const TextStyle(
-                                      fontSize: 8,
-                                      color: Colors.white,
-                                      fontWeight: FontWeight.bold)),
+                                color: Colors.redAccent,
+                                shape: BoxShape.circle,
+                              ),
+                              child: Text(
+                                '$jumlah',
+                                style: const TextStyle(
+                                  fontSize: 8,
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
                             ),
                           ),
                       ],
@@ -328,15 +352,19 @@ class _AdminBerandaPageState extends State<AdminBerandaPage> {
                   child: IconButton(
                     padding: EdgeInsets.zero,
                     constraints: const BoxConstraints(),
-                    icon: const Icon(Icons.logout_rounded,
-                        size: 18, color: Colors.white),
+                    icon: const Icon(
+                      Icons.logout_rounded,
+                      size: 18,
+                      color: Colors.white,
+                    ),
                     onPressed: () async {
                       await FirebaseAuth.instance.signOut();
                       if (!context.mounted) return;
                       Navigator.pushAndRemoveUntil(
-                          context,
-                          MaterialPageRoute(builder: (_) => const MasukPage()),
-                          (route) => false);
+                        context,
+                        MaterialPageRoute(builder: (_) => const MasukPage()),
+                        (route) => false,
+                      );
                     },
                   ),
                 ),
@@ -356,19 +384,24 @@ class _AdminBerandaPageState extends State<AdminBerandaPage> {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: const [
-                      Text('Selamat datang,',
-                          style:
-                              TextStyle(fontSize: 13, color: _Ab.textGrey)),
+                      Text(
+                        'Selamat datang,',
+                        style: TextStyle(fontSize: 13, color: _Ab.textGrey),
+                      ),
                       SizedBox(height: 2),
-                      Text('Admin',
-                          style: TextStyle(
-                              fontSize: 22,
-                              fontWeight: FontWeight.w800,
-                              color: _Ab.textDark)),
+                      Text(
+                        'Admin',
+                        style: TextStyle(
+                          fontSize: 22,
+                          fontWeight: FontWeight.w800,
+                          color: _Ab.textDark,
+                        ),
+                      ),
                       SizedBox(height: 2),
-                      Text('Kelola data aplikasi dengan mudah.',
-                          style: TextStyle(
-                              fontSize: 12.5, color: _Ab.textGrey)),
+                      Text(
+                        'Kelola data aplikasi dengan mudah.',
+                        style: TextStyle(fontSize: 12.5, color: _Ab.textGrey),
+                      ),
                     ],
                   ),
                 ],
@@ -391,31 +424,41 @@ class _AdminBerandaPageState extends State<AdminBerandaPage> {
                   ),
                   boxShadow: const [
                     BoxShadow(
-                        color: Color(0x4D7A4E24),
-                        blurRadius: 16,
-                        offset: Offset(0, 8)),
+                      color: Color(0x4D7A4E24),
+                      blurRadius: 16,
+                      offset: Offset(0, 8),
+                    ),
                   ],
                 ),
                 child: _loading
                     ? const SizedBox(
                         height: 60,
                         child: Center(
-                            child: CircularProgressIndicator(color: Colors.white)))
+                          child: CircularProgressIndicator(color: Colors.white),
+                        ),
+                      )
                     : Row(
                         children: [
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Text('Total Pengguna',
-                                    style: TextStyle(
-                                        color: Colors.white70, fontSize: 13)),
+                                const Text(
+                                  'Total Pengguna',
+                                  style: TextStyle(
+                                    color: Colors.white70,
+                                    fontSize: 13,
+                                  ),
+                                ),
                                 const SizedBox(height: 6),
-                                Text('$_totalPengguna',
-                                    style: const TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 34,
-                                        fontWeight: FontWeight.w800)),
+                                Text(
+                                  '$_totalPengguna',
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 34,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
                               ],
                             ),
                           ),
@@ -425,8 +468,11 @@ class _AdminBerandaPageState extends State<AdminBerandaPage> {
                               color: Colors.white.withValues(alpha: 0.15),
                               shape: BoxShape.circle,
                             ),
-                            child: const Icon(Icons.groups_rounded,
-                                color: Colors.white, size: 30),
+                            child: const Icon(
+                              Icons.groups_rounded,
+                              color: Colors.white,
+                              size: 30,
+                            ),
                           ),
                         ],
                       ),
@@ -437,29 +483,43 @@ class _AdminBerandaPageState extends State<AdminBerandaPage> {
             // ---------- 3 STAT KECIL (semua bisa ditekan) ----------
             Row(
               children: [
-                _statKecil('Artikel', '$_jumlahArtikel',
-                    onTap: () => setState(() => _index = 2)),
+                _statKecil(
+                  'Artikel',
+                  '$_jumlahArtikel',
+                  onTap: () => setState(() => _index = 2),
+                ),
                 const SizedBox(width: 12),
-                _statKecil('Layanan', '$_jumlahLayanan',
-                    onTap: () => setState(() => _index = 3)),
+                _statKecil(
+                  'Layanan',
+                  '$_jumlahLayanan',
+                  onTap: () => setState(() => _index = 3),
+                ),
                 const SizedBox(width: 12),
-                _statKecil('Manajemen User', '$_totalDokter',
-                    onTap: () => setState(() => _index = 4)),
+                _statKecil(
+                  'Manajemen User',
+                  '$_totalDokter',
+                  onTap: () => setState(() => _index = 4),
+                ),
               ],
             ),
             const SizedBox(height: 24),
 
             // ---------- AKTIVITAS TERBARU ----------
-            const Text('Aktivitas Terbaru',
-                style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                    color: _Ab.textDark)),
+            const Text(
+              'Aktivitas Terbaru',
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w700,
+                color: _Ab.textDark,
+              ),
+            ),
             const SizedBox(height: 12),
 
             if (!_loading && _aktivitas.isEmpty)
-              const Text('Belum ada aktivitas.',
-                  style: TextStyle(fontSize: 12, color: _Ab.textGrey))
+              const Text(
+                'Belum ada aktivitas.',
+                style: TextStyle(fontSize: 12, color: _Ab.textGrey),
+              )
             else
               for (final a in _aktivitas)
                 Container(
@@ -492,23 +552,33 @@ class _AdminBerandaPageState extends State<AdminBerandaPage> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                                a['role'] == 'dokter'
-                                    ? 'Dokter baru terdaftar'
-                                    : 'Pengguna baru mendaftar',
-                                style: const TextStyle(
-                                    fontSize: 13.5,
-                                    fontWeight: FontWeight.w700,
-                                    color: _Ab.textDark)),
+                              a['role'] == 'dokter'
+                                  ? 'Dokter baru terdaftar'
+                                  : 'Pengguna baru mendaftar',
+                              style: const TextStyle(
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.w700,
+                                color: _Ab.textDark,
+                              ),
+                            ),
                             const SizedBox(height: 2),
-                            Text(a['nama'],
-                                style: const TextStyle(
-                                    fontSize: 12, color: _Ab.textGrey)),
+                            Text(
+                              a['nama'],
+                              style: const TextStyle(
+                                fontSize: 12,
+                                color: _Ab.textGrey,
+                              ),
+                            ),
                           ],
                         ),
                       ),
-                      Text(_fmtWaktuLalu(a['waktu'] as DateTime),
-                          style: const TextStyle(
-                              fontSize: 10.5, color: _Ab.textGrey)),
+                      Text(
+                        _fmtWaktuLalu(a['waktu'] as DateTime),
+                        style: const TextStyle(
+                          fontSize: 10.5,
+                          color: _Ab.textGrey,
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -537,10 +607,7 @@ class _AdminBerandaPageState extends State<AdminBerandaPage> {
               Text(
                 judul,
                 maxLines: 2,
-                style: const TextStyle(
-                  fontSize: 11.5,
-                  color: _Ab.textGrey,
-                ),
+                style: const TextStyle(fontSize: 11.5, color: _Ab.textGrey),
               ),
               const SizedBox(height: 6),
               Text(

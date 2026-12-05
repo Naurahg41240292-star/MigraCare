@@ -1,4 +1,5 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
+
 import '../theme.dart';
 import '../services/riwayat_service.dart';
 import '../utils/penjelasan_migrain.dart';
@@ -10,8 +11,18 @@ class DetailRiwayatSkriningPage extends StatelessWidget {
 
   String _formatWaktuLengkap(DateTime d) {
     const bulan = [
-      'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
-      'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+      'Januari',
+      'Februari',
+      'Maret',
+      'April',
+      'Mei',
+      'Juni',
+      'Juli',
+      'Agustus',
+      'September',
+      'Oktober',
+      'November',
+      'Desember',
     ];
     final jam = d.hour.toString().padLeft(2, '0');
     final menit = d.minute.toString().padLeft(2, '0');
@@ -52,7 +63,10 @@ class DetailRiwayatSkriningPage extends StatelessWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Batal', style: TextStyle(color: AppColors.textGrey)),
+            child: const Text(
+              'Batal',
+              style: TextStyle(color: AppColors.textGrey),
+            ),
           ),
           ElevatedButton(
             onPressed: () => Navigator.of(ctx).pop(true),
@@ -78,7 +92,9 @@ class DetailRiwayatSkriningPage extends StatelessWidget {
             content: const Text('Riwayat berhasil dihapus'),
             backgroundColor: AppColors.darkBrown,
             behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+            ),
           ),
         );
         Navigator.of(context).pop();
@@ -114,7 +130,10 @@ class DetailRiwayatSkriningPage extends StatelessWidget {
         centerTitle: true,
         actions: [
           IconButton(
-            icon: const Icon(Icons.delete_outline_rounded, color: Colors.redAccent),
+            icon: const Icon(
+              Icons.delete_outline_rounded,
+              color: Colors.redAccent,
+            ),
             tooltip: 'Hapus Riwayat',
             onPressed: () => _konfirmasiHapus(context),
           ),
@@ -145,8 +164,11 @@ class DetailRiwayatSkriningPage extends StatelessWidget {
                         color: const Color(0xFFC9822E).withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: const Icon(Icons.history_edu_rounded,
-                          color: Color(0xFFC9822E), size: 24),
+                      child: const Icon(
+                        Icons.history_edu_rounded,
+                        color: Color(0xFFC9822E),
+                        size: 24,
+                      ),
                     ),
                     const SizedBox(width: 14),
                     Expanded(
@@ -174,9 +196,13 @@ class DetailRiwayatSkriningPage extends StatelessWidget {
                       ),
                     ),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 5,
+                      ),
                       decoration: BoxDecoration(
-                        color: _badgeColor(item.intensitas).withValues(alpha: 0.15),
+                        color: _badgeColor(item.intensitas)
+                            .withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: Text(
@@ -222,8 +248,10 @@ class DetailRiwayatSkriningPage extends StatelessWidget {
                     ),
                     const SizedBox(height: 10),
                     Container(
-                      padding:
-                          const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 6,
+                      ),
                       decoration: BoxDecoration(
                         color: const Color(0xFFC9822E).withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(20),
@@ -258,8 +286,11 @@ class DetailRiwayatSkriningPage extends StatelessWidget {
                   children: [
                     Row(
                       children: [
-                        const Icon(Icons.menu_book_rounded,
-                            size: 18, color: Color(0xFFC9822E)),
+                        const Icon(
+                          Icons.menu_book_rounded,
+                          size: 18,
+                          color: Color(0xFFC9822E),
+                        ),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
@@ -294,8 +325,11 @@ class DetailRiwayatSkriningPage extends StatelessWidget {
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Icon(Icons.tips_and_updates_rounded,
-                              size: 16, color: Color(0xFFC9822E)),
+                          const Icon(
+                            Icons.tips_and_updates_rounded,
+                            size: 16,
+                            color: Color(0xFFC9822E),
+                          ),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
@@ -331,8 +365,11 @@ class DetailRiwayatSkriningPage extends StatelessWidget {
                   children: [
                     const Row(
                       children: [
-                        Icon(Icons.volunteer_activism_rounded,
-                            size: 18, color: Color(0xFFC9822E)),
+                        Icon(
+                          Icons.volunteer_activism_rounded,
+                          size: 18,
+                          color: Color(0xFFC9822E),
+                        ),
                         SizedBox(width: 8),
                         Text(
                           'Rekomendasi untuk Anda',
@@ -351,8 +388,11 @@ class DetailRiwayatSkriningPage extends StatelessWidget {
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Icon(Icons.check_circle_rounded,
-                                size: 15, color: Color(0xFF5BA97C)),
+                            const Icon(
+                              Icons.check_circle_rounded,
+                              size: 15,
+                              color: Color(0xFF5BA97C),
+                            ),
                             const SizedBox(width: 8),
                             Expanded(
                               child: Text(
@@ -462,38 +502,68 @@ class DetailRiwayatSkriningPage extends StatelessWidget {
                 child: detail.isEmpty
                     ? const Text(
                         'Rincian data jawaban tidak tersedia.',
-                        style: TextStyle(fontSize: 12, color: AppColors.textGrey),
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: AppColors.textGrey,
+                        ),
                       )
                     : Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          if (detail['tanggalLahir'] != null || detail['umur'] != null)
+                          if (detail['tanggalLahir'] != null ||
+                              detail['umur'] != null)
                             _itemRincian(
                               'Usia & Tanggal Lahir',
                               '${detail['tanggalLahir'] ?? '-'} (${detail['umur'] ?? '-'} tahun)',
                             ),
                           _itemRincian('Intensitas Nyeri', item.intensitas),
                           if (detail['durasi'] != null)
-                            _itemRincian('Durasi Serangan', detail['durasi'].toString()),
+                            _itemRincian(
+                              'Durasi Serangan',
+                              detail['durasi'].toString(),
+                            ),
                           if (detail['frekuensi'] != null)
-                            _itemRincian('Frekuensi', detail['frekuensi'].toString()),
+                            _itemRincian(
+                              'Frekuensi',
+                              detail['frekuensi'].toString(),
+                            ),
                           if (detail['karakter'] != null)
-                            _itemRincian('Karakter Rasa Sakit', detail['karakter'].toString()),
+                            _itemRincian(
+                              'Karakter Rasa Sakit',
+                              detail['karakter'].toString(),
+                            ),
                           if (detail['lokasi'] != null)
-                            _itemRincian('Lokasi Nyeri', detail['lokasi'].toString()),
+                            _itemRincian(
+                              'Lokasi Nyeri',
+                              detail['lokasi'].toString(),
+                            ),
                           if (detail['gejala'] != null)
-                            _itemRincianList('Gejala Tambahan', detail['gejala']),
+                            _itemRincianList(
+                              'Gejala Tambahan',
+                              detail['gejala'],
+                            ),
                           if (detail['visualAura'] != null)
-                            _itemRincianList('Aura Visual', detail['visualAura']),
+                            _itemRincianList(
+                              'Aura Visual',
+                              detail['visualAura'],
+                            ),
                           if (detail['sensory'] != null)
-                            _itemRincian('Gejala Sensorik', detail['sensory'].toString()),
+                            _itemRincian(
+                              'Gejala Sensorik',
+                              detail['sensory'].toString(),
+                            ),
                           if (detail['pemicu'] != null)
                             _itemRincianList('Faktor Pemicu', detail['pemicu']),
                           if (detail['neuro'] != null)
-                            _itemRincianList('Gejala Neurologis', detail['neuro']),
+                            _itemRincianList(
+                              'Gejala Neurologis',
+                              detail['neuro'],
+                            ),
                           if (detail['riwayatKeluarga'] != null)
-                            _itemRincian('Riwayat Keluarga (Genetik)',
-                                detail['riwayatKeluarga'].toString()),
+                            _itemRincian(
+                              'Riwayat Keluarga (Genetik)',
+                              detail['riwayatKeluarga'].toString(),
+                            ),
                         ],
                       ),
               ),
@@ -506,18 +576,26 @@ class DetailRiwayatSkriningPage extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: const Color(0xFFF7DBB0).withValues(alpha: 0.3),
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: const Color(0xFFF2C230).withValues(alpha: 0.5)),
+                  border: Border.all(
+                    color: const Color(0xFFF2C230).withValues(alpha: 0.5),
+                  ),
                 ),
                 child: const Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(Icons.info_outline_rounded,
-                        color: Color(0xFFB07E1F), size: 18),
+                    Icon(
+                      Icons.info_outline_rounded,
+                      color: Color(0xFFB07E1F),
+                      size: 18,
+                    ),
                     SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         'Hasil ini merupakan analisis kecerdasan buatan dan bukan merupakan pengganti diagnosis medis resmi. Konsultasikan dengan dokter spesialis saraf untuk penanganan medis tepat.',
-                        style: TextStyle(fontSize: 11, color: AppColors.textDark),
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: AppColors.textDark,
+                        ),
                       ),
                     ),
                   ],
@@ -584,8 +662,12 @@ class DetailRiwayatSkriningPage extends StatelessWidget {
   }
 
   Widget _itemRincianList(String label, dynamic list) {
-    final items = (list is List) ? list.map((e) => e.toString()).toList() : <String>[];
-    final display = items.isEmpty ? 'Tidak ada / Tidak dipilih' : items.join(', ');
+    final items = (list is List)
+        ? list.map((e) => e.toString()).toList()
+        : <String>[];
+    final display = items.isEmpty
+        ? 'Tidak ada / Tidak dipilih'
+        : items.join(', ');
     return _itemRincian(label, display);
   }
 }

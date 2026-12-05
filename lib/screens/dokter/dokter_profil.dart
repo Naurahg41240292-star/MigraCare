@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+
 import '../auth/masuk.dart';
 import '../keamanan_akun.dart';
 import 'dokter_notifikasi.dart';
+
 import 'dart:convert';
+
 import 'package:image_picker/image_picker.dart';
 
 class _Pf {
@@ -43,10 +46,10 @@ class _DokterProfilViewState extends State<DokterProfilView> {
   /// Bisa dipanggil panel/beranda kalau perlu refresh data profil
   Future<void> muatUlang() => _muatProfil();
   Future<void> _editProfil() async {
-      await Navigator.push(
-          context,
-                MaterialPageRoute(builder: (_) => const _EditProfilDokterPage()),
-      );
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const _EditProfilDokterPage()),
+    );
     if (!mounted) return;
     muatUlang();
   }
@@ -65,7 +68,7 @@ class _DokterProfilViewState extends State<DokterProfilView> {
             .get();
         final data = doc.data() ?? {};
 
-                final profile = data['profile'];
+        final profile = data['profile'];
         if (profile is Map) {
           nama = (profile['namaLengkap'] ?? '').toString().trim();
           final foto = (profile['fotoBase64'] ?? '').toString();
@@ -106,8 +109,18 @@ class _DokterProfilViewState extends State<DokterProfilView> {
 
   String _tanggal(DateTime t) {
     const bulan = [
-      'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
-      'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+      'Januari',
+      'Februari',
+      'Maret',
+      'April',
+      'Mei',
+      'Juni',
+      'Juli',
+      'Agustus',
+      'September',
+      'Oktober',
+      'November',
+      'Desember',
     ];
     return '${t.day} ${bulan[t.month - 1]} ${t.year}';
   }
@@ -133,8 +146,10 @@ class _DokterProfilViewState extends State<DokterProfilView> {
             ),
             const SizedBox(height: 8),
             ListTile(
-              leading: const Icon(Icons.photo_library_outlined,
-                  color: _Pf.gold),
+              leading: const Icon(
+                Icons.photo_library_outlined,
+                color: _Pf.gold,
+              ),
               title: const Text('Pilih dari Galeri'),
               onTap: () {
                 Navigator.pop(sheetContext);
@@ -142,8 +157,7 @@ class _DokterProfilViewState extends State<DokterProfilView> {
               },
             ),
             ListTile(
-              leading:
-                  const Icon(Icons.photo_camera_outlined, color: _Pf.gold),
+              leading: const Icon(Icons.photo_camera_outlined, color: _Pf.gold),
               title: const Text('Ambil Foto dengan Kamera'),
               onTap: () {
                 Navigator.pop(sheetContext);
@@ -163,7 +177,7 @@ class _DokterProfilViewState extends State<DokterProfilView> {
         source: sumber,
         maxWidth: 512,
         maxHeight: 512,
-        imageQuality: 70, 
+        imageQuality: 70,
       );
       if (foto == null) return;
       final bytes = await foto.readAsBytes();
@@ -171,11 +185,9 @@ class _DokterProfilViewState extends State<DokterProfilView> {
 
       final uid = FirebaseAuth.instance.currentUser?.uid;
       if (uid == null) return;
-      await FirebaseFirestore.instance
-          .collection('users')
-          .doc(uid)
-          .set({'profile': {'fotoBase64': base64Foto}},
-              SetOptions(merge: true));
+      await FirebaseFirestore.instance.collection('users').doc(uid).set({
+        'profile': {'fotoBase64': base64Foto},
+      }, SetOptions(merge: true));
 
       if (!mounted) return;
       setState(() => _fotoProfil = base64Foto);
@@ -185,9 +197,8 @@ class _DokterProfilViewState extends State<DokterProfilView> {
       );
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Gagal memuat foto: $e')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Gagal memuat foto: $e')));
     }
   }
 
@@ -198,8 +209,9 @@ class _DokterProfilViewState extends State<DokterProfilView> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: const Text('Keluar dari Akun?'),
         content: const Text(
-            'Kamu akan keluar dari akun dokter di perangkat ini. '
-            'Sesudahnya kamu perlu login lagi untuk masuk.'),
+          'Kamu akan keluar dari akun dokter di perangkat ini. '
+          'Sesudahnya kamu perlu login lagi untuk masuk.',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
@@ -207,9 +219,10 @@ class _DokterProfilViewState extends State<DokterProfilView> {
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Ya, Keluar',
-                style: TextStyle(
-                    color: _Pf.merah, fontWeight: FontWeight.bold)),
+            child: const Text(
+              'Ya, Keluar',
+              style: TextStyle(color: _Pf.merah, fontWeight: FontWeight.bold),
+            ),
           ),
         ],
       ),
@@ -228,8 +241,13 @@ class _DokterProfilViewState extends State<DokterProfilView> {
     );
   }
 
-  Widget _menu(IconData ikon, String judul, String sub, VoidCallback onTap,
-      {bool merah = false}) {
+  Widget _menu(
+    IconData ikon,
+    String judul,
+    String sub,
+    VoidCallback onTap, {
+    bool merah = false,
+  }) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Material(
@@ -253,8 +271,11 @@ class _DokterProfilViewState extends State<DokterProfilView> {
                     color: merah ? _Pf.merahMuda : _Pf.goldSoft,
                     borderRadius: BorderRadius.circular(11),
                   ),
-                  child: Icon(ikon,
-                      size: 20, color: merah ? _Pf.merah : _Pf.gold),
+                  child: Icon(
+                    ikon,
+                    size: 20,
+                    color: merah ? _Pf.merah : _Pf.gold,
+                  ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -270,9 +291,13 @@ class _DokterProfilViewState extends State<DokterProfilView> {
                         ),
                       ),
                       const SizedBox(height: 2),
-                      Text(sub,
-                          style: const TextStyle(
-                              fontSize: 11, color: _Pf.textGrey)),
+                      Text(
+                        sub,
+                        style: const TextStyle(
+                          fontSize: 11,
+                          color: _Pf.textGrey,
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -287,8 +312,9 @@ class _DokterProfilViewState extends State<DokterProfilView> {
 
   @override
   Widget build(BuildContext context) {
-    final inisial =
-        _nama.trim().isNotEmpty ? _nama.trim()[0].toUpperCase() : 'D';
+    final inisial = _nama.trim().isNotEmpty
+        ? _nama.trim()[0].toUpperCase()
+        : 'D';
 
     return Scaffold(
       backgroundColor: _Pf.bg,
@@ -322,23 +348,27 @@ class _DokterProfilViewState extends State<DokterProfilView> {
                                       width: 62,
                                       height: 62,
                                       decoration: BoxDecoration(
-                                          color: _Pf.avatarBg,
-                                          shape: BoxShape.circle,
-                                          image: _fotoProfil != null
-                                              ? DecorationImage(
-                                                  image: MemoryImage(
-                                                      base64Decode(
-                                                          _fotoProfil!)),
-                                                  fit: BoxFit.cover)
-                                              : null),
+                                        color: _Pf.avatarBg,
+                                        shape: BoxShape.circle,
+                                        image: _fotoProfil != null
+                                            ? DecorationImage(
+                                                image: MemoryImage(
+                                                  base64Decode(_fotoProfil!),
+                                                ),
+                                                fit: BoxFit.cover,
+                                              )
+                                            : null,
+                                      ),
                                       alignment: Alignment.center,
                                       child: _fotoProfil == null
-                                          ? Text(inisial,
+                                          ? Text(
+                                              inisial,
                                               style: const TextStyle(
-                                                  fontSize: 26,
-                                                  fontWeight:
-                                                      FontWeight.bold,
-                                                  color: _Pf.gold))
+                                                fontSize: 26,
+                                                fontWeight: FontWeight.bold,
+                                                color: _Pf.gold,
+                                              ),
+                                            )
                                           : null,
                                     ),
                                     Positioned(
@@ -351,13 +381,15 @@ class _DokterProfilViewState extends State<DokterProfilView> {
                                           color: _Pf.gold,
                                           shape: BoxShape.circle,
                                           border: Border.all(
-                                              color: Colors.white,
-                                              width: 2),
+                                            color: Colors.white,
+                                            width: 2,
+                                          ),
                                         ),
                                         child: const Icon(
-                                            Icons.photo_camera_rounded,
-                                            size: 11,
-                                            color: Colors.white),
+                                          Icons.photo_camera_rounded,
+                                          size: 11,
+                                          color: Colors.white,
+                                        ),
                                       ),
                                     ),
                                   ],
@@ -366,61 +398,68 @@ class _DokterProfilViewState extends State<DokterProfilView> {
                               const SizedBox(width: 14),
                               Expanded(
                                 child: Column(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.start,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Row(
                                       children: [
                                         Expanded(
-                                          child: Text(_nama,
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
-                                              style: const TextStyle(
-                                                  fontSize: 17,
-                                                  fontWeight:
-                                                      FontWeight.bold,
-                                                  color: _Pf.textDark)),
+                                          child: Text(
+                                            _nama,
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: const TextStyle(
+                                              fontSize: 17,
+                                              fontWeight: FontWeight.bold,
+                                              color: _Pf.textDark,
+                                            ),
+                                          ),
                                         ),
                                       ],
                                     ),
                                     const SizedBox(height: 4),
                                     Text(
-                                        _email.isEmpty
-                                            ? '-'
-                                            : _email,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: const TextStyle(
-                                            fontSize: 12.5,
-                                            color: _Pf.textGrey)),
+                                      _email.isEmpty ? '-' : _email,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        fontSize: 12.5,
+                                        color: _Pf.textGrey,
+                                      ),
+                                    ),
                                     const SizedBox(height: 6),
                                     Container(
                                       padding: const EdgeInsets.symmetric(
-                                        horizontal: 10, vertical: 4),
+                                        horizontal: 10,
+                                        vertical: 4,
+                                      ),
                                       decoration: BoxDecoration(
                                         color: _Pf.goldSoft,
-                                        borderRadius: BorderRadius.circular(20)),
-                                      child: Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                    Text(
-                                      'Akun Dokter',
-                                    style: TextStyle(
-                                        fontSize: 12,
-                                        color: _Pf.textGrey,
-                                        fontWeight: FontWeight.w600,
+                                        borderRadius: BorderRadius.circular(20),
                                       ),
-                                    ),
-                                    const SizedBox(width: 8),
-                                    GestureDetector(
-                                      onTap: _editProfil,
-                                      child: Text(
-                                        'Edit Profil',
-                                      style: TextStyle(
-                                      fontSize: 12,
-                                      color: _Pf.gold,
-                                      fontWeight: FontWeight.w700,
-                                        ),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Text(
+                                            'Akun Dokter',
+                                            style: TextStyle(
+                                              fontSize: 12,
+                                              color: _Pf.textGrey,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                          ),
+                                          const SizedBox(width: 8),
+                                          GestureDetector(
+                                            onTap: _editProfil,
+                                            child: Text(
+                                              'Edit Profil',
+                                              style: TextStyle(
+                                                fontSize: 12,
+                                                color: _Pf.gold,
+                                                fontWeight: FontWeight.w700,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
                                       ),
                                     ),
                                   ],
@@ -428,29 +467,33 @@ class _DokterProfilViewState extends State<DokterProfilView> {
                               ),
                             ],
                           ),
-                        ),
-                      ],
-                   ),
                           if (_bergabung != null) ...[
                             const SizedBox(height: 14),
                             Container(
                               width: double.infinity,
                               padding: const EdgeInsets.symmetric(
-                                  horizontal: 12, vertical: 10),
+                                horizontal: 12,
+                                vertical: 10,
+                              ),
                               decoration: BoxDecoration(
-                                  color: _Pf.bg,
-                                  borderRadius: BorderRadius.circular(10)),
+                                color: _Pf.bg,
+                                borderRadius: BorderRadius.circular(10),
+                              ),
                               child: Row(
                                 children: [
-                                  const Icon(Icons.verified_user_outlined,
-                                      size: 16, color: _Pf.gold),
+                                  const Icon(
+                                    Icons.verified_user_outlined,
+                                    size: 16,
+                                    color: _Pf.gold,
+                                  ),
                                   const SizedBox(width: 8),
                                   Expanded(
                                     child: Text(
                                       'Bergabung sejak ${_tanggal(_bergabung!)}',
                                       style: const TextStyle(
-                                          fontSize: 12,
-                                          color: _Pf.textGrey),
+                                        fontSize: 12,
+                                        color: _Pf.textGrey,
+                                      ),
                                     ),
                                   ),
                                 ],
@@ -463,11 +506,14 @@ class _DokterProfilViewState extends State<DokterProfilView> {
                     const SizedBox(height: 20),
                     const Align(
                       alignment: Alignment.centerLeft,
-                      child: Text('Pengaturan',
-                          style: TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.bold,
-                              color: _Pf.textDark)),
+                      child: Text(
+                        'Pengaturan',
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.bold,
+                          color: _Pf.textDark,
+                        ),
+                      ),
                     ),
                     const SizedBox(height: 10),
                     _menu(
@@ -477,7 +523,8 @@ class _DokterProfilViewState extends State<DokterProfilView> {
                       () {
                         Navigator.of(context).push(
                           MaterialPageRoute(
-                              builder: (_) => const NotifikasiDokterPage()),
+                            builder: (_) => const NotifikasiDokterPage(),
+                          ),
                         );
                       },
                     ),
@@ -488,7 +535,8 @@ class _DokterProfilViewState extends State<DokterProfilView> {
                       () {
                         Navigator.of(context).push(
                           MaterialPageRoute(
-                              builder: (_) => const KeamananAkunPage()),
+                            builder: (_) => const KeamananAkunPage(),
+                          ),
                         );
                       },
                     ),
@@ -498,7 +546,9 @@ class _DokterProfilViewState extends State<DokterProfilView> {
                       'Versi aplikasi & kredit tim',
                       () {
                         Navigator.of(context).push(
-                          MaterialPageRoute(builder: (_) => const _TentangMigraCarePage()),
+                          MaterialPageRoute(
+                            builder: (_) => const _TentangMigraCarePage(),
+                          ),
                         );
                       },
                     ),
@@ -517,6 +567,7 @@ class _DokterProfilViewState extends State<DokterProfilView> {
     );
   }
 }
+
 class _TentangMigraCarePage extends StatelessWidget {
   const _TentangMigraCarePage();
 
@@ -529,11 +580,14 @@ class _TentangMigraCarePage extends StatelessWidget {
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         centerTitle: true,
-        title: const Text('Tentang MigraCare',
-            style: TextStyle(
-                color: _Pf.textDark,
-                fontWeight: FontWeight.w700,
-                fontSize: 17)),
+        title: const Text(
+          'Tentang MigraCare',
+          style: TextStyle(
+            color: _Pf.textDark,
+            fontWeight: FontWeight.w700,
+            fontSize: 17,
+          ),
+        ),
       ),
       body: SafeArea(
         child: ListView(
@@ -551,48 +605,58 @@ class _TentangMigraCarePage extends StatelessWidget {
                   height: 110,
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
-                        colors: [Color(0xFFF6C67B), _Pf.gold]),
+                      colors: [Color(0xFFF6C67B), _Pf.gold],
+                    ),
                     borderRadius: BorderRadius.circular(28),
                   ),
-                  child: const Icon(Icons.psychology_rounded,
-                      size: 60, color: Colors.white),
+                  child: const Icon(
+                    Icons.psychology_rounded,
+                    size: 60,
+                    color: Colors.white,
+                  ),
                 ),
               ),
             ),
             const SizedBox(height: 40),
             const Align(
               alignment: Alignment.centerLeft,
-              child: Text('Apa itu MigraCare?',
-                  style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.accentDark,)),
+              child: Text(
+                'Apa itu MigraCare?',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.accentDark,
+                ),
+              ),
             ),
             const SizedBox(height: 10),
             const Text(
               'MigraCare adalah platform kesehatan digital yang menggabungkan teknologi dan ilmu kesehatan untuk membantu pengguna menilai risiko migraine, mencatat frekuensi dan pemicu serangan, serta menyediakan informasi dan rekomendasi yang relevan.',
-              style: TextStyle(
-                  fontSize: 14, color: _Pf.textGrey, height: 1.8),
+              style: TextStyle(fontSize: 14, color: _Pf.textGrey, height: 1.8),
             ),
             const SizedBox(height: 30),
             const Align(
               alignment: Alignment.centerLeft,
-              child: Text('Kami Siap Membantu',
-                  style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.accentDark,)),
+              child: Text(
+                'Kami Siap Membantu',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.accentDark,
+                ),
+              ),
             ),
             const SizedBox(height: 10),
             const Text(
               'Kami berkomitmen menjadi mitra yang dapat diandalkan dalam mengelola migraine dan menjaga kesehatan otak, baik bagi pengguna maupun para dokter pendamping.',
-              style: TextStyle(
-                  fontSize: 14, color: _Pf.textGrey, height: 1.8),
+              style: TextStyle(fontSize: 14, color: _Pf.textGrey, height: 1.8),
             ),
             const SizedBox(height: 70),
             const Center(
-              child: Text('2024 MigraCare. All rights reserved.',
-                  style: TextStyle(fontSize: 12, color: _Pf.textGrey)),
+              child: Text(
+                '2024 MigraCare. All rights reserved.',
+                style: TextStyle(fontSize: 12, color: _Pf.textGrey),
+              ),
             ),
           ],
         ),
@@ -605,7 +669,7 @@ class _TentangMigraCarePage extends StatelessWidget {
 // HALAMAN EDIT PROFIL DOKTER
 // ============================================================
 class _EditProfilDokterPage extends StatefulWidget {
-  const _EditProfilDokterPage({super.key});
+  const _EditProfilDokterPage();
 
   @override
   State<_EditProfilDokterPage> createState() => _EditProfilDokterPageState();
@@ -643,8 +707,10 @@ class _EditProfilDokterPageState extends State<_EditProfilDokterPage> {
     try {
       final uid = FirebaseAuth.instance.currentUser?.uid;
       if (uid == null) return;
-      final doc =
-          await FirebaseFirestore.instance.collection('users').doc(uid).get();
+      final doc = await FirebaseFirestore.instance
+          .collection('users')
+          .doc(uid)
+          .get();
       final data = doc.data() ?? const {};
 
       final akun = data['akun'];
@@ -680,14 +746,15 @@ class _EditProfilDokterPageState extends State<_EditProfilDokterPage> {
           children: [
             const SizedBox(height: 12),
             ListTile(
-              leading:
-                  const Icon(Icons.photo_library_outlined, color: _Pf.gold),
+              leading: const Icon(
+                Icons.photo_library_outlined,
+                color: _Pf.gold,
+              ),
               title: const Text('Pilih dari Galeri'),
               onTap: () => _ambilFoto(ImageSource.gallery),
             ),
             ListTile(
-              leading:
-                  const Icon(Icons.photo_camera_outlined, color: _Pf.gold),
+              leading: const Icon(Icons.photo_camera_outlined, color: _Pf.gold),
               title: const Text('Ambil dari Kamera'),
               onTap: () => _ambilFoto(ImageSource.camera),
             ),
@@ -713,9 +780,8 @@ class _EditProfilDokterPageState extends State<_EditProfilDokterPage> {
       setState(() => _fotoBase64 = base64Encode(bytes));
     } catch (_) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Gagal memuat foto')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Gagal memuat foto')));
     }
   }
 
@@ -732,9 +798,8 @@ class _EditProfilDokterPageState extends State<_EditProfilDokterPage> {
       firstDate: DateTime(1940),
       lastDate: DateTime.now(),
       builder: (context, child) => Theme(
-        data: Theme.of(context).copyWith(
-          colorScheme: const ColorScheme.light(primary: _Pf.gold),
-        ),
+        data: Theme.of(context)
+            .copyWith(colorScheme: const ColorScheme.light(primary: _Pf.gold)),
         child: child!,
       ),
     );
@@ -814,9 +879,9 @@ class _EditProfilDokterPageState extends State<_EditProfilDokterPage> {
       Navigator.pop(context);
     } catch (_) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Gagal menyimpan profil')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Gagal menyimpan profil')));
     } finally {
       if (mounted) setState(() => _menyimpan = false);
     }
@@ -824,16 +889,16 @@ class _EditProfilDokterPageState extends State<_EditProfilDokterPage> {
 
   // ---------- HELPER UI ----------
   Widget _label(String teks) => Padding(
-        padding: const EdgeInsets.only(bottom: 6),
-        child: Text(
-          teks,
-          style: const TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w600,
-            color: _Pf.textDark,
-          ),
-        ),
-      );
+    padding: const EdgeInsets.only(bottom: 6),
+    child: Text(
+      teks,
+      style: const TextStyle(
+        fontSize: 13,
+        fontWeight: FontWeight.w600,
+        color: _Pf.textDark,
+      ),
+    ),
+  );
 
   Widget _kotakInput({
     required TextEditingController controller,
@@ -859,8 +924,10 @@ class _EditProfilDokterPageState extends State<_EditProfilDokterPage> {
         filled: true,
         fillColor: readOnly ? const Color(0xFFF6F1E7) : Colors.white,
         suffixIcon: suffix,
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 14,
+          vertical: 12,
+        ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
           borderSide: const BorderSide(color: _Pf.outline),
@@ -942,8 +1009,11 @@ class _EditProfilDokterPageState extends State<_EditProfilDokterPage> {
                             ? MemoryImage(base64Decode(_fotoBase64!))
                             : null,
                         child: _fotoBase64 == null
-                            ? const Icon(Icons.person,
-                                size: 48, color: _Pf.gold)
+                            ? const Icon(
+                                Icons.person,
+                                size: 48,
+                                color: _Pf.gold,
+                              )
                             : null,
                       ),
                       const SizedBox(height: 8),
@@ -997,8 +1067,11 @@ class _EditProfilDokterPageState extends State<_EditProfilDokterPage> {
                 hint: 'Pilih tanggal lahir',
                 readOnly: true,
                 onTap: _pilihTanggal,
-                suffix: const Icon(Icons.calendar_today_outlined,
-                    size: 20, color: _Pf.textGrey),
+                suffix: const Icon(
+                  Icons.calendar_today_outlined,
+                  size: 20,
+                  color: _Pf.textGrey,
+                ),
               ),
               const SizedBox(height: 14),
               _label('Jenis Kelamin'),
@@ -1007,8 +1080,11 @@ class _EditProfilDokterPageState extends State<_EditProfilDokterPage> {
                 hint: 'Pilih jenis kelamin',
                 readOnly: true,
                 onTap: _pilihJenisKelamin,
-                suffix: const Icon(Icons.keyboard_arrow_down_rounded,
-                    size: 20, color: _Pf.textGrey),
+                suffix: const Icon(
+                  Icons.keyboard_arrow_down_rounded,
+                  size: 20,
+                  color: _Pf.textGrey,
+                ),
               ),
               const SizedBox(height: 14),
               _label('Bio'),
@@ -1042,8 +1118,7 @@ Future<void> muatFotoDokterGlobal() async {
         .get();
     final data = doc.data() ?? const {};
     final profile = data['profile'];
-    final foto =
-        profile is Map ? (profile['fotoBase64'] ?? '').toString() : '';
+    final foto = profile is Map ? (profile['fotoBase64'] ?? '').toString() : '';
     fotoDokterNotifier.value = foto.isEmpty ? null : foto;
   } catch (_) {
     // diamkan — foto lama tetap dipakai

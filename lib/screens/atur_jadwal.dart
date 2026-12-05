@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../models/obat.dart';
 
 /// ==========================================================================
@@ -26,14 +27,33 @@ class _AturJadwalPageState extends State<AturJadwalPage> {
   static const Color outline = Color(0xFFEDE3D4);
 
   static const List<String> _labelHari = [
-    'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min',
+    'Sen',
+    'Sel',
+    'Rab',
+    'Kam',
+    'Jum',
+    'Sab',
+    'Min',
   ];
   static const List<String> _namaBulan = [
-    'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli',
-    'Agustus', 'September', 'Oktober', 'November', 'Desember',
+    'Januari',
+    'Februari',
+    'Maret',
+    'April',
+    'Mei',
+    'Juni',
+    'Juli',
+    'Agustus',
+    'September',
+    'Oktober',
+    'November',
+    'Desember',
   ];
   static const List<String> _frekuensi = [
-    '1x sehari', '2x sehari', '3x sehari', 'Lainnya',
+    '1x sehari',
+    '2x sehari',
+    '3x sehari',
+    'Lainnya',
   ];
 
   late List<String> _jamList;
@@ -154,11 +174,14 @@ class _AturJadwalPageState extends State<AturJadwalPage> {
         backgroundColor: background,
         elevation: 0,
         iconTheme: const IconThemeData(color: textDark),
-        title: Text('Atur Jadwal — ${widget.obat.nama}',
-            style: const TextStyle(
-                color: textDark,
-                fontWeight: FontWeight.w800,
-                fontSize: 17)),
+        title: Text(
+          'Atur Jadwal — ${widget.obat.nama}',
+          style: const TextStyle(
+            color: textDark,
+            fontWeight: FontWeight.w800,
+            fontSize: 17,
+          ),
+        ),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
@@ -176,11 +199,15 @@ class _AturJadwalPageState extends State<AturJadwalPage> {
             Wrap(
               spacing: 8,
               runSpacing: 8,
-              children: _frekuensi.map((f) => _chipPilih(
-                    label: f,
-                    terpilih: _frekuensiTerpilih == f,
-                    onTap: () => _setFrekuensi(f),
-                  )).toList(),
+              children: _frekuensi
+                  .map(
+                    (f) => _chipPilih(
+                      label: f,
+                      terpilih: _frekuensiTerpilih == f,
+                      onTap: () => _setFrekuensi(f),
+                    ),
+                  )
+                  .toList(),
             ),
             const SizedBox(height: 24),
 
@@ -224,14 +251,19 @@ class _AturJadwalPageState extends State<AturJadwalPage> {
                   children: [
                     const Icon(Icons.calendar_month_rounded, color: orange),
                     const SizedBox(width: 12),
-                    Text(_formatTanggal(_mulaiBerlaku),
-                        style: const TextStyle(
-                            fontWeight: FontWeight.w600,
-                            fontSize: 14,
-                            color: textDark)),
+                    Text(
+                      _formatTanggal(_mulaiBerlaku),
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w600,
+                        fontSize: 14,
+                        color: textDark,
+                      ),
+                    ),
                     const Spacer(),
-                    const Icon(Icons.keyboard_arrow_down_rounded,
-                        color: textDark),
+                    const Icon(
+                      Icons.keyboard_arrow_down_rounded,
+                      color: textDark,
+                    ),
                   ],
                 ),
               ),
@@ -248,14 +280,16 @@ class _AturJadwalPageState extends State<AturJadwalPage> {
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.notifications_active_rounded,
-                      color: orange),
+                  const Icon(Icons.notifications_active_rounded, color: orange),
                   const SizedBox(width: 10),
                   const Expanded(
                     child: Text(
                       'Anda akan mendapatkan notifikasi sesuai jadwal yang telah diatur',
                       style: TextStyle(
-                          fontSize: 12.5, color: textDark, height: 1.4),
+                        fontSize: 12.5,
+                        color: textDark,
+                        height: 1.4,
+                      ),
                     ),
                   ),
                 ],
@@ -274,11 +308,13 @@ class _AturJadwalPageState extends State<AturJadwalPage> {
                   elevation: 0,
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12)),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
                 ),
-                child: const Text('Simpan Jadwal',
-                    style:
-                        TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                child: const Text(
+                  'Simpan Jadwal',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                ),
               ),
             ),
           ],
@@ -290,13 +326,16 @@ class _AturJadwalPageState extends State<AturJadwalPage> {
   // ============ WIDGET BANTU ============
 
   Widget _judul(String text) => Padding(
-        padding: const EdgeInsets.only(bottom: 12),
-        child: Text(text,
-            style: const TextStyle(
-                fontWeight: FontWeight.w800,
-                fontSize: 15,
-                color: textDark)),
-      );
+    padding: const EdgeInsets.only(bottom: 12),
+    child: Text(
+      text,
+      style: const TextStyle(
+        fontWeight: FontWeight.w800,
+        fontSize: 15,
+        color: textDark,
+      ),
+    ),
+  );
 
   Widget _barisWaktu(String jam) {
     return Container(
@@ -311,19 +350,27 @@ class _AturJadwalPageState extends State<AturJadwalPage> {
         children: [
           Icon(_ikonWaktu(jam), color: orange, size: 20),
           const SizedBox(width: 10),
-          Text(_jamTampil(jam),
-              style: const TextStyle(
-                  fontWeight: FontWeight.w800,
-                  fontSize: 16,
-                  color: textDark)),
+          Text(
+            _jamTampil(jam),
+            style: const TextStyle(
+              fontWeight: FontWeight.w800,
+              fontSize: 16,
+              color: textDark,
+            ),
+          ),
           const Spacer(),
-          Text(_labelWaktu(jam),
-              style: const TextStyle(fontSize: 13, color: textGrey)),
+          Text(
+            _labelWaktu(jam),
+            style: const TextStyle(fontSize: 13, color: textGrey),
+          ),
           const SizedBox(width: 14),
           InkWell(
             onTap: () => setState(() => _jamList.remove(jam)),
-            child: const Icon(Icons.delete_outline_rounded,
-                color: orange, size: 20),
+            child: const Icon(
+              Icons.delete_outline_rounded,
+              color: orange,
+              size: 20,
+            ),
           ),
         ],
       ),
@@ -342,18 +389,24 @@ class _AturJadwalPageState extends State<AturJadwalPage> {
           borderRadius: BorderRadius.circular(12),
           border: Border.all(color: orangeBorder),
         ),
-        child: const Text('+ Tambah Waktu',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-                color: orange, fontWeight: FontWeight.w700, fontSize: 14)),
+        child: const Text(
+          '+ Tambah Waktu',
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            color: orange,
+            fontWeight: FontWeight.w700,
+            fontSize: 14,
+          ),
+        ),
       ),
     );
   }
 
-  Widget _chipPilih(
-      {required String label,
-      required bool terpilih,
-      required VoidCallback onTap}) {
+  Widget _chipPilih({
+    required String label,
+    required bool terpilih,
+    required VoidCallback onTap,
+  }) {
     return GestureDetector(
       onTap: onTap,
       child: Container(

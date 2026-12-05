@@ -1,6 +1,8 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+
 import 'dokter_detail_pasien.dart';
 
 /// ==========================================================================
@@ -29,7 +31,6 @@ abstract class _Cb {
   static const Color userBubble = Color(0xFFC9822E);
   static const Color primary = Color(0xFF6B4A2B);
   static const Color accentDark = Color(0xFFB07E1F);
-  static const Color accent = Color(0xFFF2C230);
   static const Color textDark = Color(0xFF33261A);
   static const Color textGrey = Color(0xFF9C948A);
   static const Color textFaint = Color(0xFFB9B2A8);
@@ -52,13 +53,40 @@ abstract class _Cb {
 // ===========================================================================
 
 const Map<String, int> _namaBulan = {
-  'januari': 1, 'februari': 2, 'maret': 3, 'april': 4, 'mei': 5, 'juni': 6,
-  'juli': 7, 'agustus': 8, 'september': 9, 'oktober': 10, 'november': 11,
+  'januari': 1,
+  'februari': 2,
+  'maret': 3,
+  'april': 4,
+  'mei': 5,
+  'juni': 6,
+  'juli': 7,
+  'agustus': 8,
+  'september': 9,
+  'oktober': 10,
+  'november': 11,
   'desember': 12,
-  'jan': 1, 'feb': 2, 'mar': 3, 'apr': 4, 'jun': 6, 'jul': 7, 'agu': 8,
-  'ags': 8, 'sep': 9, 'okt': 10, 'nov': 11, 'des': 12,
-  'january': 1, 'february': 2, 'march': 3, 'may': 5, 'june': 6, 'july': 7,
-  'august': 8, 'sept': 9, 'october': 10, 'december': 12,
+  'jan': 1,
+  'feb': 2,
+  'mar': 3,
+  'apr': 4,
+  'jun': 6,
+  'jul': 7,
+  'agu': 8,
+  'ags': 8,
+  'sep': 9,
+  'okt': 10,
+  'nov': 11,
+  'des': 12,
+  'january': 1,
+  'february': 2,
+  'march': 3,
+  'may': 5,
+  'june': 6,
+  'july': 7,
+  'august': 8,
+  'sept': 9,
+  'october': 10,
+  'december': 12,
 };
 
 DateTime? _parseWaktuBooking(String tanggal, String jam) {
@@ -209,9 +237,9 @@ class _ChatBookingPageState extends State<ChatBookingPage> {
 
   // 🔒 Waktu mulai sesi = jam booking (tanggal + jam dari data booking)
   DateTime? get _waktuBooking => _parseWaktuBooking(
-        (widget.booking['tanggal'] ?? '').toString(),
-        (widget.booking['jam'] ?? '').toString(),
-      );
+    (widget.booking['tanggal'] ?? '').toString(),
+    (widget.booking['jam'] ?? '').toString(),
+  );
 
   // 🔒 Akhir sesi = jam booking + durasi (terikat slot, bukan saat dibuka)
   DateTime? get _akhirSesi {
@@ -311,8 +339,7 @@ class _ChatBookingPageState extends State<ChatBookingPage> {
       }
 
       final statusLive =
-          (data['status'] ?? widget.booking['status'] ?? 'menunggu')
-              .toString();
+          (data['status'] ?? widget.booking['status'] ?? 'menunggu').toString();
       if (statusLive != 'dikonfirmasi') {
         _alasanTerkunci = statusLive == 'ditolak'
             ? 'Booking ini telah ditolak — chat tidak tersedia.'
@@ -335,8 +362,7 @@ class _ChatBookingPageState extends State<ChatBookingPage> {
         content: Text(alasan),
         behavior: SnackBarBehavior.floating,
         backgroundColor: const Color(0xFF3D2B1A),
-        shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(10)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       ),
     );
   }
@@ -349,8 +375,9 @@ class _ChatBookingPageState extends State<ChatBookingPage> {
     try {
       final doc = await _bookingRef.get();
       if (doc.data()?['chatDimulaiPada'] == null) {
-        await _bookingRef
-            .update({'chatDimulaiPada': FieldValue.serverTimestamp()});
+        await _bookingRef.update({
+          'chatDimulaiPada': FieldValue.serverTimestamp(),
+        });
       }
     } catch (_) {}
 
@@ -385,18 +412,23 @@ class _ChatBookingPageState extends State<ChatBookingPage> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: Colors.white,
-        shape:
-            RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
         title: const Row(
           children: [
-            Icon(Icons.hourglass_bottom_rounded,
-                size: 22, color: _Cb.accentDark),
+            Icon(
+              Icons.hourglass_bottom_rounded,
+              size: 22,
+              color: _Cb.accentDark,
+            ),
             SizedBox(width: 8),
-            Text('Sesi Berakhir',
-                style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w800,
-                    color: _Cb.textDark)),
+            Text(
+              'Sesi Berakhir',
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w800,
+                color: _Cb.textDark,
+              ),
+            ),
           ],
         ),
         content: Text(
@@ -404,7 +436,10 @@ class _ChatBookingPageState extends State<ChatBookingPage> {
           'sesuai jadwal booking. Kamu masih bisa melihat riwayat chat, '
           'tapi tidak bisa mengirim pesan lagi.',
           style: const TextStyle(
-              fontSize: 13, height: 1.5, color: _Cb.textGrey),
+            fontSize: 13,
+            height: 1.5,
+            color: _Cb.textGrey,
+          ),
         ),
         actions: [
           ElevatedButton(
@@ -414,10 +449,13 @@ class _ChatBookingPageState extends State<ChatBookingPage> {
               foregroundColor: Colors.white,
               elevation: 0,
               shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10)),
+                borderRadius: BorderRadius.circular(10),
+              ),
             ),
-            child: const Text('Mengerti',
-                style: TextStyle(fontWeight: FontWeight.w700)),
+            child: const Text(
+              'Mengerti',
+              style: TextStyle(fontWeight: FontWeight.w700),
+            ),
           ),
         ],
       ),
@@ -463,19 +501,21 @@ class _ChatBookingPageState extends State<ChatBookingPage> {
       builder: (ctx) => AlertDialog(
         backgroundColor: Colors.white,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-        title: const Text('Kirim Rekomendasi',
-            style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w800,
-                color: _Cb.textDark)),
+        title: const Text(
+          'Kirim Rekomendasi',
+          style: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w800,
+            color: _Cb.textDark,
+          ),
+        ),
         content: TextField(
           controller: teksCtrl,
           maxLines: 5,
           style: const TextStyle(fontSize: 13, color: _Cb.textDark),
           decoration: InputDecoration(
             hintText: 'Tulis rekomendasi / tindakan untuk pasien...',
-            hintStyle:
-                const TextStyle(fontSize: 12.5, color: _Cb.textFaint),
+            hintStyle: const TextStyle(fontSize: 12.5, color: _Cb.textFaint),
             filled: true,
             fillColor: _Cb.bg,
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
@@ -493,10 +533,13 @@ class _ChatBookingPageState extends State<ChatBookingPage> {
               foregroundColor: Colors.white,
               elevation: 0,
               shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10)),
+                borderRadius: BorderRadius.circular(10),
+              ),
             ),
-            child:
-                const Text('Kirim', style: TextStyle(fontWeight: FontWeight.w700)),
+            child: const Text(
+              'Kirim',
+              style: TextStyle(fontWeight: FontWeight.w700),
+            ),
           ),
         ],
       ),
@@ -509,9 +552,11 @@ class _ChatBookingPageState extends State<ChatBookingPage> {
   void _scrollKeBawah() {
     Future.delayed(const Duration(milliseconds: 200), () {
       if (_scroll.hasClients) {
-        _scroll.animateTo(0,
-            duration: const Duration(milliseconds: 250),
-            curve: Curves.easeOut);
+        _scroll.animateTo(
+          0,
+          duration: const Duration(milliseconds: 250),
+          curve: Curves.easeOut,
+        );
       }
     });
   }
@@ -521,17 +566,16 @@ class _ChatBookingPageState extends State<ChatBookingPage> {
     if (uid.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-            content: Text('Data pasien tidak ditemukan di booking ini.')),
+          content: Text('Data pasien tidak ditemukan di booking ini.'),
+        ),
       );
       return;
     }
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => DetailPasienView(
-          pasienUid: uid,
-          pasienNama: _namaLawan,
-        ),
+        builder: (_) =>
+            DetailPasienView(pasienUid: uid, pasienNama: _namaLawan),
       ),
     );
   }
@@ -539,8 +583,8 @@ class _ChatBookingPageState extends State<ChatBookingPage> {
   @override
   void initState() {
     super.initState();
-    _evaluasiAkses();          // gerbang cepat dari data map
-    _verifikasiBookingLive();  // konfirmasi status terbaru dari Firestore
+    _evaluasiAkses(); // gerbang cepat dari data map
+    _verifikasiBookingLive(); // konfirmasi status terbaru dari Firestore
   }
 
   @override
@@ -565,29 +609,33 @@ class _ChatBookingPageState extends State<ChatBookingPage> {
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(_namaLawan,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w800,
-                    color: _Cb.textDark)),
+            Text(
+              _namaLawan,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w800,
+                color: _Cb.textDark,
+              ),
+            ),
             Text(
               _gerbangTutup
                   ? 'Chat dibuka saat jadwal booking'
                   : (_sesiHabis || _lihatSaja)
-                      ? 'Sesi ${_labelDurasi(_durasiMenit)} berakhir — lihat saja'
-                      : (_sisaDetik < 0
-                          ? 'Sesi konsultasi berjalan'
-                          : 'Sesi: $_formatSisa tersisa'),
+                  ? 'Sesi ${_labelDurasi(_durasiMenit)} berakhir — lihat saja'
+                  : (_sisaDetik < 0
+                        ? 'Sesi konsultasi berjalan'
+                        : 'Sesi: $_formatSisa tersisa'),
               style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  color: _gerbangTutup
-                      ? _Cb.textGrey
-                      : (_sesiHabis || _lihatSaja)
-                          ? _Cb.textFaint
-                          : _Cb.online),
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+                color: _gerbangTutup
+                    ? _Cb.textGrey
+                    : (_sesiHabis || _lihatSaja)
+                    ? _Cb.textFaint
+                    : _Cb.online,
+              ),
             ),
           ],
         ),
@@ -624,7 +672,9 @@ class _ChatBookingPageState extends State<ChatBookingPage> {
                         reverse: true,
                         controller: _scroll,
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 16, vertical: 12),
+                          horizontal: 16,
+                          vertical: 12,
+                        ),
                         itemCount: docs.length,
                         itemBuilder: (_, i) {
                           final data = docs[i].data();
@@ -665,9 +715,10 @@ class _ChatBookingPageState extends State<ChatBookingPage> {
             child: Text(
               'Sesi sudah berakhir — mode lihat saja. Riwayat chat masih bisa dibaca.',
               style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                  color: Color(0xFF8A8075)),
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+                color: Color(0xFF8A8075),
+              ),
             ),
           ),
         ],
@@ -690,22 +741,33 @@ class _ChatBookingPageState extends State<ChatBookingPage> {
               width: 84,
               height: 84,
               decoration: const BoxDecoration(
-                  color: Color(0xFFFDF3D7), shape: BoxShape.circle),
-              child: const Icon(Icons.lock_clock_rounded,
-                  size: 40, color: _Cb.accentDark),
+                color: Color(0xFFFDF3D7),
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.lock_clock_rounded,
+                size: 40,
+                color: _Cb.accentDark,
+              ),
             ),
             const SizedBox(height: 18),
-            const Text('Chat Belum Dibuka',
-                style: TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w800,
-                    color: _Cb.textDark)),
+            const Text(
+              'Chat Belum Dibuka',
+              style: TextStyle(
+                fontSize: 17,
+                fontWeight: FontWeight.w800,
+                color: _Cb.textDark,
+              ),
+            ),
             const SizedBox(height: 8),
             Text(
               'Sesi chat dengan $_namaLawan baru bisa dimulai\nsesuai jadwal booking ya 😊',
               textAlign: TextAlign.center,
               style: const TextStyle(
-                  fontSize: 12.5, height: 1.5, color: _Cb.textGrey),
+                fontSize: 12.5,
+                height: 1.5,
+                color: _Cb.textGrey,
+              ),
             ),
             const SizedBox(height: 16),
             Container(
@@ -721,41 +783,59 @@ class _ChatBookingPageState extends State<ChatBookingPage> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Icon(Icons.event_available_rounded,
-                          size: 16, color: _Cb.primary),
+                      const Icon(
+                        Icons.event_available_rounded,
+                        size: 16,
+                        color: _Cb.primary,
+                      ),
                       const SizedBox(width: 6),
-                      Text('$hari, $tanggal',
-                          style: const TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                              color: _Cb.textDark)),
+                      Text(
+                        '$hari, $tanggal',
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: _Cb.textDark,
+                        ),
+                      ),
                     ],
                   ),
                   const SizedBox(height: 4),
                   // ✅ [REVISI DOSEN] tampilin durasi sesi juga
-                  Text('Pukul $jam • ${_labelDurasi(_durasiMenit)}',
-                      style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w800,
-                          color: _Cb.primary)),
+                  Text(
+                    'Pukul $jam • ${_labelDurasi(_durasiMenit)}',
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800,
+                      color: _Cb.primary,
+                    ),
+                  ),
                 ],
               ),
             ),
             const SizedBox(height: 16),
-            const Text('Terbuka dalam',
-                style: TextStyle(fontSize: 11.5, color: _Cb.textGrey)),
+            const Text(
+              'Terbuka dalam',
+              style: TextStyle(fontSize: 11.5, color: _Cb.textGrey),
+            ),
             const SizedBox(height: 4),
-            Text(_hitungMundur,
-                style: const TextStyle(
-                    fontSize: 26,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 1.2,
-                    color: _Cb.primary)),
+            Text(
+              _hitungMundur,
+              style: const TextStyle(
+                fontSize: 26,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 1.2,
+                color: _Cb.primary,
+              ),
+            ),
             const SizedBox(height: 14),
             const Text(
               'Halaman ini boleh dibuka duluan —\nchat otomatis aktif tepat pada jam booking ✨',
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 11.5, height: 1.5, color: _Cb.textFaint),
+              style: TextStyle(
+                fontSize: 11.5,
+                height: 1.5,
+                color: _Cb.textFaint,
+              ),
             ),
           ],
         ),
@@ -774,14 +854,20 @@ class _ChatBookingPageState extends State<ChatBookingPage> {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Row(
-        mainAxisAlignment: dariSaya ? MainAxisAlignment.end : MainAxisAlignment.start,
+        mainAxisAlignment: dariSaya
+            ? MainAxisAlignment.end
+            : MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
           if (!dariSaya) ...[
             const CircleAvatar(
               radius: 14,
               backgroundColor: Color(0xFFF6DFC8),
-              child: Icon(Icons.person_rounded, size: 16, color: Color(0xFFC9822E)),
+              child: Icon(
+                Icons.person_rounded,
+                size: 16,
+                color: Color(0xFFC9822E),
+              ),
             ),
             const SizedBox(width: 8),
           ],
@@ -789,7 +875,8 @@ class _ChatBookingPageState extends State<ChatBookingPage> {
             child: Container(
               padding: const EdgeInsets.fromLTRB(14, 10, 14, 8),
               constraints: BoxConstraints(
-                  maxWidth: MediaQuery.of(context).size.width * .78),
+                maxWidth: MediaQuery.of(context).size.width * .78,
+              ),
               decoration: BoxDecoration(
                 color: rekomendasi
                     ? const Color(0xFFFDF3D7)
@@ -814,37 +901,52 @@ class _ChatBookingPageState extends State<ChatBookingPage> {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(Icons.medical_services_rounded,
-                              size: 13, color: _Cb.accentDark),
+                          Icon(
+                            Icons.medical_services_rounded,
+                            size: 13,
+                            color: _Cb.accentDark,
+                          ),
                           SizedBox(width: 4),
-                          Text('Rekomendasi Dokter',
-                              style: TextStyle(
-                                  fontSize: 10.5,
-                                  fontWeight: FontWeight.w800,
-                                  color: _Cb.accentDark)),
+                          Text(
+                            'Rekomendasi Dokter',
+                            style: TextStyle(
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.w800,
+                              color: _Cb.accentDark,
+                            ),
+                          ),
                         ],
                       ),
                     ),
-                  Text(teks,
-                      style: const TextStyle(
-                          fontSize: 13.5,
-                          height: 1.45,
-                          color: _Cb.textDark)),
+                  Text(
+                    teks,
+                    style: const TextStyle(
+                      fontSize: 13.5,
+                      height: 1.45,
+                      color: _Cb.textDark,
+                    ),
+                  ),
                   const SizedBox(height: 3),
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       if (dariSaya) ...[
-                        const Icon(Icons.done_all_rounded,
-                            size: 12, color: Color(0xFF7FB08A)),
+                        const Icon(
+                          Icons.done_all_rounded,
+                          size: 12,
+                          color: Color(0xFF7FB08A),
+                        ),
                         const SizedBox(width: 3),
                       ],
-                      Text(jam,
-                          style: TextStyle(
-                              fontSize: 10.5,
-                              color: dariSaya
-                                  ? const Color(0xFFA9885B)
-                                  : _Cb.textFaint)),
+                      Text(
+                        jam,
+                        style: TextStyle(
+                          fontSize: 10.5,
+                          color: dariSaya
+                              ? const Color(0xFFA9885B)
+                              : _Cb.textFaint,
+                        ),
+                      ),
                     ],
                   ),
                 ],
@@ -900,8 +1002,10 @@ class _ChatBookingPageState extends State<ChatBookingPage> {
                     hintText: mati
                         ? 'Sesi ${_labelDurasi(_durasiMenit)} berakhir — mode lihat saja'
                         : 'Ketik pesan...',
-                    hintStyle:
-                        const TextStyle(fontSize: 13.5, color: _Cb.textFaint),
+                    hintStyle: const TextStyle(
+                      fontSize: 13.5,
+                      color: _Cb.textFaint,
+                    ),
                   ),
                 ),
               ),
@@ -917,7 +1021,11 @@ class _ChatBookingPageState extends State<ChatBookingPage> {
                   shape: BoxShape.circle,
                   boxShadow: bisaKirim ? _Cb.buttonShadow : null,
                 ),
-                child: const Icon(Icons.send_rounded, size: 18, color: Colors.white),
+                child: const Icon(
+                  Icons.send_rounded,
+                  size: 18,
+                  color: Colors.white,
+                ),
               ),
             ),
           ],
@@ -940,8 +1048,10 @@ class _TombolIkonBulat extends StatelessWidget {
       child: Container(
         width: 40,
         height: 40,
-        decoration:
-            const BoxDecoration(color: _Cb.card, shape: BoxShape.circle),
+        decoration: const BoxDecoration(
+          color: _Cb.card,
+          shape: BoxShape.circle,
+        ),
         child: Icon(icon, size: 20, color: _Cb.textSoft),
       ),
     );

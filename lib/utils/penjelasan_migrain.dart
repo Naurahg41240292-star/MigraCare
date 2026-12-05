@@ -125,7 +125,8 @@ class PenjelasanMigrain {
 
     // ✅ Catatan jujur kalau keyakinan rendah (semua tipe berimbang)
     if (confidence >= 0 && confidence < 0.35) {
-      teks += ' Catatan penting: tingkat keyakinan sistem kali ini '
+      teks +=
+          ' Catatan penting: tingkat keyakinan sistem kali ini '
           'tergolong rendah (${(confidence * 100).toStringAsFixed(1)}%) '
           '— nilai antar tipe hampir berimbang, jadi hasil teratas '
           'bukan kepastian. Anggap ini petunjuk awal, bukan diagnosis.';
@@ -265,8 +266,12 @@ class PenjelasanMigrain {
     }
 
     // 🎯 Rekomendasi umum — selalu ditambahkan di bagian akhir
-    r.add('Bawa hasil skrining ini saat konsultasi supaya dokter lebih mudah menilai kondisimu');
-    r.add('Kamu bisa langsung booking konsultasi dokter lewat menu Konsultasi di MigraCare');
+    r.add(
+      'Bawa hasil skrining ini saat konsultasi supaya dokter lebih mudah menilai kondisimu',
+    );
+    r.add(
+      'Kamu bisa langsung booking konsultasi dokter lewat menu Konsultasi di MigraCare',
+    );
     return r;
   }
 }

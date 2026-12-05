@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../theme.dart';
 
 class NavBawah extends StatelessWidget {
@@ -35,14 +36,24 @@ class NavBawah extends StatelessWidget {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(icon, size: 21,
-                        color: aktif ? AppColors.primary : const Color(0xFFB7B0A3)),
+                    Icon(
+                      icon,
+                      size: 21,
+                      color: aktif
+                          ? AppColors.primary
+                          : const Color(0xFFB7B0A3),
+                    ),
                     const SizedBox(height: 4),
-                    Text(label, style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: aktif ? FontWeight.w700 : FontWeight.w500,
-                      color: aktif ? AppColors.primary : const Color(0xFFB7B0A3),
-                    )),
+                    Text(
+                      label,
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: aktif ? FontWeight.w700 : FontWeight.w500,
+                        color: aktif
+                            ? AppColors.primary
+                            : const Color(0xFFB7B0A3),
+                      ),
+                    ),
                   ],
                 ),
               ),

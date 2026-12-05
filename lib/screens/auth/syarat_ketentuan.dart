@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+
 import '../../theme.dart';
 import '../halaman_utama.dart';
 
@@ -32,12 +33,16 @@ class _SyaratKetentuanPageState extends State<SyaratKetentuanPage> {
   void _showSnack(String msg) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(
-        content: Text(msg),
-        behavior: SnackBarBehavior.floating,
-        backgroundColor: AppColors.darkBrown,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-      ));
+      ..showSnackBar(
+        SnackBar(
+          content: Text(msg),
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: AppColors.darkBrown,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
+        ),
+      );
   }
 
   /// Simpan persetujuan ke Firestore lalu masuk ke halaman utama
@@ -84,11 +89,14 @@ class _SyaratKetentuanPageState extends State<SyaratKetentuanPage> {
               const Icon(Icons.arrow_back_rounded, color: AppColors.textDark),
               const SizedBox(height: 16),
 
-              const Text('Syarat & Ketentuan',
-                  style: TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.w800,
-                      color: AppColors.textDark)),
+              const Text(
+                'Syarat & Ketentuan',
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.textDark,
+                ),
+              ),
               const SizedBox(height: 6),
               const Text(
                 'Harap baca dengan teliti sebelum menggunakan aplikasi MigraCare.',
@@ -108,11 +116,14 @@ class _SyaratKetentuanPageState extends State<SyaratKetentuanPage> {
                 child: const Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Kebijakan Privasi',
-                        style: TextStyle(
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.w800,
-                            color: AppColors.textDark)),
+                    Text(
+                      'Kebijakan Privasi',
+                      style: TextStyle(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.textDark,
+                      ),
+                    ),
                     SizedBox(height: 8),
                     Text(
                       'Kami berkomitmen untuk melindungi privasi dan data pribadi '
@@ -120,16 +131,20 @@ class _SyaratKetentuanPageState extends State<SyaratKetentuanPage> {
                       'digunakan hanya untuk meningkatkan pengalaman Anda dalam '
                       'menggunakan aplikasi ini.',
                       style: TextStyle(
-                          fontSize: 12,
-                          height: 1.5,
-                          color: AppColors.textGrey),
+                        fontSize: 12,
+                        height: 1.5,
+                        color: AppColors.textGrey,
+                      ),
                     ),
                     SizedBox(height: 16),
-                    Text('Ketentuan Penggunaan',
-                        style: TextStyle(
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.w800,
-                            color: AppColors.textDark)),
+                    Text(
+                      'Ketentuan Penggunaan',
+                      style: TextStyle(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.textDark,
+                      ),
+                    ),
                     SizedBox(height: 8),
                     Text(
                       'Dengan menggunakan MigraCare, Anda menyatakan bahwa '
@@ -137,9 +152,10 @@ class _SyaratKetentuanPageState extends State<SyaratKetentuanPage> {
                       'menggantikan diagnosis atau saran medis dari tenaga '
                       'kesehatan profesional.',
                       style: TextStyle(
-                          fontSize: 12,
-                          height: 1.5,
-                          color: AppColors.textGrey),
+                        fontSize: 12,
+                        height: 1.5,
+                        color: AppColors.textGrey,
+                      ),
                     ),
                   ],
                 ),
@@ -167,8 +183,11 @@ class _SyaratKetentuanPageState extends State<SyaratKetentuanPage> {
                           ),
                         ),
                         child: _setuju
-                            ? const Icon(Icons.check,
-                                size: 14, color: Colors.white)
+                            ? const Icon(
+                                Icons.check,
+                                size: 14,
+                                color: Colors.white,
+                              )
                             : null,
                       ),
                       const SizedBox(width: 10),
@@ -176,7 +195,9 @@ class _SyaratKetentuanPageState extends State<SyaratKetentuanPage> {
                         child: Text(
                           'Saya telah membaca dan menyetujui syarat & ketentuan',
                           style: TextStyle(
-                              fontSize: 12.5, color: AppColors.textDark),
+                            fontSize: 12.5,
+                            color: AppColors.textDark,
+                          ),
                         ),
                       ),
                     ],
@@ -191,25 +212,35 @@ class _SyaratKetentuanPageState extends State<SyaratKetentuanPage> {
                 child: ElevatedButton(
                   onPressed: (_setuju && !_menyimpan) ? _setujuDanMulai : null,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor:
-                        _setuju ? kontrol : const Color(0xFFD8CDBB),
+                    backgroundColor: _setuju
+                        ? kontrol
+                        : const Color(0xFFD8CDBB),
                     foregroundColor: Colors.white,
-                    disabledBackgroundColor:
-                        _setuju ? kontrol : const Color(0xFFD8CDBB),
+                    disabledBackgroundColor: _setuju
+                        ? kontrol
+                        : const Color(0xFFD8CDBB),
                     elevation: 0,
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12)),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                   ),
                   child: _menyimpan
                       ? const SizedBox(
                           width: 18,
                           height: 18,
                           child: CircularProgressIndicator(
-                              strokeWidth: 2, color: Colors.white))
-                      : const Text('Setuju & Mulai',
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
+                      : const Text(
+                          'Setuju & Mulai',
                           style: TextStyle(
-                              fontSize: 14, fontWeight: FontWeight.w700)),
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
                 ),
               ),
             ],

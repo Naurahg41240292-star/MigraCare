@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -30,9 +29,11 @@ Future<String> _ambilNamaLengkap(String uid) async {
 
     if (doc.exists) {
       final data = doc.data()!;
-      final nama = (data['profile']?['namaLengkap'] ??
-          data['akun']?['namaLengkap'] ??
-          '') as String;
+      final nama =
+          (data['profile']?['namaLengkap'] ??
+                  data['akun']?['namaLengkap'] ??
+                  '')
+              as String;
 
       if (nama.trim().isNotEmpty) return nama.trim();
     }
@@ -78,10 +79,7 @@ class _KeamananAkunPageState extends State<KeamananAkunPage> {
 
       setState(() => _loading = false);
 
-      _showSnack(
-        'Gagal memuat status verifikasi email.',
-        bg: AppColors.danger,
-      );
+      _showSnack('Gagal memuat status verifikasi email.', bg: AppColors.danger);
     }
   }
 
@@ -143,10 +141,7 @@ class _KeamananAkunPageState extends State<KeamananAkunPage> {
                 alignment: Alignment.centerLeft,
                 child: Text(
                   'Lindungi akunmu dengan mengatur keamanan di bawah ini',
-                  style: TextStyle(
-                    fontSize: 12.5,
-                    color: AppColors.textGrey,
-                  ),
+                  style: TextStyle(fontSize: 12.5, color: AppColors.textGrey),
                 ),
               ),
             ),
@@ -176,8 +171,8 @@ class _KeamananAkunPageState extends State<KeamananAkunPage> {
                       sub: _loading
                           ? 'Memuat status...'
                           : (_emailTerverifikasi
-                              ? 'Email sudah terverifikasi'
-                              : 'Email belum terverifikasi'),
+                                ? 'Email sudah terverifikasi'
+                                : 'Email belum terverifikasi'),
                       badge: _loading
                           ? null
                           : (_emailTerverifikasi ? 'Terverifikasi' : null),
@@ -187,8 +182,7 @@ class _KeamananAkunPageState extends State<KeamananAkunPage> {
                         Navigator.of(context)
                             .push(
                               MaterialPageRoute(
-                                builder: (_) =>
-                                    const VerifikasiEmailPage(),
+                                builder: (_) => const VerifikasiEmailPage(),
                               ),
                             )
                             .then((_) => _muatStatusVerifikasi());
@@ -202,8 +196,7 @@ class _KeamananAkunPageState extends State<KeamananAkunPage> {
                       sub: 'Lihat detail login & aktivitas akun',
                       onTap: () => Navigator.of(context).push(
                         MaterialPageRoute(
-                          builder: (_) =>
-                              const InformasiKeamananPage(),
+                          builder: (_) => const InformasiKeamananPage(),
                         ),
                       ),
                     ),
@@ -217,9 +210,7 @@ class _KeamananAkunPageState extends State<KeamananAkunPage> {
                       decoration: BoxDecoration(
                         color: const Color(0xFFFDF3D7),
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(
-                          color: const Color(0xFFEEDFA8),
-                        ),
+                        border: Border.all(color: const Color(0xFFEEDFA8)),
                       ),
                       child: const Row(
                         children: [
@@ -301,11 +292,7 @@ class _MenuKeamanan extends StatelessWidget {
                     color: iconBg,
                     borderRadius: BorderRadius.circular(11),
                   ),
-                  child: Icon(
-                    icon,
-                    color: iconColor,
-                    size: 20,
-                  ),
+                  child: Icon(icon, color: iconColor, size: 20),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -382,8 +369,7 @@ class UbahPasswordPage extends StatefulWidget {
   const UbahPasswordPage({super.key});
 
   @override
-  State<UbahPasswordPage> createState() =>
-      _UbahPasswordPageState();
+  State<UbahPasswordPage> createState() => _UbahPasswordPageState();
 }
 
 class _UbahPasswordPageState extends State<UbahPasswordPage> {
@@ -405,8 +391,7 @@ class _UbahPasswordPageState extends State<UbahPasswordPage> {
   }
 
   Future<void> _kirimResetLink() async {
-    final email =
-        FirebaseAuth.instance.currentUser?.email ?? '';
+    final email = FirebaseAuth.instance.currentUser?.email ?? '';
 
     if (email.isEmpty) {
       _showSnack(
@@ -419,19 +404,13 @@ class _UbahPasswordPageState extends State<UbahPasswordPage> {
     setState(() => _mengirim = true);
 
     try {
-      await FirebaseAuth.instance.sendPasswordResetEmail(
-        email: email,
-      );
+      await FirebaseAuth.instance.sendPasswordResetEmail(email: email);
 
       if (!mounted) return;
 
-      _showSnack(
-        'Tautan reset password telah dikirim ke $email',
-      );
+      _showSnack('Tautan reset password telah dikirim ke $email');
 
-      await Future.delayed(
-        const Duration(milliseconds: 600),
-      );
+      await Future.delayed(const Duration(milliseconds: 600));
 
       if (!mounted) return;
 
@@ -452,10 +431,7 @@ class _UbahPasswordPageState extends State<UbahPasswordPage> {
       }
     } catch (_) {
       if (mounted) {
-        _showSnack(
-          'Terjadi kesalahan. Coba lagi.',
-          bg: AppColors.danger,
-        );
+        _showSnack('Terjadi kesalahan. Coba lagi.', bg: AppColors.danger);
       }
     } finally {
       if (mounted) {
@@ -466,8 +442,7 @@ class _UbahPasswordPageState extends State<UbahPasswordPage> {
 
   @override
   Widget build(BuildContext context) {
-    final email =
-        FirebaseAuth.instance.currentUser?.email ?? '-';
+    final email = FirebaseAuth.instance.currentUser?.email ?? '-';
 
     return PopScope(
       canPop: !_mengirim,
@@ -482,18 +457,11 @@ class _UbahPasswordPageState extends State<UbahPasswordPage> {
           child: Column(
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  20,
-                  16,
-                  20,
-                  8,
-                ),
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
                 child: Row(
                   children: [
                     IconButton(
-                      icon: const Icon(
-                        Icons.arrow_back_rounded,
-                      ),
+                      icon: const Icon(Icons.arrow_back_rounded),
                       color: AppColors.textDark,
                       padding: EdgeInsets.zero,
                       constraints: const BoxConstraints(),
@@ -518,12 +486,7 @@ class _UbahPasswordPageState extends State<UbahPasswordPage> {
               const SizedBox(height: 16),
               Expanded(
                 child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(
-                    20,
-                    8,
-                    20,
-                    24,
-                  ),
+                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -572,9 +535,7 @@ class _UbahPasswordPageState extends State<UbahPasswordPage> {
                         decoration: BoxDecoration(
                           color: AppColors.surface,
                           borderRadius: BorderRadius.circular(14),
-                          border: Border.all(
-                            color: AppColors.outline,
-                          ),
+                          border: Border.all(color: AppColors.outline),
                         ),
                         child: Row(
                           children: [
@@ -583,8 +544,7 @@ class _UbahPasswordPageState extends State<UbahPasswordPage> {
                               height: 40,
                               decoration: BoxDecoration(
                                 color: const Color(0xFFFDF3D7),
-                                borderRadius:
-                                    BorderRadius.circular(11),
+                                borderRadius: BorderRadius.circular(11),
                               ),
                               child: const Icon(
                                 Icons.email_rounded,
@@ -595,8 +555,7 @@ class _UbahPasswordPageState extends State<UbahPasswordPage> {
                             const SizedBox(width: 12),
                             Expanded(
                               child: Column(
-                                crossAxisAlignment:
-                                    CrossAxisAlignment.start,
+                                crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   const Text(
                                     'Email Terdaftar',
@@ -624,19 +583,14 @@ class _UbahPasswordPageState extends State<UbahPasswordPage> {
                       SizedBox(
                         width: double.infinity,
                         child: ElevatedButton(
-                          onPressed: _mengirim
-                              ? null
-                              : _kirimResetLink,
+                          onPressed: _mengirim ? null : _kirimResetLink,
                           style: ElevatedButton.styleFrom(
                             backgroundColor: AppColors.accentDark,
                             foregroundColor: Colors.white,
                             elevation: 0,
-                            padding: const EdgeInsets.symmetric(
-                              vertical: 14,
-                            ),
+                            padding: const EdgeInsets.symmetric(vertical: 14),
                             shape: RoundedRectangleBorder(
-                              borderRadius:
-                                  BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(12),
                             ),
                           ),
                           child: _mengirim
@@ -674,12 +628,10 @@ class VerifikasiEmailPage extends StatefulWidget {
   const VerifikasiEmailPage({super.key});
 
   @override
-  State<VerifikasiEmailPage> createState() =>
-      _VerifikasiEmailPageState();
+  State<VerifikasiEmailPage> createState() => _VerifikasiEmailPageState();
 }
 
-class _VerifikasiEmailPageState
-    extends State<VerifikasiEmailPage> {
+class _VerifikasiEmailPageState extends State<VerifikasiEmailPage> {
   bool _terverifikasi = false;
   bool _loading = true;
   bool _mengirim = false;
@@ -700,8 +652,7 @@ class _VerifikasiEmailPageState
       if (!mounted) return;
 
       setState(() {
-        _terverifikasi =
-            userTerbaru?.emailVerified ?? false;
+        _terverifikasi = userTerbaru?.emailVerified ?? false;
         _loading = false;
       });
     } catch (_) {
@@ -709,10 +660,7 @@ class _VerifikasiEmailPageState
 
       setState(() => _loading = false);
 
-      _showSnack(
-        'Gagal memuat status verifikasi email.',
-        bg: AppColors.danger,
-      );
+      _showSnack('Gagal memuat status verifikasi email.', bg: AppColors.danger);
     }
   }
 
@@ -749,9 +697,7 @@ class _VerifikasiEmailPageState
 
       if (!mounted) return;
 
-      _showSnack(
-        'Email verifikasi telah dikirim ke ${user.email}',
-      );
+      _showSnack('Email verifikasi telah dikirim ke ${user.email}');
     } on FirebaseAuthException catch (e) {
       final pesan = e.code == 'too-many-requests'
           ? 'Terlalu banyak permintaan. Coba lagi nanti.'
@@ -762,10 +708,7 @@ class _VerifikasiEmailPageState
       }
     } catch (_) {
       if (mounted) {
-        _showSnack(
-          'Gagal mengirim email verifikasi.',
-          bg: AppColors.danger,
-        );
+        _showSnack('Gagal mengirim email verifikasi.', bg: AppColors.danger);
       }
     } finally {
       if (mounted) {
@@ -776,8 +719,7 @@ class _VerifikasiEmailPageState
 
   @override
   Widget build(BuildContext context) {
-    final email =
-        FirebaseAuth.instance.currentUser?.email ?? '-';
+    final email = FirebaseAuth.instance.currentUser?.email ?? '-';
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -785,23 +727,15 @@ class _VerifikasiEmailPageState
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(
-                20,
-                16,
-                20,
-                8,
-              ),
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
               child: Row(
                 children: [
                   IconButton(
-                    icon: const Icon(
-                      Icons.arrow_back_rounded,
-                    ),
+                    icon: const Icon(Icons.arrow_back_rounded),
                     color: AppColors.textDark,
                     padding: EdgeInsets.zero,
                     constraints: const BoxConstraints(),
-                    onPressed: () =>
-                        Navigator.of(context).pop(),
+                    onPressed: () => Navigator.of(context).pop(),
                   ),
                   const SizedBox(width: 12),
                   const Text(
@@ -818,12 +752,7 @@ class _VerifikasiEmailPageState
             const SizedBox(height: 16),
             Expanded(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(
-                  20,
-                  8,
-                  20,
-                  24,
-                ),
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
                 child: Column(
                   children: [
                     Container(
@@ -844,8 +773,8 @@ class _VerifikasiEmailPageState
                       _loading
                           ? 'Memuat...'
                           : (_terverifikasi
-                              ? 'Email Terverifikasi'
-                              : 'Email Belum Terverifikasi'),
+                                ? 'Email Terverifikasi'
+                                : 'Email Belum Terverifikasi'),
                       style: const TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w800,
@@ -871,9 +800,7 @@ class _VerifikasiEmailPageState
                       decoration: BoxDecoration(
                         color: AppColors.surface,
                         borderRadius: BorderRadius.circular(14),
-                        border: Border.all(
-                          color: AppColors.outline,
-                        ),
+                        border: Border.all(color: AppColors.outline),
                       ),
                       child: Row(
                         children: [
@@ -882,8 +809,7 @@ class _VerifikasiEmailPageState
                             height: 40,
                             decoration: BoxDecoration(
                               color: const Color(0xFFFDF3D7),
-                              borderRadius:
-                                  BorderRadius.circular(11),
+                              borderRadius: BorderRadius.circular(11),
                             ),
                             child: const Icon(
                               Icons.email_rounded,
@@ -894,8 +820,7 @@ class _VerifikasiEmailPageState
                           const SizedBox(width: 12),
                           Expanded(
                             child: Column(
-                              crossAxisAlignment:
-                                  CrossAxisAlignment.start,
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 const Text(
                                   'Email',
@@ -918,15 +843,13 @@ class _VerifikasiEmailPageState
                           ),
                           if (!_loading && _terverifikasi)
                             Container(
-                              padding:
-                                  const EdgeInsets.symmetric(
+                              padding: const EdgeInsets.symmetric(
                                 horizontal: 8,
                                 vertical: 4,
                               ),
                               decoration: BoxDecoration(
                                 color: AppColors.successBg,
-                                borderRadius:
-                                    BorderRadius.circular(20),
+                                borderRadius: BorderRadius.circular(20),
                               ),
                               child: const Row(
                                 mainAxisSize: MainAxisSize.min,
@@ -956,19 +879,14 @@ class _VerifikasiEmailPageState
                       SizedBox(
                         width: double.infinity,
                         child: ElevatedButton.icon(
-                          onPressed: _mengirim
-                              ? null
-                              : _kirimUlangVerifikasi,
+                          onPressed: _mengirim ? null : _kirimUlangVerifikasi,
                           style: ElevatedButton.styleFrom(
                             backgroundColor: AppColors.accentDark,
                             foregroundColor: Colors.white,
                             elevation: 0,
-                            padding: const EdgeInsets.symmetric(
-                              vertical: 14,
-                            ),
+                            padding: const EdgeInsets.symmetric(vertical: 14),
                             shape: RoundedRectangleBorder(
-                              borderRadius:
-                                  BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(12),
                             ),
                           ),
                           icon: _mengirim
@@ -980,10 +898,7 @@ class _VerifikasiEmailPageState
                                     color: Colors.white,
                                   ),
                                 )
-                              : const Icon(
-                                  Icons.send_rounded,
-                                  size: 18,
-                                ),
+                              : const Icon(Icons.send_rounded, size: 18),
                           label: Text(
                             _mengirim
                                 ? 'Mengirim...'
@@ -1011,12 +926,10 @@ class InformasiKeamananPage extends StatefulWidget {
   const InformasiKeamananPage({super.key});
 
   @override
-  State<InformasiKeamananPage> createState() =>
-      _InformasiKeamananPageState();
+  State<InformasiKeamananPage> createState() => _InformasiKeamananPageState();
 }
 
-class _InformasiKeamananPageState
-    extends State<InformasiKeamananPage> {
+class _InformasiKeamananPageState extends State<InformasiKeamananPage> {
   String _nama = '...';
   String _email = '...';
   String _metodeLogin = 'Email & Password';
@@ -1047,8 +960,7 @@ class _InformasiKeamananPageState
 
         nama = await _ambilNamaLengkap(user.uid);
         email = userTerbaru?.email ?? '-';
-        emailTerverifikasi =
-            userTerbaru?.emailVerified ?? false;
+        emailTerverifikasi = userTerbaru?.emailVerified ?? false;
 
         if (user.providerData.isNotEmpty) {
           final provider = user.providerData.first;
@@ -1073,9 +985,7 @@ class _InformasiKeamananPageState
               'id_ID',
             ).format(lastSignIn);
           } catch (_) {
-            lastLogin = DateFormat(
-              'd MMMM yyyy, HH:mm',
-            ).format(lastSignIn);
+            lastLogin = DateFormat('d MMMM yyyy, HH:mm').format(lastSignIn);
           }
         }
       }
@@ -1101,23 +1011,15 @@ class _InformasiKeamananPageState
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(
-                20,
-                16,
-                20,
-                8,
-              ),
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
               child: Row(
                 children: [
                   IconButton(
-                    icon: const Icon(
-                      Icons.arrow_back_rounded,
-                    ),
+                    icon: const Icon(Icons.arrow_back_rounded),
                     color: AppColors.textDark,
                     padding: EdgeInsets.zero,
                     constraints: const BoxConstraints(),
-                    onPressed: () =>
-                        Navigator.of(context).pop(),
+                    onPressed: () => Navigator.of(context).pop(),
                   ),
                   const SizedBox(width: 12),
                   const Text(
@@ -1137,21 +1039,13 @@ class _InformasiKeamananPageState
                 alignment: Alignment.centerLeft,
                 child: Text(
                   'Detail akun & aktivitas login terakhir',
-                  style: TextStyle(
-                    fontSize: 12.5,
-                    color: AppColors.textGrey,
-                  ),
+                  style: TextStyle(fontSize: 12.5, color: AppColors.textGrey),
                 ),
               ),
             ),
             Expanded(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(
-                  20,
-                  12,
-                  20,
-                  24,
-                ),
+                padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -1188,9 +1082,7 @@ class _InformasiKeamananPageState
                       decoration: BoxDecoration(
                         color: AppColors.surface,
                         borderRadius: BorderRadius.circular(14),
-                        border: Border.all(
-                          color: AppColors.outline,
-                        ),
+                        border: Border.all(color: AppColors.outline),
                       ),
                       child: Column(
                         children: [
@@ -1199,10 +1091,7 @@ class _InformasiKeamananPageState
                             label: 'Nama',
                             value: _loading ? '...' : _nama,
                           ),
-                          const Divider(
-                            height: 24,
-                            color: AppColors.outline,
-                          ),
+                          const Divider(height: 24, color: AppColors.outline),
                           _InfoRow(
                             icon: Icons.email_rounded,
                             label: 'Email',
@@ -1211,19 +1100,13 @@ class _InformasiKeamananPageState
                                 ? 'Terverifikasi'
                                 : null,
                           ),
-                          const Divider(
-                            height: 24,
-                            color: AppColors.outline,
-                          ),
+                          const Divider(height: 24, color: AppColors.outline),
                           _InfoRow(
                             icon: Icons.login_rounded,
                             label: 'Metode Login',
                             value: _loading ? '...' : _metodeLogin,
                           ),
-                          const Divider(
-                            height: 24,
-                            color: AppColors.outline,
-                          ),
+                          const Divider(height: 24, color: AppColors.outline),
                           _InfoRow(
                             icon: Icons.access_time_rounded,
                             label: 'Login Terakhir',
@@ -1267,11 +1150,7 @@ class _InfoRow extends StatelessWidget {
             color: const Color(0xFFFDF3D7),
             borderRadius: BorderRadius.circular(10),
           ),
-          child: Icon(
-            icon,
-            color: AppColors.accentDark,
-            size: 18,
-          ),
+          child: Icon(icon, color: AppColors.accentDark, size: 18),
         ),
         const SizedBox(width: 12),
         Expanded(
@@ -1280,10 +1159,7 @@ class _InfoRow extends StatelessWidget {
             children: [
               Text(
                 label,
-                style: const TextStyle(
-                  fontSize: 11,
-                  color: AppColors.textGrey,
-                ),
+                style: const TextStyle(fontSize: 11, color: AppColors.textGrey),
               ),
               const SizedBox(height: 2),
               Text(
@@ -1299,10 +1175,7 @@ class _InfoRow extends StatelessWidget {
         ),
         if (badge != null)
           Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 8,
-              vertical: 4,
-            ),
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             decoration: BoxDecoration(
               color: AppColors.successBg,
               borderRadius: BorderRadius.circular(20),
@@ -1310,11 +1183,7 @@ class _InfoRow extends StatelessWidget {
             child: const Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(
-                  Icons.check_circle,
-                  size: 12,
-                  color: AppColors.success,
-                ),
+                Icon(Icons.check_circle, size: 12, color: AppColors.success),
                 SizedBox(width: 4),
                 Text(
                   'Terverifikasi',

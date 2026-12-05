@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+
 import 'chat_booking.dart';
 
 class _Nt {
@@ -38,23 +39,24 @@ class _NotifikasiDokterPageState extends State<NotifikasiDokterPage> {
 
   Future<void> _setStatus(String id, String status) async {
     try {
-      await FirebaseFirestore.instance
-          .collection('booking')
-          .doc(id)
-          .update({'status': status});
+      await FirebaseFirestore.instance.collection('booking').doc(id).update({
+        'status': status,
+      });
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(status == 'dikonfirmasi'
-              ? 'Booking dikonfirmasi. Chat dengan pasien sudah aktif.'
-              : 'Booking ditolak.'),
+          content: Text(
+            status == 'dikonfirmasi'
+                ? 'Booking dikonfirmasi. Chat dengan pasien sudah aktif.'
+                : 'Booking ditolak.',
+          ),
         ),
       );
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Gagal memperbarui booking: $e')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Gagal memperbarui booking: $e')));
     }
   }
 
@@ -68,15 +70,21 @@ class _NotifikasiDokterPageState extends State<NotifikasiDokterPage> {
       builder: (ctx) => AlertDialog(
         backgroundColor: Colors.white,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text('Permintaan Konsultasi',
-            style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w800,
-                color: _Nt.textDark)),
+        title: const Text(
+          'Permintaan Konsultasi',
+          style: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w800,
+            color: _Nt.textDark,
+          ),
+        ),
         content: Text(
           '$nama meminta konsultasi pada:\n\n$hari, $tanggal • $jam\n\nKonfirmasi booking ini?',
           style: const TextStyle(
-              fontSize: 13, height: 1.5, color: _Nt.textDark),
+            fontSize: 13,
+            height: 1.5,
+            color: _Nt.textDark,
+          ),
         ),
         actions: [
           TextButton(
@@ -84,9 +92,10 @@ class _NotifikasiDokterPageState extends State<NotifikasiDokterPage> {
               Navigator.pop(ctx);
               _setStatus(id, 'ditolak');
             },
-            child: const Text('Tolak',
-                style: TextStyle(
-                    color: _Nt.merah, fontWeight: FontWeight.w700)),
+            child: const Text(
+              'Tolak',
+              style: TextStyle(color: _Nt.merah, fontWeight: FontWeight.w700),
+            ),
           ),
           ElevatedButton(
             onPressed: () {
@@ -98,10 +107,13 @@ class _NotifikasiDokterPageState extends State<NotifikasiDokterPage> {
               foregroundColor: Colors.white,
               elevation: 0,
               shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10)),
+                borderRadius: BorderRadius.circular(10),
+              ),
             ),
-            child: const Text('Konfirmasi',
-                style: TextStyle(fontWeight: FontWeight.w700)),
+            child: const Text(
+              'Konfirmasi',
+              style: TextStyle(fontWeight: FontWeight.w700),
+            ),
           ),
         ],
       ),
@@ -112,11 +124,8 @@ class _NotifikasiDokterPageState extends State<NotifikasiDokterPage> {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => ChatBookingPage(
-          bookingId: id,
-          booking: b,
-          sayaDokter: true,
-        ),
+        builder: (_) =>
+            ChatBookingPage(bookingId: id, booking: b, sayaDokter: true),
       ),
     );
   }
@@ -128,13 +137,17 @@ class _NotifikasiDokterPageState extends State<NotifikasiDokterPage> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.notifications_off_rounded,
-                size: 48, color: _Nt.textGrey),
+            const Icon(
+              Icons.notifications_off_rounded,
+              size: 48,
+              color: _Nt.textGrey,
+            ),
             const SizedBox(height: 12),
-            Text(pesan,
-                textAlign: TextAlign.center,
-                style:
-                    const TextStyle(color: _Nt.textGrey, fontSize: 13.5)),
+            Text(
+              pesan,
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: _Nt.textGrey, fontSize: 13.5),
+            ),
           ],
         ),
       ),
@@ -229,41 +242,57 @@ class _NotifikasiDokterPageState extends State<NotifikasiDokterPage> {
                       Row(
                         children: [
                           Expanded(
-                            child: Text(judul,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                    fontSize: 13.5,
-                                    fontWeight: FontWeight.w700,
-                                    color: _Nt.textDark)),
+                            child: Text(
+                              judul,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.w700,
+                                color: _Nt.textDark,
+                              ),
+                            ),
                           ),
                           const SizedBox(width: 8),
                           Container(
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 8, vertical: 3),
+                              horizontal: 8,
+                              vertical: 3,
+                            ),
                             decoration: BoxDecoration(
                               color: chipBg,
                               borderRadius: BorderRadius.circular(20),
                             ),
-                            child: Text(chip,
-                                style: TextStyle(
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.w700,
-                                    color: chipTeks)),
+                            child: Text(
+                              chip,
+                              style: TextStyle(
+                                fontSize: 10,
+                                fontWeight: FontWeight.w700,
+                                color: chipTeks,
+                              ),
+                            ),
                           ),
                         ],
                       ),
                       const SizedBox(height: 3),
-                      Text('$nama • $hari, $tanggal • $jam',
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                              fontSize: 12, color: _Nt.textGrey)),
+                      Text(
+                        '$nama • $hari, $tanggal • $jam',
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: _Nt.textGrey,
+                        ),
+                      ),
                       if (dibuat != null) ...[
                         const SizedBox(height: 3),
-                        Text(_waktuLalu(dibuat),
-                            style: const TextStyle(
-                                fontSize: 10.5, color: _Nt.textGrey)),
+                        Text(
+                          _waktuLalu(dibuat),
+                          style: const TextStyle(
+                            fontSize: 10.5,
+                            color: _Nt.textGrey,
+                          ),
+                        ),
                       ],
                     ],
                   ),
@@ -285,11 +314,14 @@ class _NotifikasiDokterPageState extends State<NotifikasiDokterPage> {
         backgroundColor: _Nt.bg,
         elevation: 0,
         iconTheme: const IconThemeData(color: _Nt.textDark),
-        title: const Text('Notifikasi',
-            style: TextStyle(
-                fontSize: 17,
-                fontWeight: FontWeight.w800,
-                color: _Nt.textDark)),
+        title: const Text(
+          'Notifikasi',
+          style: TextStyle(
+            fontSize: 17,
+            fontWeight: FontWeight.w800,
+            color: _Nt.textDark,
+          ),
+        ),
       ),
       body: me == null
           ? _kosong('Gagal memuat akun. Coba login ulang.')
@@ -306,7 +338,8 @@ class _NotifikasiDokterPageState extends State<NotifikasiDokterPage> {
                 }
                 if (!snap.hasData) {
                   return const Center(
-                      child: CircularProgressIndicator(color: _Nt.gold));
+                    child: CircularProgressIndicator(color: _Nt.gold),
+                  );
                 }
                 final docs = snap.data!.docs;
                 final menunggu = docs
@@ -315,7 +348,8 @@ class _NotifikasiDokterPageState extends State<NotifikasiDokterPage> {
 
                 if (docs.isEmpty) {
                   return _kosong(
-                      'Belum ada notifikasi.\nNotifikasi muncul saat ada booking konsultasi.');
+                    'Belum ada notifikasi.\nNotifikasi muncul saat ada booking konsultasi.',
+                  );
                 }
 
                 return ListView.builder(
@@ -334,16 +368,20 @@ class _NotifikasiDokterPageState extends State<NotifikasiDokterPage> {
                         ),
                         child: Row(
                           children: [
-                            const Icon(Icons.notifications_active_rounded,
-                                color: _Nt.gold, size: 20),
+                            const Icon(
+                              Icons.notifications_active_rounded,
+                              color: _Nt.gold,
+                              size: 20,
+                            ),
                             const SizedBox(width: 10),
                             Expanded(
                               child: Text(
                                 '$menunggu permintaan konsultasi menunggu respons kamu',
                                 style: const TextStyle(
-                                    fontSize: 12.5,
-                                    fontWeight: FontWeight.w700,
-                                    color: _Nt.textDark),
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: _Nt.textDark,
+                                ),
                               ),
                             ),
                           ],

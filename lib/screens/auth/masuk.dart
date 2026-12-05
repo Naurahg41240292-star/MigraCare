@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+
 import '../halaman_utama.dart';
 import 'daftar.dart';
 import 'lupa_password.dart';
@@ -47,12 +48,16 @@ class _MasukPageState extends State<MasukPage> {
   void _showSnack(String m) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(
-        content: Text(m),
-        behavior: SnackBarBehavior.floating,
-        backgroundColor: _Mk.textDark,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-      ));
+      ..showSnackBar(
+        SnackBar(
+          content: Text(m),
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: _Mk.textDark,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
+        ),
+      );
   }
 
   String _pesanError(String code) {
@@ -107,8 +112,10 @@ class _MasukPageState extends State<MasukPage> {
 
     setState(() => _loading = true);
     try {
-      await FirebaseAuth.instance
-          .signInWithEmailAndPassword(email: email, password: pass);
+      await FirebaseAuth.instance.signInWithEmailAndPassword(
+        email: email,
+        password: pass,
+      );
       if (!mounted) return;
       await _arahkanSesuaiRole();
     } on FirebaseAuthException catch (e) {
@@ -149,8 +156,9 @@ class _MasukPageState extends State<MasukPage> {
         idToken: googleAuth.idToken,
       );
 
-      final hasil =
-          await FirebaseAuth.instance.signInWithCredential(credential);
+      final hasil = await FirebaseAuth.instance.signInWithCredential(
+        credential,
+      );
 
       // << SATU-SATUNYA YANG DIUBAH: akun Google baru tidak ditolak lagi.
       // Kalau akun ini baru (belum pernah daftar), dianggap langsung
@@ -172,8 +180,10 @@ class _MasukPageState extends State<MasukPage> {
         // Minta password sekali untuk menghubungkan akun Google-nya.
         await _tautkanDenganPassword(e.email!, e.credential!);
       } else if (e.code == 'account-exists-with-different-credential') {
-        _showSnack('Email Google ini sudah terdaftar dengan password. '
-            'Silakan masuk menggunakan email & password.');
+        _showSnack(
+          'Email Google ini sudah terdaftar dengan password. '
+          'Silakan masuk menggunakan email & password.',
+        );
       } else {
         _showSnack('Gagal masuk dengan Google (${e.code})');
       }
@@ -188,7 +198,9 @@ class _MasukPageState extends State<MasukPage> {
   /// email+password) supaya akun Google bisa dihubungkan ke akun itu.
   /// Setelah berhasil dihubungkan sekali, login Google berikutnya langsung masuk.
   Future<void> _tautkanDenganPassword(
-      String email, AuthCredential googleCred) async {
+    String email,
+    AuthCredential googleCred,
+  ) async {
     final passwordC = TextEditingController();
     bool proses = false;
     String? error;
@@ -199,12 +211,17 @@ class _MasukPageState extends State<MasukPage> {
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialogState) => AlertDialog(
           backgroundColor: Colors.white,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          title: const Text('Satu Langkah Lagi',
-              style: TextStyle(
-                  fontSize: 17,
-                  fontWeight: FontWeight.w800,
-                  color: _Mk.textDark)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          title: const Text(
+            'Satu Langkah Lagi',
+            style: TextStyle(
+              fontSize: 17,
+              fontWeight: FontWeight.w800,
+              color: _Mk.textDark,
+            ),
+          ),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -213,8 +230,7 @@ class _MasukPageState extends State<MasukPage> {
                 'Email $email sudah terdaftar pakai password.\n'
                 'Masukkan password untuk menghubungkan akun Google ini, '
                 'biar selanjutnya bisa langsung masuk dengan Google.',
-                style:
-                    const TextStyle(fontSize: 12.5, color: _Mk.textDark),
+                style: const TextStyle(fontSize: 12.5, color: _Mk.textDark),
               ),
               const SizedBox(height: 14),
               TextField(
@@ -225,17 +241,20 @@ class _MasukPageState extends State<MasukPage> {
               ),
               if (error != null) ...[
                 const SizedBox(height: 10),
-                Text(error!,
-                    style: const TextStyle(
-                        fontSize: 12, color: Color(0xFFC0392B))),
+                Text(
+                  error!,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: Color(0xFFC0392B),
+                  ),
+                ),
               ],
             ],
           ),
           actions: [
             TextButton(
               onPressed: proses ? null : () => Navigator.of(ctx).pop(),
-              child:
-                  const Text('Batal', style: TextStyle(color: _Mk.textGrey)),
+              child: const Text('Batal', style: TextStyle(color: _Mk.textGrey)),
             ),
             ElevatedButton(
               onPressed: proses
@@ -252,9 +271,9 @@ class _MasukPageState extends State<MasukPage> {
                       try {
                         final userCred = await FirebaseAuth.instance
                             .signInWithEmailAndPassword(
-                          email: email,
-                          password: passwordC.text,
-                        );
+                              email: email,
+                              password: passwordC.text,
+                            );
                         await userCred.user?.linkWithCredential(googleCred);
                         if (ctx.mounted) Navigator.of(ctx).pop();
                         if (!mounted) return;
@@ -262,7 +281,8 @@ class _MasukPageState extends State<MasukPage> {
                       } on FirebaseAuthException catch (e) {
                         setDialogState(() {
                           proses = false;
-                          error = (e.code == 'wrong-password' ||
+                          error =
+                              (e.code == 'wrong-password' ||
                                   e.code == 'invalid-credential')
                               ? 'Password salah, coba lagi.'
                               : 'Gagal (${e.code}), coba lagi.';
@@ -279,17 +299,25 @@ class _MasukPageState extends State<MasukPage> {
                 foregroundColor: Colors.white,
                 elevation: 0,
                 shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10)),
+                  borderRadius: BorderRadius.circular(10),
+                ),
               ),
               child: proses
                   ? const SizedBox(
                       width: 18,
                       height: 18,
                       child: CircularProgressIndicator(
-                          strokeWidth: 2, color: Colors.white))
-                  : const Text('Hubungkan & Masuk',
+                        strokeWidth: 2,
+                        color: Colors.white,
+                      ),
+                    )
+                  : const Text(
+                      'Hubungkan & Masuk',
                       style: TextStyle(
-                          fontSize: 13, fontWeight: FontWeight.w700)),
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
             ),
           ],
         ),
@@ -313,27 +341,38 @@ class _MasukPageState extends State<MasukPage> {
                 alignment: Alignment.centerLeft,
                 child: IconButton(
                   onPressed: () => Navigator.of(context).maybePop(),
-                  icon: const Icon(Icons.arrow_back_rounded,
-                      color: _Mk.textDark, size: 26),
+                  icon: const Icon(
+                    Icons.arrow_back_rounded,
+                    color: _Mk.textDark,
+                    size: 26,
+                  ),
                 ),
               ),
               const SizedBox(height: 24),
 
-              const Text('Masuk Ke MigraCare',
-                  style: TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w800,
-                      color: _Mk.textDark)),
+              const Text(
+                'Masuk Ke MigraCare',
+                style: TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w800,
+                  color: _Mk.textDark,
+                ),
+              ),
               const SizedBox(height: 6),
-              const Text('Silahkan masuk untuk melanjutkan',
-                  style: TextStyle(fontSize: 13, color: _Mk.textDark)),
+              const Text(
+                'Silahkan masuk untuk melanjutkan',
+                style: TextStyle(fontSize: 13, color: _Mk.textDark),
+              ),
               const SizedBox(height: 36),
 
-              const Text('Username / Email',
-                  style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                      color: _Mk.textDark)),
+              const Text(
+                'Username / Email',
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: _Mk.textDark,
+                ),
+              ),
               const SizedBox(height: 8),
               TextField(
                 controller: _emailC,
@@ -343,11 +382,14 @@ class _MasukPageState extends State<MasukPage> {
               ),
               const SizedBox(height: 20),
 
-              const Text('Password',
-                  style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                      color: _Mk.textDark)),
+              const Text(
+                'Password',
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: _Mk.textDark,
+                ),
+              ),
               const SizedBox(height: 8),
               TextField(
                 controller: _passwordC,
@@ -374,7 +416,8 @@ class _MasukPageState extends State<MasukPage> {
                   onPressed: () {
                     Navigator.of(context).push(
                       MaterialPageRoute(
-                          builder: (_) => const LupaPasswordPage()),
+                        builder: (_) => const LupaPasswordPage(),
+                      ),
                     );
                   },
                   style: TextButton.styleFrom(
@@ -383,9 +426,13 @@ class _MasukPageState extends State<MasukPage> {
                     minimumSize: Size.zero,
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   ),
-                  child: const Text('Lupa Password?',
-                      style: TextStyle(
-                          fontSize: 12.5, fontWeight: FontWeight.w600)),
+                  child: const Text(
+                    'Lupa Password?',
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                 ),
               ),
               const SizedBox(height: 28),
@@ -398,21 +445,28 @@ class _MasukPageState extends State<MasukPage> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: _Mk.button,
                     foregroundColor: Colors.white,
-                    disabledBackgroundColor:
-                        _Mk.button.withValues(alpha: 0.6),
+                    disabledBackgroundColor: _Mk.button.withValues(alpha: 0.6),
                     elevation: 0,
                     shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14)),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
                   ),
                   child: _loading
                       ? const SizedBox(
                           width: 20,
                           height: 20,
                           child: CircularProgressIndicator(
-                              strokeWidth: 2.4, color: Colors.white))
-                      : const Text('Masuk',
+                            strokeWidth: 2.4,
+                            color: Colors.white,
+                          ),
+                        )
+                      : const Text(
+                          'Masuk',
                           style: TextStyle(
-                              fontSize: 16, fontWeight: FontWeight.w700)),
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
                 ),
               ),
               const SizedBox(height: 14),
@@ -428,13 +482,21 @@ class _MasukPageState extends State<MasukPage> {
                     side: const BorderSide(color: _Mk.outline, width: 1.2),
                     elevation: 0,
                     shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14)),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
                   ),
-                  icon: const Icon(Icons.g_mobiledata_rounded,
-                      size: 30, color: Color(0xFF4285F4)),
-                  label: const Text('Continue with Google',
-                      style: TextStyle(
-                          fontSize: 14.5, fontWeight: FontWeight.w600)),
+                  icon: const Icon(
+                    Icons.g_mobiledata_rounded,
+                    size: 30,
+                    color: Color(0xFF4285F4),
+                  ),
+                  label: const Text(
+                    'Continue with Google',
+                    style: TextStyle(
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                 ),
               ),
               const SizedBox(height: 18),
@@ -442,22 +504,28 @@ class _MasukPageState extends State<MasukPage> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Text('Belum punya akun? ',
-                      style: TextStyle(
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w600,
-                          color: _Mk.textDark)),
+                  const Text(
+                    'Belum punya akun? ',
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w600,
+                      color: _Mk.textDark,
+                    ),
+                  ),
                   GestureDetector(
                     onTap: () {
                       Navigator.of(context).push(
                         MaterialPageRoute(builder: (_) => const DaftarPage()),
                       );
                     },
-                    child: const Text('Daftar di sini',
-                        style: TextStyle(
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w700,
-                            color: _Mk.gold)),
+                    child: const Text(
+                      'Daftar di sini',
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w700,
+                        color: _Mk.gold,
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -470,19 +538,18 @@ class _MasukPageState extends State<MasukPage> {
   }
 
   InputDecoration _inputDecoration(String hint) => InputDecoration(
-        hintText: hint,
-        hintStyle: const TextStyle(fontSize: 13, color: _Mk.textGrey),
-        filled: true,
-        fillColor: Colors.white,
-        contentPadding:
-            const EdgeInsets.symmetric(vertical: 15, horizontal: 16),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: _Mk.outline),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: _Mk.button, width: 1.4),
-        ),
-      );
+    hintText: hint,
+    hintStyle: const TextStyle(fontSize: 13, color: _Mk.textGrey),
+    filled: true,
+    fillColor: Colors.white,
+    contentPadding: const EdgeInsets.symmetric(vertical: 15, horizontal: 16),
+    enabledBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(12),
+      borderSide: const BorderSide(color: _Mk.outline),
+    ),
+    focusedBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(12),
+      borderSide: const BorderSide(color: _Mk.button, width: 1.4),
+    ),
+  );
 }

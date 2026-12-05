@@ -43,9 +43,11 @@ class ProfilService {
       if (!doc.exists) return 'Sahabat';
 
       final data = doc.data()!;
-      final nama = (data['profile']?['namaLengkap'] ??
-              data['akun']?['namaLengkap'] ??
-              '') as String;
+      final nama =
+          (data['profile']?['namaLengkap'] ??
+                  data['akun']?['namaLengkap'] ??
+                  '')
+              as String;
 
       if (nama.trim().isEmpty) return 'Sahabat';
       return nama.trim().split(' ').first;

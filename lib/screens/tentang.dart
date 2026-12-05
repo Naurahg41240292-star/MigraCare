@@ -59,10 +59,8 @@ class TentangPage extends StatelessWidget {
                       'assets/images/logo.png',
                       height: 110,
                       fit: BoxFit.contain,
-                      errorBuilder: (_, __, ___) => const Text(
-                        '🧠',
-                        style: TextStyle(fontSize: 64),
-                      ),
+                      errorBuilder: (_, __, ___) =>
+                          const Text('🧠', style: TextStyle(fontSize: 64)),
                     ),
                   ],
                 ),
@@ -74,8 +72,11 @@ class TentangPage extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: Row(
                   children: const [
-                    Icon(Icons.psychology_rounded,
-                        color: AppColors.accentDark, size: 22),
+                    Icon(
+                      Icons.psychology_rounded,
+                      color: AppColors.accentDark,
+                      size: 22,
+                    ),
                     SizedBox(width: 8),
                     Text(
                       'Apa itu MigraCare?',
@@ -107,8 +108,11 @@ class TentangPage extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: Row(
                   children: const [
-                    Icon(Icons.favorite_rounded,
-                        color: AppColors.accentDark, size: 22),
+                    Icon(
+                      Icons.favorite_rounded,
+                      color: AppColors.accentDark,
+                      size: 22,
+                    ),
                     SizedBox(width: 8),
                     Text(
                       'Kami hadir untuk membantu',

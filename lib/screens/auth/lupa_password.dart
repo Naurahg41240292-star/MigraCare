@@ -64,11 +64,15 @@ class _LupaPasswordPageState extends State<LupaPasswordPage>
   void _showSnack(String m) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(
-        content: Text(m),
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-      ));
+      ..showSnackBar(
+        SnackBar(
+          content: Text(m),
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
+        ),
+      );
   }
 
   String _pesanError(String code) {
@@ -93,8 +97,9 @@ class _LupaPasswordPageState extends State<LupaPasswordPage>
     setState(() => _mengirim = true);
     try {
       // Kirim email reset password yang SEBENARNYA via Firebase
-      await FirebaseAuth.instance
-          .sendPasswordResetEmail(email: _emailC.text.trim());
+      await FirebaseAuth.instance.sendPasswordResetEmail(
+        email: _emailC.text.trim(),
+      );
 
       if (!mounted) return;
 
@@ -199,7 +204,8 @@ class _LupaPasswordPageState extends State<LupaPasswordPage>
           child: SingleChildScrollView(
             child: ConstrainedBox(
               constraints: BoxConstraints(
-                minHeight: MediaQuery.of(context).size.height -
+                minHeight:
+                    MediaQuery.of(context).size.height -
                     MediaQuery.of(context).padding.vertical,
               ),
               child: IntrinsicHeight(
@@ -234,8 +240,7 @@ class _LupaPasswordPageState extends State<LupaPasswordPage>
                         child: AnimatedBuilder(
                           animation: _float,
                           builder: (context, child) {
-                            final t =
-                                Curves.easeInOut.transform(_float.value);
+                            final t = Curves.easeInOut.transform(_float.value);
                             return Transform.translate(
                               offset: Offset(0, -10 * t),
                               child: Transform.scale(
@@ -362,7 +367,9 @@ class _LupaPasswordPageState extends State<LupaPasswordPage>
                             filled: true,
                             fillColor: _Lp.surface,
                             contentPadding: const EdgeInsets.symmetric(
-                                horizontal: 14, vertical: 14),
+                              horizontal: 14,
+                              vertical: 14,
+                            ),
                             enabledBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
                               borderSide: const BorderSide(color: _Lp.outline),
@@ -370,17 +377,22 @@ class _LupaPasswordPageState extends State<LupaPasswordPage>
                             focusedBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
                               borderSide: const BorderSide(
-                                  color: _Lp.accentDark, width: 1.4),
+                                color: _Lp.accentDark,
+                                width: 1.4,
+                              ),
                             ),
                             errorBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
                               borderSide: const BorderSide(
-                                  color: Color(0xFFE55555)),
+                                color: Color(0xFFE55555),
+                              ),
                             ),
                             focusedErrorBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
                               borderSide: const BorderSide(
-                                  color: Color(0xFFE55555), width: 1.4),
+                                color: Color(0xFFE55555),
+                                width: 1.4,
+                              ),
                             ),
                           ),
                           validator: (value) {

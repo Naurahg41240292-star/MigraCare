@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+
 import '../services/profil_service.dart';
 
 import '../models/dokter.dart';
@@ -27,13 +28,40 @@ import 'dokter/chat_booking.dart';
 // ===========================================================================
 
 const Map<String, int> _namaBulan = {
-  'januari': 1, 'februari': 2, 'maret': 3, 'april': 4, 'mei': 5, 'juni': 6,
-  'juli': 7, 'agustus': 8, 'september': 9, 'oktober': 10, 'november': 11,
+  'januari': 1,
+  'februari': 2,
+  'maret': 3,
+  'april': 4,
+  'mei': 5,
+  'juni': 6,
+  'juli': 7,
+  'agustus': 8,
+  'september': 9,
+  'oktober': 10,
+  'november': 11,
   'desember': 12,
-  'jan': 1, 'feb': 2, 'mar': 3, 'apr': 4, 'jun': 6, 'jul': 7, 'agu': 8,
-  'ags': 8, 'sep': 9, 'okt': 10, 'nov': 11, 'des': 12,
-  'january': 1, 'february': 2, 'march': 3, 'may': 5, 'june': 6, 'july': 7,
-  'august': 8, 'sept': 9, 'october': 10, 'december': 12,
+  'jan': 1,
+  'feb': 2,
+  'mar': 3,
+  'apr': 4,
+  'jun': 6,
+  'jul': 7,
+  'agu': 8,
+  'ags': 8,
+  'sep': 9,
+  'okt': 10,
+  'nov': 11,
+  'des': 12,
+  'january': 1,
+  'february': 2,
+  'march': 3,
+  'may': 5,
+  'june': 6,
+  'july': 7,
+  'august': 8,
+  'sept': 9,
+  'october': 10,
+  'december': 12,
 };
 
 /// Ubah string 'tanggal' + 'jam' dari Firestore menjadi DateTime.
@@ -177,17 +205,19 @@ bool _bisaBukaRoomChat(Map<String, dynamic> b, {DateTime? sekarang}) {
 class KonsultasiScreen extends StatefulWidget {
   final VoidCallback? onKembali;
 
-  const KonsultasiScreen({
-    super.key,
-    this.onKembali,
-  });
+  const KonsultasiScreen({super.key, this.onKembali});
 
   @override
   State<KonsultasiScreen> createState() => _KonsultasiScreenState();
 }
 
 class _KonsultasiScreenState extends State<KonsultasiScreen> {
-  static const List<String> _chips = ['Semua', 'Dokter Umum', 'Spesialis', 'Riwayat'];
+  static const List<String> _chips = [
+    'Semua',
+    'Dokter Umum',
+    'Spesialis',
+    'Riwayat',
+  ];
 
   String _query = '';
   String _chip = 'Semua';
@@ -293,15 +323,17 @@ class _KonsultasiScreenState extends State<KonsultasiScreen> {
       debugPrint('Gagal muat booking: $e');
       if (mounted && !senyap) {
         setState(() => _loadingBooking = false);
-        ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Gagal memuat booking: $e')));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('Gagal memuat booking: $e')));
       }
     }
   }
 
   List<Dokter> get _dokterTerfilter {
     final q = _query.trim().toLowerCase();
-    final sumber = _dokterFirestore.isNotEmpty ? _dokterFirestore : daftarDokter;
+    final sumber = _dokterFirestore.isNotEmpty
+        ? _dokterFirestore
+        : daftarDokter;
     return sumber.where((d) {
       final bool sesuaiKategori;
       switch (_chip) {
@@ -339,11 +371,13 @@ class _KonsultasiScreenState extends State<KonsultasiScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: const Text(
-              'Sesi konsultasi tidak sedang berlangsung — chat terkunci.'),
+            'Sesi konsultasi tidak sedang berlangsung — chat terkunci.',
+          ),
           behavior: SnackBarBehavior.floating,
           backgroundColor: const Color(0xFF3D2B1A),
           shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(10)),
+            borderRadius: BorderRadius.circular(10),
+          ),
         ),
       );
       return;
@@ -400,14 +434,19 @@ class _KonsultasiScreenState extends State<KonsultasiScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Hai, $_nama 👋',
-                      style: const TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.w800,
-                          color: AppColors.primary)),
+                  Text(
+                    'Hai, $_nama 👋',
+                    style: const TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.primary,
+                    ),
+                  ),
                   const SizedBox(height: 4),
-                  const Text('Sehat hari ini, langkah baik untuk esok.',
-                      style: TextStyle(fontSize: 13, color: AppColors.textSoft)),
+                  const Text(
+                    'Sehat hari ini, langkah baik untuk esok.',
+                    style: TextStyle(fontSize: 13, color: AppColors.textSoft),
+                  ),
                 ],
               ),
             ),
@@ -419,18 +458,15 @@ class _KonsultasiScreenState extends State<KonsultasiScreen> {
             ),
 
             // FILTER CHIP — ✅ saat pilih "Riwayat" → refresh booking
-            SizedBox(
-              height: 52,
-              child: _chipBar(),
-            ),
+            SizedBox(height: 52, child: _chipBar()),
 
             // DAFTAR DOKTER / RIWAYAT
             Expanded(
               child: _tampilkanRiwayat
                   ? _listRiwayat()
                   : (_loadingDokter
-                      ? const Center(child: CircularProgressIndicator())
-                      : _listDokter()),
+                        ? const Center(child: CircularProgressIndicator())
+                        : _listDokter()),
             ),
           ],
         ),
@@ -446,7 +482,11 @@ class _KonsultasiScreenState extends State<KonsultasiScreen> {
       decoration: InputDecoration(
         hintText: 'Cari dokter...',
         hintStyle: const TextStyle(fontSize: 14, color: AppColors.textFaint),
-        prefixIcon: const Icon(Icons.search_rounded, size: 20, color: AppColors.textFaint),
+        prefixIcon: const Icon(
+          Icons.search_rounded,
+          size: 20,
+          color: AppColors.textFaint,
+        ),
         filled: true,
         fillColor: AppColors.card,
         contentPadding: EdgeInsets.zero,
@@ -485,11 +525,14 @@ class _KonsultasiScreenState extends State<KonsultasiScreen> {
               borderRadius: BorderRadius.circular(20),
             ),
             child: Center(
-              child: Text(c, style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                color: terpilih ? Colors.white : AppColors.textSoft,
-              )),
+              child: Text(
+                c,
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: terpilih ? Colors.white : AppColors.textSoft,
+                ),
+              ),
             ),
           ),
         );
@@ -499,12 +542,14 @@ class _KonsultasiScreenState extends State<KonsultasiScreen> {
 
   Widget _listDokter() {
     final dokter = _dokterTerfilter;
-    if (dokter.isEmpty) return _kosong('Tidak ada dokter yang cocok dengan pencarianmu.');
+    if (dokter.isEmpty)
+      return _kosong('Tidak ada dokter yang cocok dengan pencarianmu.');
     return ListView.separated(
       padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
       itemCount: dokter.length,
       separatorBuilder: (_, _) => const SizedBox(height: 12),
-      itemBuilder: (_, i) => _KartuDokter(dokter: dokter[i], onTap: () => _bukaDetail(dokter[i])),
+      itemBuilder: (_, i) =>
+          _KartuDokter(dokter: dokter[i], onTap: () => _bukaDetail(dokter[i])),
     );
   }
 
@@ -515,8 +560,10 @@ class _KonsultasiScreenState extends State<KonsultasiScreen> {
       return const Center(child: CircularProgressIndicator());
     }
     if (_bookings.isEmpty) {
-      return _kosong('Belum ada booking konsultasi.\n'
-          'Booking lewat detail dokter ya!');
+      return _kosong(
+        'Belum ada booking konsultasi.\n'
+        'Booking lewat detail dokter ya!',
+      );
     }
     return RefreshIndicator(
       onRefresh: _muatBooking,
@@ -550,34 +597,41 @@ class _KonsultasiScreenState extends State<KonsultasiScreen> {
           Row(
             children: [
               Expanded(
-                child: Text(b['dokterNama'],
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.textDark)),
+                child: Text(
+                  b['dokterNama'],
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.textDark,
+                  ),
+                ),
               ),
               Container(
                 padding: const EdgeInsets.symmetric(
-                    horizontal: 10, vertical: 4),
+                  horizontal: 10,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
                   color: _chipBg(status, kondisi),
                   borderRadius: BorderRadius.circular(20),
                 ),
-                child: Text(_chipLabel(status, kondisi),
-                    style: TextStyle(
-                        fontSize: 10.5,
-                        fontWeight: FontWeight.w700,
-                        color: _chipTextColor(status, kondisi))),
+                child: Text(
+                  _chipLabel(status, kondisi),
+                  style: TextStyle(
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w700,
+                    color: _chipTextColor(status, kondisi),
+                  ),
+                ),
               ),
             ],
           ),
           const SizedBox(height: 4),
           Text(
             '${b['hari']}, ${b['tanggal']} • ${b['jam']} (${_labelDurasiBooking(durasi)})',
-            style: const TextStyle(
-                fontSize: 12.5, color: AppColors.textSoft),
+            style: const TextStyle(fontSize: 12.5, color: AppColors.textSoft),
           ),
 
           // ---- AREA AKSI (sesuai status + waktu) ----
@@ -593,13 +647,14 @@ class _KonsultasiScreenState extends State<KonsultasiScreen> {
                   foregroundColor: Colors.white,
                   elevation: 0,
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10)),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
                 ),
                 icon: const Icon(Icons.chat_rounded, size: 16),
-                label: const Text('Chat Sekarang',
-                    style: TextStyle(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w700)),
+                label: const Text(
+                  'Chat Sekarang',
+                  style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700),
+                ),
               ),
             ),
           ] else if (status == 'dikonfirmasi' && kondisi == 'belum') ...[
@@ -620,13 +675,14 @@ class _KonsultasiScreenState extends State<KonsultasiScreen> {
                   foregroundColor: const Color(0xFF8A8075),
                   side: const BorderSide(color: Color(0xFFE5DCCB)),
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10)),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
                 ),
                 icon: const Icon(Icons.visibility_rounded, size: 16),
-                label: const Text('Lihat Riwayat Chat',
-                    style: TextStyle(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w700)),
+                label: const Text(
+                  'Lihat Riwayat Chat',
+                  style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700),
+                ),
               ),
             ),
             const SizedBox(height: 8),
@@ -656,8 +712,7 @@ class _KonsultasiScreenState extends State<KonsultasiScreen> {
   Widget _infoRiwayat(IconData icon, String text) {
     return Container(
       width: double.infinity,
-      padding:
-          const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
       decoration: BoxDecoration(
         color: AppColors.chipBg,
         borderRadius: BorderRadius.circular(10),
@@ -667,11 +722,14 @@ class _KonsultasiScreenState extends State<KonsultasiScreen> {
           Icon(icon, size: 16, color: AppColors.textFaint),
           const SizedBox(width: 8),
           Expanded(
-            child: Text(text,
-                style: const TextStyle(
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.textSoft)),
+            child: Text(
+              text,
+              style: const TextStyle(
+                fontSize: 11.5,
+                fontWeight: FontWeight.w600,
+                color: AppColors.textSoft,
+              ),
+            ),
           ),
         ],
       ),
@@ -715,12 +773,19 @@ class _KonsultasiScreenState extends State<KonsultasiScreen> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(Icons.search_off_rounded, size: 44, color: AppColors.textFaint),
+          const Icon(
+            Icons.search_off_rounded,
+            size: 44,
+            color: AppColors.textFaint,
+          ),
           const SizedBox(height: 10),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 32),
-            child: Text(pesan, textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 13, color: AppColors.textSoft)),
+            child: Text(
+              pesan,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 13, color: AppColors.textSoft),
+            ),
           ),
         ],
       ),
@@ -746,19 +811,50 @@ class _KartuDokter extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(dokter.nama, maxLines: 1, overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.textDark)),
+                Text(
+                  dokter.nama,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.textDark,
+                  ),
+                ),
                 const SizedBox(height: 2),
-                Text(dokter.spesialis, style: const TextStyle(fontSize: 12.5, color: AppColors.textSoft)),
+                Text(
+                  dokter.spesialis,
+                  style: const TextStyle(
+                    fontSize: 12.5,
+                    color: AppColors.textSoft,
+                  ),
+                ),
                 const SizedBox(height: 4),
-                Row(children: [
-                  const Icon(Icons.star_rounded, size: 14, color: AppColors.star),
-                  const SizedBox(width: 3),
-                  Text(dokter.rating.toStringAsFixed(1),
-                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.textDark)),
-                  Text(' (${dokter.jumlahUlasan})',
-                      style: const TextStyle(fontSize: 12, color: AppColors.textFaint)),
-                ]),
+                Row(
+                  children: [
+                    const Icon(
+                      Icons.star_rounded,
+                      size: 14,
+                      color: AppColors.star,
+                    ),
+                    const SizedBox(width: 3),
+                    Text(
+                      dokter.rating.toStringAsFixed(1),
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.textDark,
+                      ),
+                    ),
+                    Text(
+                      ' (${dokter.jumlahUlasan})',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: AppColors.textFaint,
+                      ),
+                    ),
+                  ],
+                ),
               ],
             ),
           ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+
 import 'dokter_notifikasi.dart';
 
 class _Lk {
@@ -44,7 +45,8 @@ class LoncengNotifikasi extends StatelessWidget {
                 onTap: () {
                   Navigator.of(context).push(
                     MaterialPageRoute(
-                        builder: (_) => const NotifikasiDokterPage()),
+                      builder: (_) => const NotifikasiDokterPage(),
+                    ),
                   );
                 },
                 borderRadius: BorderRadius.circular(13),
@@ -68,8 +70,10 @@ class LoncengNotifikasi extends StatelessWidget {
                 right: -4,
                 top: -4,
                 child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 5,
+                    vertical: 2,
+                  ),
                   constraints: const BoxConstraints(minWidth: 19),
                   decoration: BoxDecoration(
                     color: _Lk.merah,

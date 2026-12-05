@@ -15,7 +15,6 @@ abstract class _Sk {
   static const Color chipBorder = Color(0xFFD8CDBB);
   static const Color control = Color(0xFFC9822E);
   static const Color skin = Color(0xFFF6DFC8);
-  static const Color pain = Color(0xFFE04B37);
 }
 
 class _Lokasi {
@@ -26,7 +25,7 @@ class _Lokasi {
 }
 
 class SkriningPage extends StatefulWidget {
-  const SkriningPage({super.key, this.onSelesai,  this.onKembali,});
+  const SkriningPage({super.key, this.onSelesai, this.onKembali});
 
   final VoidCallback? onSelesai;
   final VoidCallback? onKembali;
@@ -38,14 +37,14 @@ class SkriningPage extends StatefulWidget {
 class _SkriningPageState extends State<SkriningPage> {
   // ------------------------------ STATE FORM ------------------------------
   DateTime? _tanggalLahir;
-  int? _intensitas;   // 0–3
-  int? _durasi;       // 1–3
-  int? _frekuensi;    // 1–8
-  int? _karakter;     // 0–2
+  int? _intensitas; // 0–3
+  int? _durasi; // 1–3
+  int? _frekuensi; // 1–8
+  int? _karakter; // 0–2
   final Set<int> _lokasi = {};
   final Set<String> _gejala = {};
   final Set<String> _visualAura = {};
-  int? _sensory;      // 0–2
+  int? _sensory; // 0–2
   final Set<int> _neuro = {};
   final Set<String> _pemicu = {};
   int? _riwayatKeluarga; // 1 = Ya, 0 = Tidak
@@ -75,8 +74,14 @@ class _SkriningPageState extends State<SkriningPage> {
 
   // ------------------------------ DATA OPSI -------------------------------
   static const List<String> _frekuensiOpsi = [
-    '1 Kali', '2 Kali', '3 Kali', '4 Kali',
-    '5 Kali', '6 Kali', '7 Kali', '8 Kali',
+    '1 Kali',
+    '2 Kali',
+    '3 Kali',
+    '4 Kali',
+    '5 Kali',
+    '6 Kali',
+    '7 Kali',
+    '8 Kali',
   ];
 
   static const List<String> _karakterOpsi = ['Menusuk', 'Berdenyut', 'Menekan'];
@@ -89,7 +94,12 @@ class _SkriningPageState extends State<SkriningPage> {
   ];
 
   static const List<String> _pemicuOpsi = [
-    'Kurang Tidur', 'Stres', 'Makanan', 'Cuaca', 'Menstruasi', 'Lainnya',
+    'Kurang Tidur',
+    'Stres',
+    'Makanan',
+    'Cuaca',
+    'Menstruasi',
+    'Lainnya',
   ];
 
   static const List<String> _visualAuraOpsi = [
@@ -99,7 +109,11 @@ class _SkriningPageState extends State<SkriningPage> {
     'Penglihatan menghilang/terganggu',
   ];
 
-  static const List<String> _sensoryOpsi = ['Tidak ada', '1 gejala', '2 gejala'];
+  static const List<String> _sensoryOpsi = [
+    'Tidak ada',
+    '1 gejala',
+    '2 gejala',
+  ];
 
   static const List<String> _durasiOpsi = [
     '1–72 jam',
@@ -108,7 +122,10 @@ class _SkriningPageState extends State<SkriningPage> {
   ];
 
   static const List<String> _intensitasOpsi = [
-    'Tidak ada', 'Ringan', 'Sedang', 'Berat',
+    'Tidak ada',
+    'Ringan',
+    'Sedang',
+    'Berat',
   ];
 
   static const List<String> _neuroOpsi = [
@@ -125,15 +142,15 @@ class _SkriningPageState extends State<SkriningPage> {
   ];
 
   static const List<_Lokasi> _lokasiOpsi = [
-  _Lokasi('Seluruh Kepala', 'assets/images/lokasi_seluruh.png', full: true),
-  _Lokasi('Satu Sisi Kepala', 'assets/images/lokasi_satu_sisi.png'),
-  _Lokasi('Samping Kepala', 'assets/images/lokasi_samping.png'),
-  _Lokasi('Dahi (Frontal)', 'assets/images/lokasi_dahi.png'),
-  _Lokasi('Belakang Mata', 'assets/images/lokasi_belakang_mata.png'),
-  _Lokasi('Sekitar Mata', 'assets/images/lokasi_sekitar_mata.png'),
-  _Lokasi('Belakang Kepala', 'assets/images/lokasi_belakang_kepala.png'),
-  _Lokasi('Lainnya', 'assets/images/lokasi_lainnya.png'),
-];
+    _Lokasi('Seluruh Kepala', 'assets/images/lokasi_seluruh.png', full: true),
+    _Lokasi('Satu Sisi Kepala', 'assets/images/lokasi_satu_sisi.png'),
+    _Lokasi('Samping Kepala', 'assets/images/lokasi_samping.png'),
+    _Lokasi('Dahi (Frontal)', 'assets/images/lokasi_dahi.png'),
+    _Lokasi('Belakang Mata', 'assets/images/lokasi_belakang_mata.png'),
+    _Lokasi('Sekitar Mata', 'assets/images/lokasi_sekitar_mata.png'),
+    _Lokasi('Belakang Kepala', 'assets/images/lokasi_belakang_kepala.png'),
+    _Lokasi('Lainnya', 'assets/images/lokasi_lainnya.png'),
+  ];
 
   static const List<int> _lokasiNilai = [2, 1, 1, 2, 1, 1, 1, 1];
 
@@ -147,7 +164,8 @@ class _SkriningPageState extends State<SkriningPage> {
     final now = DateTime.now();
     final tgl = _tanggalLahir!;
     int umur = now.year - tgl.year;
-    if (now.month < tgl.month || (now.month == tgl.month && now.day < tgl.day)) {
+    if (now.month < tgl.month ||
+        (now.month == tgl.month && now.day < tgl.day)) {
       umur--;
     }
     return umur;
@@ -158,8 +176,18 @@ class _SkriningPageState extends State<SkriningPage> {
 
   String _formatTanggal(DateTime d) {
     const bulan = [
-      'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
-      'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
+      'Januari',
+      'Februari',
+      'Maret',
+      'April',
+      'Mei',
+      'Juni',
+      'Juli',
+      'Agustus',
+      'September',
+      'Oktober',
+      'November',
+      'Desember',
     ];
     return '${d.day} ${bulan[d.month - 1]} ${d.year}';
   }
@@ -196,21 +224,21 @@ class _SkriningPageState extends State<SkriningPage> {
   }
 
   List<double> buildFeatureVector() => [
-        _umur.toDouble(),
-        (_durasi! + 1).toDouble(),
-        (_frekuensi! + 1).toDouble(),
-        _lokasiFinal.toDouble(),
-        (_karakter! + 1).toDouble(),
-        _intensitas!.toDouble(),
-        _gejala.contains('Nausea (Mual)') ? 1 : 0,
-        _gejala.contains('Vomit (Muntah)') ? 1 : 0,
-        _gejala.contains('Phonophobia (Sensitif suara)') ? 1 : 0,
-        _gejala.contains('Photophobia (Sensitif cahaya)') ? 1 : 0,
-        _visualAura.length.toDouble(),
-        _sensory!.toDouble(),
-        for (int i = 0; i < 10; i++) _neuro.contains(i) ? 1 : 0,
-        _riwayatKeluarga!.toDouble(),
-      ];
+    _umur.toDouble(),
+    (_durasi! + 1).toDouble(),
+    (_frekuensi! + 1).toDouble(),
+    _lokasiFinal.toDouble(),
+    (_karakter! + 1).toDouble(),
+    _intensitas!.toDouble(),
+    _gejala.contains('Nausea (Mual)') ? 1 : 0,
+    _gejala.contains('Vomit (Muntah)') ? 1 : 0,
+    _gejala.contains('Phonophobia (Sensitif suara)') ? 1 : 0,
+    _gejala.contains('Photophobia (Sensitif cahaya)') ? 1 : 0,
+    _visualAura.length.toDouble(),
+    _sensory!.toDouble(),
+    for (int i = 0; i < 10; i++) _neuro.contains(i) ? 1 : 0,
+    _riwayatKeluarga!.toDouble(),
+  ];
 
   void _selanjutnya() {
     final kurang = <String>[
@@ -258,16 +286,23 @@ class _SkriningPageState extends State<SkriningPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  _recap('Tanggal Lahir',
-                      '${_formatTanggal(_tanggalLahir!)} ($_umur th)'),
+                  _recap(
+                    'Tanggal Lahir',
+                    '${_formatTanggal(_tanggalLahir!)} ($_umur th)',
+                  ),
                   _recap('Intensitas', _labelIntensitas),
                   _recap('Durasi', _durasiOpsi[_durasi!]),
-                  _recap('Frekuensi', '${_frekuensiOpsi[_frekuensi!]} / minggu'),
+                  _recap(
+                    'Frekuensi',
+                    '${_frekuensiOpsi[_frekuensi!]} / minggu',
+                  ),
                   _recap('Karakter', _karakterOpsi[_karakter!]),
                   _recap('Lokasi Nyeri', lokasiLabel),
                   _recap('Gejala', _gejala.isEmpty ? '-' : _gejala.join(', ')),
-                  _recap('Aura Visual',
-                      _visualAura.isEmpty ? '-' : _visualAura.join(', ')),
+                  _recap(
+                    'Aura Visual',
+                    _visualAura.isEmpty ? '-' : _visualAura.join(', '),
+                  ),
                   _recap('Gejala Sensorik', _sensoryOpsi[_sensory!]),
                   _recap('Pemicu', _pemicu.isEmpty ? '-' : _pemicu.join(', ')),
                   _recap(
@@ -276,8 +311,10 @@ class _SkriningPageState extends State<SkriningPage> {
                         ? '-'
                         : _neuro.map((i) => _neuroOpsi[i]).join(', '),
                   ),
-                  _recap('Riwayat Keluarga',
-                      _riwayatKeluarga == 1 ? 'Ya' : 'Tidak'),
+                  _recap(
+                    'Riwayat Keluarga',
+                    _riwayatKeluarga == 1 ? 'Ya' : 'Tidak',
+                  ),
                 ],
               ),
             ),
@@ -373,10 +410,7 @@ class _SkriningPageState extends State<SkriningPage> {
         children: [
           Text(
             label,
-            style: const TextStyle(
-              fontSize: 10.5,
-              color: AppColors.textGrey,
-            ),
+            style: const TextStyle(fontSize: 10.5, color: AppColors.textGrey),
           ),
           Text(
             value,
@@ -408,8 +442,11 @@ class _SkriningPageState extends State<SkriningPage> {
                 alignment: Alignment.centerLeft,
                 child: IconButton(
                   onPressed: () => Navigator.of(context).maybePop(),
-                  icon: const Icon(Icons.arrow_back_rounded,
-                      color: AppColors.textDark, size: 26),
+                  icon: const Icon(
+                    Icons.arrow_back_rounded,
+                    color: AppColors.textDark,
+                    size: 26,
+                  ),
                 ),
               ),
               const SizedBox(height: 8),
@@ -480,8 +517,12 @@ class _SkriningPageState extends State<SkriningPage> {
                   Expanded(
                     child: Column(
                       children: List.generate(4, (i) {
-                        return _radioRow(_frekuensiOpsi[i], i, _frekuensi,
-                            (v) => setState(() => _frekuensi = v));
+                        return _radioRow(
+                          _frekuensiOpsi[i],
+                          i,
+                          _frekuensi,
+                          (v) => setState(() => _frekuensi = v),
+                        );
                       }),
                     ),
                   ),
@@ -489,8 +530,12 @@ class _SkriningPageState extends State<SkriningPage> {
                     child: Column(
                       children: List.generate(4, (i) {
                         final idx = i + 4;
-                        return _radioRow(_frekuensiOpsi[idx], idx, _frekuensi,
-                            (v) => setState(() => _frekuensi = v));
+                        return _radioRow(
+                          _frekuensiOpsi[idx],
+                          idx,
+                          _frekuensi,
+                          (v) => setState(() => _frekuensi = v),
+                        );
                       }),
                     ),
                   ),
@@ -528,8 +573,10 @@ class _SkriningPageState extends State<SkriningPage> {
                 mainAxisSpacing: 10,
                 crossAxisSpacing: 10,
                 childAspectRatio: 0.72,
-                children:
-                    List.generate(_lokasiOpsi.length, (i) => _lokasiCard(i)),
+                children: List.generate(
+                  _lokasiOpsi.length,
+                  (i) => _lokasiCard(i),
+                ),
               ),
               const SizedBox(height: 20),
 
@@ -543,13 +590,17 @@ class _SkriningPageState extends State<SkriningPage> {
                 spacing: 8,
                 runSpacing: 8,
                 children: _gejalaOpsi
-                    .map((g) => _chip(
-                          g,
-                          _gejala.contains(g),
-                          () => setState(() => _gejala.contains(g)
+                    .map(
+                      (g) => _chip(
+                        g,
+                        _gejala.contains(g),
+                        () => setState(
+                          () => _gejala.contains(g)
                               ? _gejala.remove(g)
-                              : _gejala.add(g)),
-                        ))
+                              : _gejala.add(g),
+                        ),
+                      ),
+                    )
                     .toList(),
               ),
               const SizedBox(height: 20),
@@ -564,13 +615,17 @@ class _SkriningPageState extends State<SkriningPage> {
                 spacing: 8,
                 runSpacing: 8,
                 children: _visualAuraOpsi
-                    .map((v) => _chip(
-                          v,
-                          _visualAura.contains(v),
-                          () => setState(() => _visualAura.contains(v)
+                    .map(
+                      (v) => _chip(
+                        v,
+                        _visualAura.contains(v),
+                        () => setState(
+                          () => _visualAura.contains(v)
                               ? _visualAura.remove(v)
-                              : _visualAura.add(v)),
-                        ))
+                              : _visualAura.add(v),
+                        ),
+                      ),
+                    )
                     .toList(),
               ),
               const SizedBox(height: 20),
@@ -581,8 +636,12 @@ class _SkriningPageState extends State<SkriningPage> {
               Row(
                 children: List.generate(_sensoryOpsi.length, (i) {
                   return Expanded(
-                    child: _radioRow(_sensoryOpsi[i], i, _sensory,
-                        (v) => setState(() => _sensory = v)),
+                    child: _radioRow(
+                      _sensoryOpsi[i],
+                      i,
+                      _sensory,
+                      (v) => setState(() => _sensory = v),
+                    ),
                   );
                 }),
               ),
@@ -598,13 +657,17 @@ class _SkriningPageState extends State<SkriningPage> {
                 spacing: 8,
                 runSpacing: 8,
                 children: _pemicuOpsi
-                    .map((p) => _chip(
-                          p,
-                          _pemicu.contains(p),
-                          () => setState(() => _pemicu.contains(p)
+                    .map(
+                      (p) => _chip(
+                        p,
+                        _pemicu.contains(p),
+                        () => setState(
+                          () => _pemicu.contains(p)
                               ? _pemicu.remove(p)
-                              : _pemicu.add(p)),
-                        ))
+                              : _pemicu.add(p),
+                        ),
+                      ),
+                    )
                     .toList(),
               ),
               const SizedBox(height: 20),
@@ -642,12 +705,20 @@ class _SkriningPageState extends State<SkriningPage> {
               Row(
                 children: [
                   Expanded(
-                    child: _radioRow('Ya', 1, _riwayatKeluarga,
-                        (v) => setState(() => _riwayatKeluarga = v)),
+                    child: _radioRow(
+                      'Ya',
+                      1,
+                      _riwayatKeluarga,
+                      (v) => setState(() => _riwayatKeluarga = v),
+                    ),
                   ),
                   Expanded(
-                    child: _radioRow('Tidak', 0, _riwayatKeluarga,
-                        (v) => setState(() => _riwayatKeluarga = v)),
+                    child: _radioRow(
+                      'Tidak',
+                      0,
+                      _riwayatKeluarga,
+                      (v) => setState(() => _riwayatKeluarga = v),
+                    ),
                   ),
                 ],
               ),
@@ -669,10 +740,7 @@ class _SkriningPageState extends State<SkriningPage> {
                   ),
                   child: const Text(
                     'Selanjutnya',
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                    ),
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
                   ),
                 ),
               ),
@@ -701,8 +769,11 @@ class _SkriningPageState extends State<SkriningPage> {
         ),
         child: Row(
           children: [
-            const Icon(Icons.calendar_month_rounded,
-                size: 20, color: AppColors.textGrey),
+            const Icon(
+              Icons.calendar_month_rounded,
+              size: 20,
+              color: AppColors.textGrey,
+            ),
             const SizedBox(width: 10),
             Text(
               _tanggalLahir == null
@@ -722,7 +793,11 @@ class _SkriningPageState extends State<SkriningPage> {
   }
 
   Widget _radioRow(
-      String label, int value, int? group, ValueChanged<int?> onChanged) {
+    String label,
+    int value,
+    int? group,
+    ValueChanged<int?> onChanged,
+  ) {
     final selected = group == value;
     return InkWell(
       onTap: () => onChanged(value),
@@ -772,9 +847,7 @@ class _SkriningPageState extends State<SkriningPage> {
         decoration: BoxDecoration(
           color: selected ? _Sk.selected : AppColors.surface,
           borderRadius: BorderRadius.circular(8),
-          border: Border.all(
-            color: selected ? _Sk.selected : _Sk.chipBorder,
-          ),
+          border: Border.all(color: selected ? _Sk.selected : _Sk.chipBorder),
         ),
         child: Text(
           label,
@@ -792,8 +865,8 @@ class _SkriningPageState extends State<SkriningPage> {
     final item = _lokasiOpsi[index];
     final selected = _lokasi.contains(index);
     return GestureDetector(
-      onTap: () => setState(
-          () => selected ? _lokasi.remove(index) : _lokasi.add(index)),
+      onTap: () =>
+          setState(() => selected ? _lokasi.remove(index) : _lokasi.add(index)),
       child: Container(
         padding: const EdgeInsets.fromLTRB(6, 8, 6, 8),
         decoration: BoxDecoration(
@@ -852,10 +925,7 @@ class _SectionTitle extends StatelessWidget {
           const SizedBox(height: 3),
           Text(
             subtitle!,
-            style: const TextStyle(
-              fontSize: 11.5,
-              color: AppColors.textGrey,
-            ),
+            style: const TextStyle(fontSize: 11.5, color: AppColors.textGrey),
           ),
         ],
       ],

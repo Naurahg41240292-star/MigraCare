@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+
 import 'onboarding.dart';
+
 import 'package:firebase_auth/firebase_auth.dart';
+
 import '../../services/profil_service.dart';
 import '../halaman_utama.dart';
 import '../lengkapi_profil.dart';
 import '../admin/admin_beranda.dart';
 import '../dokter/dokter_panel.dart';
+
 /// ==========================================================================
 ///  MIGRACARE — Splash Screen v4
 ///  - Sudah login  → otomatis masuk HalamanUtama (m-banking style)
@@ -42,7 +46,7 @@ class _SplashScreenState extends State<SplashScreen>
   bool _navigated = false;
 
   // ====== HASIL CEK SESI (dijalankan paralel dengan animasi) ======
-  Widget? _tujuanSesi;      // null = belum login / belum selesai cek
+  Widget? _tujuanSesi; // null = belum login / belum selesai cek
   bool _sesiSelesai = false;
 
   @override
@@ -115,7 +119,7 @@ class _SplashScreenState extends State<SplashScreen>
     }
   }
 
-    // ================= CEK SESI (paralel dengan animasi) =================
+  // ================= CEK SESI (paralel dengan animasi) =================
   Future<void> _cekSesi() async {
     Widget? tujuan;
     try {
@@ -133,9 +137,7 @@ class _SplashScreenState extends State<SplashScreen>
         } else {
           // pasien → cek onboarding seperti sebelumnya
           final sudah = await ProfilService.instance.sudahOnboarding();
-          tujuan = sudah
-              ? const HalamanUtama()
-              : const LengkapiProfilPage();
+          tujuan = sudah ? const HalamanUtama() : const LengkapiProfilPage();
         }
       }
     } catch (_) {
@@ -149,20 +151,20 @@ class _SplashScreenState extends State<SplashScreen>
     });
     _cobaAutoPindah();
   }
+
   // ============ AUTO-PINDAH: sudah login + animasi selesai ============
   void _cobaAutoPindah() {
     if (_navigated) return;
-    if (!_sesiSelesai || _tujuanSesi == null) return; // belum login → jangan auto
-    if (!_entrance.isCompleted) return;               // biarkan animasi tuntas dulu
+    if (!_sesiSelesai || _tujuanSesi == null)
+      return; // belum login → jangan auto
+    if (!_entrance.isCompleted) return; // biarkan animasi tuntas dulu
     _pindah(_tujuanSesi!);
   }
 
   void _pindah(Widget page) {
     if (_navigated || !mounted) return;
     _navigated = true;
-    Navigator.of(context).pushReplacement(
-      _SlideUpRoute(page: page),
-    );
+    Navigator.of(context).pushReplacement(_SlideUpRoute(page: page));
   }
 
   // ============ TAP / SWIPE di splash ============
@@ -177,9 +179,8 @@ class _SplashScreenState extends State<SplashScreen>
       // Belum login (atau cek belum selesai) → onboarding
       _navigated = true;
       HapticFeedback.lightImpact();
-      Navigator.of(context).pushReplacement(
-        _SlideUpRoute(page: const OnboardingPage()),
-      );
+      Navigator.of(context)
+          .pushReplacement(_SlideUpRoute(page: const OnboardingPage()));
     }
   }
 
@@ -229,9 +230,9 @@ class _SplashScreenState extends State<SplashScreen>
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
                     colors: [
-                      _Sp.bgTop,     // atas: hampir putih
-                      _Sp.bgMid,     // tengah: krem lembut
-                      _Sp.bgBottom,  // bawah: krem keemasan (nyatu dgn gelombang)
+                      _Sp.bgTop, // atas: hampir putih
+                      _Sp.bgMid, // tengah: krem lembut
+                      _Sp.bgBottom, // bawah: krem keemasan (nyatu dgn gelombang)
                     ],
                     stops: [0.0, 0.52, 1.0],
                   ),
@@ -249,10 +250,7 @@ class _SplashScreenState extends State<SplashScreen>
                 shaderCallback: (rect) => LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
-                  colors: [
-                    Colors.transparent,
-                    Colors.white,
-                  ],
+                  colors: [Colors.transparent, Colors.white],
                   stops: const [0.0, 0.28],
                 ).createShader(rect),
                 blendMode: BlendMode.dstIn,
@@ -304,11 +302,15 @@ class _SplashScreenState extends State<SplashScreen>
 
                     // ======== Otak: pop masuk + melayang + glow ========
                     AnimatedBuilder(
-                      animation:
-                          Listenable.merge([_brainFade, _float, _entrance]),
+                      animation: Listenable.merge([
+                        _brainFade,
+                        _float,
+                        _entrance,
+                      ]),
                       builder: (context, child) {
-                        final naikTurun =
-                            Curves.easeInOut.transform(_float.value);
+                        final naikTurun = Curves.easeInOut.transform(
+                          _float.value,
+                        );
                         final glowOpacity = 0.12 + 0.08 * naikTurun;
                         final melayang = -7.0 * naikTurun;
 
@@ -330,8 +332,9 @@ class _SplashScreenState extends State<SplashScreen>
                                       gradient: RadialGradient(
                                         colors: [
                                           _Sp.glow.withOpacity(glowOpacity),
-                                          _Sp.glow
-                                              .withOpacity(glowOpacity * 0.4),
+                                          _Sp.glow.withOpacity(
+                                            glowOpacity * 0.4,
+                                          ),
                                           _Sp.glow.withOpacity(0),
                                         ],
                                       ),
@@ -450,27 +453,27 @@ class _SplashScreenState extends State<SplashScreen>
 // ===========================================================================
 class _SlideUpRoute<T> extends PageRouteBuilder<T> {
   _SlideUpRoute({required Widget page})
-      : super(
-          transitionDuration: const Duration(milliseconds: 450),
-          reverseTransitionDuration: const Duration(milliseconds: 300),
-          pageBuilder: (_, __, ___) => page,
-          transitionsBuilder: (_, animation, __, child) {
-            final curved = CurvedAnimation(
-              parent: animation,
-              curve: Curves.easeOutCubic,
-            );
-            return FadeTransition(
-              opacity: curved,
-              child: SlideTransition(
-                position: Tween(
-                  begin: const Offset(0, 0.06),
-                  end: Offset.zero,
-                ).animate(curved),
-                child: child,
-              ),
-            );
-          },
-        );
+    : super(
+        transitionDuration: const Duration(milliseconds: 450),
+        reverseTransitionDuration: const Duration(milliseconds: 300),
+        pageBuilder: (_, __, ___) => page,
+        transitionsBuilder: (_, animation, __, child) {
+          final curved = CurvedAnimation(
+            parent: animation,
+            curve: Curves.easeOutCubic,
+          );
+          return FadeTransition(
+            opacity: curved,
+            child: SlideTransition(
+              position: Tween(
+                begin: const Offset(0, 0.06),
+                end: Offset.zero,
+              ).animate(curved),
+              child: child,
+            ),
+          );
+        },
+      );
 }
 
 class _Sp {
@@ -478,7 +481,6 @@ class _Sp {
   static const Color bgMid = Color(0xFFFAF2E3);
   static const Color bgBottom = Color(0xFFF6E7C6);
 
-  static const Color bg = bgTop;
   static const Color textDark = Color(0xFF3A3028);
   static const Color textGrey = Color(0xFF8A8178);
   static const Color indicator = Color(0xFFC5A46D);

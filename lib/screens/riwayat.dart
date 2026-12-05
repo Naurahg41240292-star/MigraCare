@@ -1,14 +1,11 @@
 import 'package:flutter/material.dart';
+
 import '../theme.dart';
 import '../services/riwayat_service.dart';
 import 'detail_riwayat_skrining.dart';
 
 class RiwayatPage extends StatefulWidget {
-  const RiwayatPage({
-    super.key,
-    this.onKembali,
-    this.onBukaSkrining,
-  });
+  const RiwayatPage({super.key, this.onKembali, this.onBukaSkrining});
 
   final VoidCallback? onKembali;
   final VoidCallback? onBukaSkrining;
@@ -51,8 +48,18 @@ class _RiwayatPageState extends State<RiwayatPage> {
 
   String _formatWaktu(DateTime d) {
     const bulan = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
-      'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'Mei',
+      'Jun',
+      'Jul',
+      'Agu',
+      'Sep',
+      'Okt',
+      'Nov',
+      'Des',
     ];
     final jam = d.hour.toString().padLeft(2, '0');
     final menit = d.minute.toString().padLeft(2, '0');
@@ -75,16 +82,12 @@ class _RiwayatPageState extends State<RiwayatPage> {
   void _bukaDetail(RiwayatItem item) {
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (_) => DetailRiwayatSkriningPage(item: item),
-      ),
+      MaterialPageRoute(builder: (_) => DetailRiwayatSkriningPage(item: item)),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final canPop = Navigator.of(context).canPop();
-
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -102,9 +105,9 @@ class _RiwayatPageState extends State<RiwayatPage> {
                       padding: EdgeInsets.zero,
                       constraints: const BoxConstraints(),
                       onPressed: () => widget.onKembali?.call(),
-                      ),
-                      const SizedBox(width: 12),
-                    ],
+                    ),
+                    const SizedBox(width: 12),
+                  ],
                   const Text(
                     'Riwayat',
                     style: TextStyle(
@@ -120,222 +123,240 @@ class _RiwayatPageState extends State<RiwayatPage> {
               padding: EdgeInsets.fromLTRB(20, 6, 20, 14),
               child: Text(
                 '"Lihat kembali aktivitas riwayat migrain Anda untuk memahami gejala, pola, frekuensi, dan intensitas dari waktu ke waktu."',
-                style: TextStyle(fontSize: 11.5, color: AppColors.textGrey, height: 1.4),
+                style: TextStyle(
+                  fontSize: 11.5,
+                  color: AppColors.textGrey,
+                  height: 1.4,
+                ),
               ),
             ),
             Expanded(
               child: _loading
                   ? const Center(
-                      child: CircularProgressIndicator(color: AppColors.primary),
+                      child: CircularProgressIndicator(
+                        color: AppColors.primary,
+                      ),
                     )
                   : _items.isEmpty
-                      ? Center(
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 32),
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Container(
-                                  width: 72,
-                                  height: 72,
-                                  decoration: BoxDecoration(
-                                    color: const Color(0xFFC9822E).withValues(alpha: 0.1),
-                                    shape: BoxShape.circle,
-                                  ),
-                                  child: const Icon(
-                                    Icons.history_toggle_off_rounded,
-                                    size: 38,
-                                    color: Color(0xFFC9822E),
-                                  ),
-                                ),
-                                const SizedBox(height: 16),
-                                const Text(
-                                  'Belum ada riwayat skrining',
-                                  style: TextStyle(
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.w700,
-                                    color: AppColors.textDark,
-                                  ),
-                                ),
-                                const SizedBox(height: 6),
-                                const Text(
-                                  'Lakukan skrining migrain untuk memantau kondisi dan melihat analisis di sini.',
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    color: AppColors.textGrey,
-                                    height: 1.4,
-                                  ),
-                                ),
-                              ],
+                  ? Center(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 32),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Container(
+                              width: 72,
+                              height: 72,
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFC9822E)
+                                    .withValues(alpha: 0.1),
+                                shape: BoxShape.circle,
+                              ),
+                              child: const Icon(
+                                Icons.history_toggle_off_rounded,
+                                size: 38,
+                                color: Color(0xFFC9822E),
+                              ),
                             ),
-                          ),
-                        )
-                      : RefreshIndicator(
-                          color: AppColors.primary,
-                          onRefresh: _muat,
-                          child: ListView.builder(
-                            padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
-                            itemCount: _items.length,
-                            itemBuilder: (context, i) {
-                              final item = _items[i];
-                              return Dismissible(
-                                key: Key(item.id),
-                                direction: DismissDirection.endToStart,
-                                background: Container(
-                                  margin: const EdgeInsets.only(bottom: 12),
-                                  padding: const EdgeInsets.only(right: 20),
-                                  decoration: BoxDecoration(
-                                    color: Colors.red.shade400,
-                                    borderRadius: BorderRadius.circular(14),
+                            const SizedBox(height: 16),
+                            const Text(
+                              'Belum ada riwayat skrining',
+                              style: TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.textDark,
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            const Text(
+                              'Lakukan skrining migrain untuk memantau kondisi dan melihat analisis di sini.',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: AppColors.textGrey,
+                                height: 1.4,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    )
+                  : RefreshIndicator(
+                      color: AppColors.primary,
+                      onRefresh: _muat,
+                      child: ListView.builder(
+                        padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+                        itemCount: _items.length,
+                        itemBuilder: (context, i) {
+                          final item = _items[i];
+                          return Dismissible(
+                            key: Key(item.id),
+                            direction: DismissDirection.endToStart,
+                            background: Container(
+                              margin: const EdgeInsets.only(bottom: 12),
+                              padding: const EdgeInsets.only(right: 20),
+                              decoration: BoxDecoration(
+                                color: Colors.red.shade400,
+                                borderRadius: BorderRadius.circular(14),
+                              ),
+                              alignment: Alignment.centerRight,
+                              child: const Icon(
+                                Icons.delete_outline_rounded,
+                                color: Colors.white,
+                              ),
+                            ),
+                            confirmDismiss: (direction) async {
+                              return await showDialog<bool>(
+                                context: context,
+                                builder: (ctx) => AlertDialog(
+                                  backgroundColor: AppColors.surface,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(16),
                                   ),
-                                  alignment: Alignment.centerRight,
-                                  child: const Icon(Icons.delete_outline_rounded,
-                                      color: Colors.white),
+                                  title: const Text(
+                                    'Hapus Riwayat?',
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w700,
+                                      color: AppColors.textDark,
+                                    ),
+                                  ),
+                                  content: const Text(
+                                    'Data riwayat ini akan dihapus permanen.',
+                                    style: TextStyle(
+                                      fontSize: 13,
+                                      color: AppColors.textGrey,
+                                    ),
+                                  ),
+                                  actions: [
+                                    TextButton(
+                                      onPressed: () =>
+                                          Navigator.of(ctx).pop(false),
+                                      child: const Text(
+                                        'Batal',
+                                        style: TextStyle(
+                                          color: AppColors.textGrey,
+                                        ),
+                                      ),
+                                    ),
+                                    ElevatedButton(
+                                      onPressed: () =>
+                                          Navigator.of(ctx).pop(true),
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor: Colors.red.shade400,
+                                        foregroundColor: Colors.white,
+                                      ),
+                                      child: const Text('Hapus'),
+                                    ),
+                                  ],
                                 ),
-                                confirmDismiss: (direction) async {
-                                  return await showDialog<bool>(
-                                    context: context,
-                                    builder: (ctx) => AlertDialog(
-                                      backgroundColor: AppColors.surface,
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(16),
-                                      ),
-                                      title: const Text(
-                                        'Hapus Riwayat?',
-                                        style: TextStyle(
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.w700,
-                                          color: AppColors.textDark,
-                                        ),
-                                      ),
-                                      content: const Text(
-                                        'Data riwayat ini akan dihapus permanen.',
-                                        style: TextStyle(
-                                            fontSize: 13,
-                                            color: AppColors.textGrey),
-                                      ),
-                                      actions: [
-                                        TextButton(
-                                          onPressed: () =>
-                                              Navigator.of(ctx).pop(false),
-                                          child: const Text('Batal',
-                                              style: TextStyle(
-                                                  color: AppColors.textGrey)),
-                                        ),
-                                        ElevatedButton(
-                                          onPressed: () =>
-                                              Navigator.of(ctx).pop(true),
-                                          style: ElevatedButton.styleFrom(
-                                            backgroundColor:
-                                                Colors.red.shade400,
-                                            foregroundColor: Colors.white,
-                                          ),
-                                          child: const Text('Hapus'),
-                                        ),
-                                      ],
-                                    ),
-                                  );
-                                },
-                                onDismissed: (direction) {
-                                  RiwayatService.instance.hapus(item.id);
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content:
-                                          const Text('Riwayat berhasil dihapus'),
-                                      behavior: SnackBarBehavior.floating,
-                                      backgroundColor: AppColors.darkBrown,
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(10),
-                                      ),
-                                    ),
-                                  );
-                                },
-                                child: Container(
-                                  margin: const EdgeInsets.only(bottom: 12),
-                                  decoration: BoxDecoration(
-                                    color: AppColors.surface,
-                                    borderRadius: BorderRadius.circular(14),
-                                    border: Border.all(color: AppColors.outline),
-                                    boxShadow: AppShadows.card,
+                              );
+                            },
+                            onDismissed: (direction) {
+                              RiwayatService.instance.hapus(item.id);
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: const Text(
+                                    'Riwayat berhasil dihapus',
                                   ),
-                                  child: Material(
-                                    color: Colors.transparent,
-                                    borderRadius: BorderRadius.circular(14),
-                                    child: InkWell(
-                                      borderRadius: BorderRadius.circular(14),
-                                      onTap: () => _bukaDetail(item),
-                                      child: Padding(
-                                        padding: const EdgeInsets.all(14),
-                                        child: Row(
-                                          children: [
-                                            Expanded(
-                                              child: Column(
-                                                crossAxisAlignment:
-                                                    CrossAxisAlignment.start,
-                                                children: [
-                                                  Text(
-                                                    _formatWaktu(item.waktu),
-                                                    style: const TextStyle(
-                                                      fontSize: 11,
-                                                      color: AppColors.textGrey,
-                                                    ),
-                                                  ),
-                                                  const SizedBox(height: 6),
-                                                  Text(
-                                                    item.hasil,
-                                                    style: const TextStyle(
-                                                      fontSize: 13.5,
-                                                      fontWeight: FontWeight.w700,
-                                                      color: AppColors.textDark,
-                                                    ),
-                                                  ),
-                                                  const SizedBox(height: 6),
-                                                  Row(
-                                                    children: const [
-                                                      Text(
-                                                        'Lihat detail →',
-                                                        style: TextStyle(
-                                                          fontSize: 11,
-                                                          fontWeight: FontWeight.w600,
-                                                          color: Color(0xFFC9822E),
-                                                        ),
-                                                      ),
-                                                    ],
-                                                  ),
-                                                ],
-                                              ),
-                                            ),
-                                            const SizedBox(width: 8),
-                                            Container(
-                                              padding: const EdgeInsets.symmetric(
-                                                  horizontal: 10, vertical: 4),
-                                              decoration: BoxDecoration(
-                                                color: _badgeColor(item.intensitas)
-                                                    .withValues(alpha: 0.15),
-                                                borderRadius:
-                                                    BorderRadius.circular(20),
-                                              ),
-                                              child: Text(
-                                                item.intensitas,
-                                                style: TextStyle(
-                                                  fontSize: 10.5,
-                                                  fontWeight: FontWeight.w700,
-                                                  color:
-                                                      _badgeColor(item.intensitas),
-                                                ),
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
+                                  behavior: SnackBarBehavior.floating,
+                                  backgroundColor: AppColors.darkBrown,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(10),
                                   ),
                                 ),
                               );
                             },
-                          ),
-                        ),
+                            child: Container(
+                              margin: const EdgeInsets.only(bottom: 12),
+                              decoration: BoxDecoration(
+                                color: AppColors.surface,
+                                borderRadius: BorderRadius.circular(14),
+                                border: Border.all(color: AppColors.outline),
+                                boxShadow: AppShadows.card,
+                              ),
+                              child: Material(
+                                color: Colors.transparent,
+                                borderRadius: BorderRadius.circular(14),
+                                child: InkWell(
+                                  borderRadius: BorderRadius.circular(14),
+                                  onTap: () => _bukaDetail(item),
+                                  child: Padding(
+                                    padding: const EdgeInsets.all(14),
+                                    child: Row(
+                                      children: [
+                                        Expanded(
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Text(
+                                                _formatWaktu(item.waktu),
+                                                style: const TextStyle(
+                                                  fontSize: 11,
+                                                  color: AppColors.textGrey,
+                                                ),
+                                              ),
+                                              const SizedBox(height: 6),
+                                              Text(
+                                                item.hasil,
+                                                style: const TextStyle(
+                                                  fontSize: 13.5,
+                                                  fontWeight: FontWeight.w700,
+                                                  color: AppColors.textDark,
+                                                ),
+                                              ),
+                                              const SizedBox(height: 6),
+                                              Row(
+                                                children: const [
+                                                  Text(
+                                                    'Lihat detail →',
+                                                    style: TextStyle(
+                                                      fontSize: 11,
+                                                      fontWeight:
+                                                          FontWeight.w600,
+                                                      color: Color(0xFFC9822E),
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                        const SizedBox(width: 8),
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 10,
+                                            vertical: 4,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: _badgeColor(item.intensitas)
+                                                .withValues(alpha: 0.15),
+                                            borderRadius: BorderRadius.circular(
+                                              20,
+                                            ),
+                                          ),
+                                          child: Text(
+                                            item.intensitas,
+                                            style: TextStyle(
+                                              fontSize: 10.5,
+                                              fontWeight: FontWeight.w700,
+                                              color: _badgeColor(
+                                                item.intensitas,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
             ),
           ],
         ),

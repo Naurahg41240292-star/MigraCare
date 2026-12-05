@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import 'beranda.dart' hide AppColors;
@@ -37,9 +36,7 @@ class _HalamanUtamaState extends State<HalamanUtama> {
         index: _index,
         children: [
           // TAB 0 — BERANDA
-          BerandaPage(
-            onBukaSkrining: () => _pindahTab(1),
-          ),
+          BerandaPage(onBukaSkrining: () => _pindahTab(1)),
 
           // TAB 1 — SKRINING
           SkriningPage(
@@ -48,9 +45,7 @@ class _HalamanUtamaState extends State<HalamanUtama> {
           ),
 
           // TAB 2 — KONSULTASI
-          KonsultasiScreen(
-            onKembali: () => _pindahTab(0),
-          ),
+          KonsultasiScreen(onKembali: () => _pindahTab(0)),
 
           // TAB 3 — RIWAYAT
           RiwayatPage(
@@ -59,9 +54,7 @@ class _HalamanUtamaState extends State<HalamanUtama> {
           ),
 
           // TAB 4 — PROFIL
-          ProfilPage(
-            onKembali: () => _pindahTab(0),
-          ),
+          ProfilPage(onKembali: () => _pindahTab(0)),
         ],
       ),
 

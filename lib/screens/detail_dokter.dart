@@ -24,8 +24,8 @@ class _DetailDokterScreenState extends State<DetailDokterScreen> {
   // di pilihan booking. Format: [jamMulai, jamSelesai] dalam menit.
   // Mau ubah/tambah istirahat? Edit daftar di bawah ini aja.
   static const List<List<int>> _jamIstirahat = [
-    [11 * 60, 13 * 60],            // 11:00 - 13:00 (istirahat siang)
-    [17 * 60 + 30, 18 * 60 + 30],  // 17:30 - 18:30 (istirahat sore)
+    [11 * 60, 13 * 60], // 11:00 - 13:00 (istirahat siang)
+    [17 * 60 + 30, 18 * 60 + 30], // 17:30 - 18:30 (istirahat sore)
   ];
 
   // jadwal REAL dokter dari Firestore
@@ -37,8 +37,10 @@ class _DetailDokterScreenState extends State<DetailDokterScreen> {
   Set<String> _jamTerpakai = {};
 
   // tanggal terdekat (14 hari ke depan) yang hari-nya punya jadwal
-  late final List<DateTime> _semuaHariDepan =
-      List.generate(14, (i) => DateTime.now().add(Duration(days: i)));
+  late final List<DateTime> _semuaHariDepan = List.generate(
+    14,
+    (i) => DateTime.now().add(Duration(days: i)),
+  );
   List<DateTime> _tanggalTersedia = [];
   DateTime? _tanggalPilihan;
 
@@ -109,8 +111,9 @@ class _DetailDokterScreenState extends State<DetailDokterScreen> {
       _tanggalTersedia = _semuaHariDepan
           .where((d) => hariAda.contains(Tanggal.namaHari[d.weekday - 1]))
           .toList();
-      _tanggalPilihan =
-          _tanggalTersedia.isNotEmpty ? _tanggalTersedia.first : null;
+      _tanggalPilihan = _tanggalTersedia.isNotEmpty
+          ? _tanggalTersedia.first
+          : null;
 
       _loadingJadwal = false;
     });
@@ -126,9 +129,9 @@ class _DetailDokterScreenState extends State<DetailDokterScreen> {
   /// ⏸️ [REVISI] apakah sesi [mulaiMenit, mulaiMenit+durasi) beririsan
   /// dengan jam istirahat? (dicek sampai ujungnya, jadi sesi 60 menit
   /// yang "nembus" jam istirahat juga di-skip)
-  bool _bentrokIstirahat(int mulaiMenit, int durasiMenit) =>
-      _jamIstirahat.any((r) =>
-          mulaiMenit < r[1] && mulaiMenit + durasiMenit > r[0]);
+  bool _bentrokIstirahat(int mulaiMenit, int durasiMenit) => _jamIstirahat.any(
+    (r) => mulaiMenit < r[1] && mulaiMenit + durasiMenit > r[0],
+  );
 
   int _durasiDari(Map<String, dynamic> j) =>
       (j['durasiMenit'] as num?)?.toInt() ?? 30;
@@ -140,24 +143,24 @@ class _DetailDokterScreenState extends State<DetailDokterScreen> {
     for (var t = a; t + durasi <= b; t += durasi) {
       // ⏸️ lewati sesi yang masuk/beririsan jam istirahat
       if (_bentrokIstirahat(t, durasi)) continue;
-      slots.add('${(t ~/ 60).toString().padLeft(2, '0')}:${(t % 60).toString().padLeft(2, '0')}');
+      slots.add(
+        '${(t ~/ 60).toString().padLeft(2, '0')}:${(t % 60).toString().padLeft(2, '0')}',
+      );
     }
     return slots;
   }
 
-  String get _namaHariPilihan =>
-      _tanggalPilihan == null
-          ? ''
-          : Tanggal.namaHari[_tanggalPilihan!.weekday - 1];
+  String get _namaHariPilihan => _tanggalPilihan == null
+      ? ''
+      : Tanggal.namaHari[_tanggalPilihan!.weekday - 1];
 
   List<Map<String, dynamic>> get _jadwalHariIni =>
       _jadwal.where((j) => j['hari'] == _namaHariPilihan).toList();
 
   // kunci tanggal terpilih, format sama kaya yang disimpan di booking
-  String get _kunciTanggalPilihan =>
-      _tanggalPilihan == null
-          ? ''
-          : '${_tanggalPilihan!.day}/${_tanggalPilihan!.month}/${_tanggalPilihan!.year}';
+  String get _kunciTanggalPilihan => _tanggalPilihan == null
+      ? ''
+      : '${_tanggalPilihan!.day}/${_tanggalPilihan!.month}/${_tanggalPilihan!.year}';
 
   // ✅ apakah tanggal yang dipilih = hari ini?
   bool get _pilihHariIni {
@@ -194,8 +197,7 @@ class _DetailDokterScreenState extends State<DetailDokterScreen> {
     return map;
   }
 
-  List<String> get _slotsHariIni =>
-      _slotDurasiHariIni.keys.toList()..sort();
+  List<String> get _slotsHariIni => _slotDurasiHariIni.keys.toList()..sort();
 
   // durasi slot yang sedang dipilih (buat disimpan di booking)
   int get _durasiSlotTerpilih {
@@ -216,8 +218,9 @@ class _DetailDokterScreenState extends State<DetailDokterScreen> {
   // ================= BOOKING =================
   Future<void> _booking() async {
     if (_slotTerpilih == null) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('Pilih salah satu slot jam dulu ya')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Pilih salah satu slot jam dulu ya')),
+      );
       return;
     }
 
@@ -231,9 +234,11 @@ class _DetailDokterScreenState extends State<DetailDokterScreen> {
             .collection('users')
             .doc(uidPasien)
             .get();
-        namaPasien = (me.data()?['profile']?['namaLengkap'] ??
-                me.data()?['akun']?['namaLengkap'] ??
-                'Pasien MigraCare') as String;
+        namaPasien =
+            (me.data()?['profile']?['namaLengkap'] ??
+                    me.data()?['akun']?['namaLengkap'] ??
+                    'Pasien MigraCare')
+                as String;
       }
 
       await FirebaseFirestore.instance.collection('booking').add({
@@ -242,7 +247,8 @@ class _DetailDokterScreenState extends State<DetailDokterScreen> {
         'dokterUid': widget.dokter.id,
         'dokterNama': widget.dokter.nama,
         'hari': _namaHariPilihan,
-        'tanggal': '${_tanggalPilihan!.day}/${_tanggalPilihan!.month}/${_tanggalPilihan!.year}',
+        'tanggal':
+            '${_tanggalPilihan!.day}/${_tanggalPilihan!.month}/${_tanggalPilihan!.year}',
         'jam': _slotTerpilih,
         // ✅ [REVISI DOSEN] durasi ikut pilihan dokter di slot ini
         'durasiMenit': _durasiSlotTerpilih,
@@ -251,14 +257,18 @@ class _DetailDokterScreenState extends State<DetailDokterScreen> {
       });
 
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
           content: Text(
-              'Booking berhasil! $_namaHariPilihan, $_slotTerpilih — menunggu konfirmasi dokter')));
+            'Booking berhasil! $_namaHariPilihan, $_slotTerpilih — menunggu konfirmasi dokter',
+          ),
+        ),
+      );
       Navigator.pop(context);
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Gagal booking: $e')));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('Gagal booking: $e')));
       }
     } finally {
       if (mounted) setState(() => _sedangBooking = false);
@@ -281,11 +291,17 @@ class _DetailDokterScreenState extends State<DetailDokterScreen> {
                 children: [
                   IconButton(
                     onPressed: () => Navigator.maybePop(context),
-                    icon: const Icon(Icons.arrow_back_rounded, color: AppColors.textDark),
+                    icon: const Icon(
+                      Icons.arrow_back_rounded,
+                      color: AppColors.textDark,
+                    ),
                   ),
                   IconButton(
                     onPressed: () {},
-                    icon: const Icon(Icons.more_vert_rounded, color: AppColors.textDark),
+                    icon: const Icon(
+                      Icons.more_vert_rounded,
+                      color: AppColors.textDark,
+                    ),
                   ),
                 ],
               ),
@@ -303,40 +319,87 @@ class _DetailDokterScreenState extends State<DetailDokterScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           const SizedBox(height: 18),
-                          Row(children: [
-                            Expanded(
-                              child: Text(dokter.nama, style: const TextStyle(
-                                  fontSize: 19, fontWeight: FontWeight.w800, color: AppColors.textDark)),
-                            ),
-                            const BadgeOnline(),
-                          ]),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  dokter.nama,
+                                  style: const TextStyle(
+                                    fontSize: 19,
+                                    fontWeight: FontWeight.w800,
+                                    color: AppColors.textDark,
+                                  ),
+                                ),
+                              ),
+                              const BadgeOnline(),
+                            ],
+                          ),
                           const SizedBox(height: 4),
-                          Text(dokter.spesialis,
-                              style: const TextStyle(fontSize: 13.5, color: AppColors.textSoft)),
+                          Text(
+                            dokter.spesialis,
+                            style: const TextStyle(
+                              fontSize: 13.5,
+                              color: AppColors.textSoft,
+                            ),
+                          ),
                           const SizedBox(height: 10),
-                          Row(children: [
-                            const Icon(Icons.star_rounded, size: 15, color: AppColors.star),
-                            Text(' ${dokter.rating.toStringAsFixed(1)} ',
-                                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.textDark)),
-                            Text('(${dokter.jumlahUlasan})',
-                                style: const TextStyle(fontSize: 13, color: AppColors.textSoft)),
-                            const SizedBox(width: 16),
-                            const Icon(Icons.assignment_outlined, size: 15, color: AppColors.primary),
-                            Text(' ${dokter.pengalaman}',
-                                style: const TextStyle(fontSize: 13, color: AppColors.textSoft)),
-                          ]),
+                          Row(
+                            children: [
+                              const Icon(
+                                Icons.star_rounded,
+                                size: 15,
+                                color: AppColors.star,
+                              ),
+                              Text(
+                                ' ${dokter.rating.toStringAsFixed(1)} ',
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.textDark,
+                                ),
+                              ),
+                              Text(
+                                '(${dokter.jumlahUlasan})',
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  color: AppColors.textSoft,
+                                ),
+                              ),
+                              const SizedBox(width: 16),
+                              const Icon(
+                                Icons.assignment_outlined,
+                                size: 15,
+                                color: AppColors.primary,
+                              ),
+                              Text(
+                                ' ${dokter.pengalaman}',
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  color: AppColors.textSoft,
+                                ),
+                              ),
+                            ],
+                          ),
                           const SizedBox(height: 22),
 
                           // ================= JADWAL REAL =================
-                          const Text('Jadwal Konsultasi', style: TextStyle(
-                              fontSize: 14, fontWeight: FontWeight.w800, color: AppColors.textDark)),
+                          const Text(
+                            'Jadwal Konsultasi',
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w800,
+                              color: AppColors.textDark,
+                            ),
+                          ),
                           const SizedBox(height: 12),
 
                           if (_loadingJadwal)
-                            const Center(child: Padding(
-                              padding: EdgeInsets.all(8),
-                              child: CircularProgressIndicator(),
-                            ))
+                            const Center(
+                              child: Padding(
+                                padding: EdgeInsets.all(8),
+                                child: CircularProgressIndicator(),
+                              ),
+                            )
                           else if (_jadwal.isEmpty)
                             Container(
                               width: double.infinity,
@@ -347,7 +410,10 @@ class _DetailDokterScreenState extends State<DetailDokterScreen> {
                               ),
                               child: const Text(
                                 'Dokter belum mengatur jadwal konsultasi.',
-                                style: TextStyle(fontSize: 12.5, color: AppColors.textSoft),
+                                style: TextStyle(
+                                  fontSize: 12.5,
+                                  color: AppColors.textSoft,
+                                ),
                               ),
                             )
                           else ...[
@@ -362,16 +428,20 @@ class _DetailDokterScreenState extends State<DetailDokterScreen> {
                               ),
                               child: Row(
                                 children: [
-                                  const Icon(Icons.info_outline_rounded,
-                                      size: 18, color: AppColors.primary),
+                                  const Icon(
+                                    Icons.info_outline_rounded,
+                                    size: 18,
+                                    color: AppColors.primary,
+                                  ),
                                   const SizedBox(width: 10),
                                   Expanded(
                                     child: Text(
                                       'Tersedia setiap: ${_jamRingkas()}\n⏸️ Istirahat 11.00 - 13.00 & 17.30 - 18.30 (slot jam itu tidak muncul)\n⏱️ Durasi per sesi: ${_labelDurasiDokter} (mengikuti pengaturan dokter)',
                                       style: const TextStyle(
-                                          fontSize: 12.5,
-                                          height: 1.5,
-                                          color: AppColors.textDark),
+                                        fontSize: 12.5,
+                                        height: 1.5,
+                                        color: AppColors.textDark,
+                                      ),
                                     ),
                                   ),
                                 ],
@@ -382,16 +452,23 @@ class _DetailDokterScreenState extends State<DetailDokterScreen> {
                             if (_tanggalTersedia.isEmpty)
                               const Text(
                                 'Tidak ada tanggal yang cocok dalam 14 hari ke depan.',
-                                style: TextStyle(fontSize: 12.5, color: AppColors.textSoft),
+                                style: TextStyle(
+                                  fontSize: 12.5,
+                                  color: AppColors.textSoft,
+                                ),
                               )
                             else ...[
                               SizedBox(height: 62, child: _chipHari()),
                               const SizedBox(height: 14),
                               if (_slotsHariIni.isNotEmpty) ...[
-                                Text('Pilih Jam (${_labelDurasi(_slotDurasiHariIni.values)} / sesi)',
-                                    style: TextStyle(
-                                        fontSize: 13, fontWeight: FontWeight.w700,
-                                        color: AppColors.textDark)),
+                                Text(
+                                  'Pilih Jam (${_labelDurasi(_slotDurasiHariIni.values)} / sesi)',
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppColors.textDark,
+                                  ),
+                                ),
                                 const SizedBox(height: 10),
                                 Wrap(
                                   spacing: 10,
@@ -400,21 +477,36 @@ class _DetailDokterScreenState extends State<DetailDokterScreen> {
                                     final terpilih = s == _slotTerpilih;
                                     return InkWell(
                                       borderRadius: BorderRadius.circular(10),
-                                      onTap: () => setState(() => _slotTerpilih = s),
+                                      onTap: () =>
+                                          setState(() => _slotTerpilih = s),
                                       child: Container(
                                         padding: const EdgeInsets.symmetric(
-                                            horizontal: 16, vertical: 10),
-                                        decoration: BoxDecoration(
-                                          color: terpilih ? AppColors.primary : AppColors.card,
-                                          borderRadius: BorderRadius.circular(10),
-                                          border: Border.all(
-                                              color: terpilih ? AppColors.primary : AppColors.divider),
+                                          horizontal: 16,
+                                          vertical: 10,
                                         ),
-                                        child: Text(s,
-                                            style: TextStyle(
-                                                fontSize: 13,
-                                                fontWeight: FontWeight.w700,
-                                                color: terpilih ? Colors.white : AppColors.textDark)),
+                                        decoration: BoxDecoration(
+                                          color: terpilih
+                                              ? AppColors.primary
+                                              : AppColors.card,
+                                          borderRadius: BorderRadius.circular(
+                                            10,
+                                          ),
+                                          border: Border.all(
+                                            color: terpilih
+                                                ? AppColors.primary
+                                                : AppColors.divider,
+                                          ),
+                                        ),
+                                        child: Text(
+                                          s,
+                                          style: TextStyle(
+                                            fontSize: 13,
+                                            fontWeight: FontWeight.w700,
+                                            color: terpilih
+                                                ? Colors.white
+                                                : AppColors.textDark,
+                                          ),
+                                        ),
                                       ),
                                     );
                                   }).toList(),
@@ -425,7 +517,9 @@ class _DetailDokterScreenState extends State<DetailDokterScreen> {
                                       ? 'Pilih jam di atas untuk booking konsultasi'
                                       : 'Terpilih: $_namaHariPilihan, $_slotTerpilih (${_durasiSlotTerpilih} menit)',
                                   style: const TextStyle(
-                                      fontSize: 12.5, color: AppColors.textSoft),
+                                    fontSize: 12.5,
+                                    color: AppColors.textSoft,
+                                  ),
                                 ),
                               ] else ...[
                                 // slot hari ini habis (dibooking semua / sudah lewat)
@@ -435,13 +529,18 @@ class _DetailDokterScreenState extends State<DetailDokterScreen> {
                                   decoration: BoxDecoration(
                                     color: AppColors.card,
                                     borderRadius: BorderRadius.circular(12),
-                                    border: Border.all(color: AppColors.divider),
+                                    border: Border.all(
+                                      color: AppColors.divider,
+                                    ),
                                   ),
                                   child: Text(
                                     _pilihHariIni
                                         ? 'Slot hari ini sudah lewat / penuh 🙏\nCoba pilih tanggal lain ya!'
                                         : 'Semua jam pada tanggal ini sudah dibooking 🙏\nCoba pilih tanggal lain ya!',
-                                    style: const TextStyle(fontSize: 12.5, color: AppColors.textSoft),
+                                    style: const TextStyle(
+                                      fontSize: 12.5,
+                                      color: AppColors.textSoft,
+                                    ),
                                   ),
                                 ),
                               ],
@@ -449,15 +548,25 @@ class _DetailDokterScreenState extends State<DetailDokterScreen> {
                           ],
 
                           const SizedBox(height: 18),
-                          Row(children: [
-                            Expanded(child: _KartuInfo(
-                                icon: Icons.access_time_rounded,
-                                label: 'JAM PRAKTIK', value: _jamRingkas())),
-                            const SizedBox(width: 12),
-                            Expanded(child: _KartuInfo(
-                                icon: Icons.chat_rounded,
-                                label: 'SESI', value: _labelDurasiDokter)),
-                          ]),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: _KartuInfo(
+                                  icon: Icons.access_time_rounded,
+                                  label: 'JAM PRAKTIK',
+                                  value: _jamRingkas(),
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: _KartuInfo(
+                                  icon: Icons.chat_rounded,
+                                  label: 'SESI',
+                                  value: _labelDurasiDokter,
+                                ),
+                              ),
+                            ],
+                          ),
                           const SizedBox(height: 22),
                           _tombolBooking(dokter),
                         ],
@@ -476,7 +585,9 @@ class _DetailDokterScreenState extends State<DetailDokterScreen> {
   /// Ringkas semua jadwal jadi satu teks ("Senin 08:00-12:00")
   String _jamRingkas() {
     if (_jadwal.isEmpty) return '-';
-    return _jadwal.map((j) => '${j['hari']} ${j['jamMulai']}-${j['jamSelesai']}').join(', ');
+    return _jadwal
+        .map((j) => '${j['hari']} ${j['jamMulai']}-${j['jamSelesai']}')
+        .join(', ');
   }
 
   // ---- chip hari: hanya tanggal yang PUNYA jadwal (dari 14 hari ke depan) ----
@@ -488,7 +599,8 @@ class _DetailDokterScreenState extends State<DetailDokterScreen> {
       separatorBuilder: (_, _) => const SizedBox(width: 10),
       itemBuilder: (_, i) {
         final d = _tanggalTersedia[i];
-        final terpilih = _tanggalPilihan != null &&
+        final terpilih =
+            _tanggalPilihan != null &&
             _tanggalPilihan!.day == d.day &&
             _tanggalPilihan!.month == d.month;
         return InkWell(
@@ -502,18 +614,30 @@ class _DetailDokterScreenState extends State<DetailDokterScreen> {
             decoration: BoxDecoration(
               color: terpilih ? AppColors.primary : AppColors.card,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: terpilih ? AppColors.primary : AppColors.divider),
+              border: Border.all(
+                color: terpilih ? AppColors.primary : AppColors.divider,
+              ),
             ),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Text(Tanggal.namaHari[d.weekday - 1], style: TextStyle(
-                    fontSize: 12, fontWeight: FontWeight.w600,
-                    color: terpilih ? Colors.white : AppColors.textSoft)),
+                Text(
+                  Tanggal.namaHari[d.weekday - 1],
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: terpilih ? Colors.white : AppColors.textSoft,
+                  ),
+                ),
                 const SizedBox(height: 2),
-                Text('${d.day} ${Tanggal.namaBulan[d.month - 1]}', style: TextStyle(
-                    fontSize: 12.5, fontWeight: FontWeight.w800,
-                    color: terpilih ? Colors.white : AppColors.textDark)),
+                Text(
+                  '${d.day} ${Tanggal.namaBulan[d.month - 1]}',
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w800,
+                    color: terpilih ? Colors.white : AppColors.textDark,
+                  ),
+                ),
               ],
             ),
           ),
@@ -528,7 +652,10 @@ class _DetailDokterScreenState extends State<DetailDokterScreen> {
       width: double.infinity,
       height: 54,
       child: DecoratedBox(
-        decoration: BoxDecoration(borderRadius: BorderRadius.circular(28), boxShadow: AppShadows.button),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(28),
+          boxShadow: AppShadows.button,
+        ),
         child: Material(
           color: AppColors.primary,
           borderRadius: BorderRadius.circular(28),
@@ -540,14 +667,28 @@ class _DetailDokterScreenState extends State<DetailDokterScreen> {
                   ? const SizedBox(
                       width: 20,
                       height: 20,
-                      child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2.4))
+                      child: CircularProgressIndicator(
+                        color: Colors.white,
+                        strokeWidth: 2.4,
+                      ),
+                    )
                   : const Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(Icons.event_available_rounded, color: Colors.white, size: 18),
+                        Icon(
+                          Icons.event_available_rounded,
+                          color: Colors.white,
+                          size: 18,
+                        ),
                         SizedBox(width: 8),
-                        Text('Booking Konsultasi', style: TextStyle(
-                            color: Colors.white, fontSize: 15.5, fontWeight: FontWeight.w800)),
+                        Text(
+                          'Booking Konsultasi',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 15.5,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
                       ],
                     ),
             ),
@@ -568,8 +709,11 @@ class _DetailDokterScreenState extends State<DetailDokterScreen> {
         boxShadow: AppShadows.card,
       ),
       child: dokter.foto != null
-          ? Image.asset(dokter.foto!, fit: BoxFit.cover,
-              errorBuilder: (_, _, _) => _heroFallback(dokter))
+          ? Image.asset(
+              dokter.foto!,
+              fit: BoxFit.cover,
+              errorBuilder: (_, _, _) => _heroFallback(dokter),
+            )
           : _heroFallback(dokter),
     );
   }
@@ -581,8 +725,15 @@ class _DetailDokterScreenState extends State<DetailDokterScreen> {
         children: [
           const Text('🩺', style: TextStyle(fontSize: 44)),
           const SizedBox(height: 8),
-          Text(dokter.nama, textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Color(0xFF6B5836))),
+          Text(
+            dokter.nama,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w800,
+              color: Color(0xFF6B5836),
+            ),
+          ),
         ],
       ),
     );
@@ -594,7 +745,11 @@ class _KartuInfo extends StatelessWidget {
   final String label;
   final String value;
 
-  const _KartuInfo({required this.icon, required this.label, required this.value});
+  const _KartuInfo({
+    required this.icon,
+    required this.label,
+    required this.value,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -610,7 +765,10 @@ class _KartuInfo extends StatelessWidget {
           Container(
             width: 34,
             height: 34,
-            decoration: const BoxDecoration(color: AppColors.primarySoft, shape: BoxShape.circle),
+            decoration: const BoxDecoration(
+              color: AppColors.primarySoft,
+              shape: BoxShape.circle,
+            ),
             child: Icon(icon, size: 16, color: AppColors.primary),
           ),
           const SizedBox(width: 10),
@@ -618,12 +776,26 @@ class _KartuInfo extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(label, style: const TextStyle(
-                    fontSize: 10, fontWeight: FontWeight.w700,
-                    letterSpacing: .5, color: AppColors.textFaint)),
+                Text(
+                  label,
+                  style: const TextStyle(
+                    fontSize: 10,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: .5,
+                    color: AppColors.textFaint,
+                  ),
+                ),
                 const SizedBox(height: 2),
-                Text(value, maxLines: 2, overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800, color: AppColors.textDark)),
+                Text(
+                  value,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.textDark,
+                  ),
+                ),
               ],
             ),
           ),

@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+
 import 'detail_layanan.dart';
 
 /// ==========================================================================
@@ -79,10 +80,8 @@ const List<Layanan> daftarLayanan = [
     rating: 4.7,
     reviews: 210,
     icon: Icons.local_hospital,
-    imagePath:
-        'https://images.unsplash.com/photo-1586773860418-d37222d8fce3?auto=format&fit=crop&w=600&q=60',
-    description:
-        'Rumah sakit umum dengan pelayanan kesehatan lengkap, didukung tenaga medis profesional dan fasilitas yang modern.',
+    imagePath: 'https://images.unsplash.com/photo-1586773860418-d37222d8fce3?auto=format&fit=crop&w=600&q=60',
+    description: 'Rumah sakit umum dengan pelayanan kesehatan lengkap, didukung tenaga medis profesional dan fasilitas yang modern.',
     hoursShort: 'IGD 24 jam • Poliklinik 08.00 - 20.00',
     phone: '0333-123456',
     email: 'info@rsalhuda.co.id',
@@ -103,10 +102,8 @@ const List<Layanan> daftarLayanan = [
     rating: 4.8,
     reviews: 150,
     icon: Icons.local_hospital,
-    imagePath:
-        'https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=600&q=60',
-    description:
-        'Rumah sakit dengan layanan rawat inap dan rawat jalan, didukung dokter spesialis dari berbagai bidang.',
+    imagePath: 'https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=600&q=60',
+    description: 'Rumah sakit dengan layanan rawat inap dan rawat jalan, didukung dokter spesialis dari berbagai bidang.',
     phone: '0331-765432',
     services: ['Poliklinik Umum', 'Rawat Inap', 'Laboratorium', 'Farmasi'],
   ),
@@ -119,8 +116,7 @@ const List<Layanan> daftarLayanan = [
     reviews: 142,
     icon: Icons.local_hospital,
     imagePath: 'https://picsum.photos/seed/rsudharyoto/600/400',
-    description:
-        'Rumah sakit daerah dengan pelayanan BPJS lengkap, mulai dari poliklinik hingga unit gawat darurat.',
+    description: 'Rumah sakit daerah dengan pelayanan BPJS lengkap, mulai dari poliklinik hingga unit gawat darurat.',
     phone: '0334-881234',
     services: ['Poliklinik Umum', 'IGD 24 jam', 'Radiologi', 'Farmasi'],
   ),
@@ -132,10 +128,8 @@ const List<Layanan> daftarLayanan = [
     rating: 4.8,
     reviews: 68,
     icon: Icons.local_pharmacy,
-    imagePath:
-        'https://images.unsplash.com/photo-1587854692152-cbe660dbde88?auto=format&fit=crop&w=600&q=60',
-    description:
-        'Apotek 24 jam dengan stok obat lengkap dan layanan konsultasi farmasis gratis.',
+    imagePath: 'https://images.unsplash.com/photo-1587854692152-cbe660dbde88?auto=format&fit=crop&w=600&q=60',
+    description: 'Apotek 24 jam dengan stok obat lengkap dan layanan konsultasi farmasis gratis.',
     hoursShort: 'Buka 24 jam',
     phone: '0333-456789',
     services: ['Obat Resep', 'Obat Bebas', 'Konsultasi Farmasis', 'Vitamin'],
@@ -162,8 +156,7 @@ const List<Layanan> daftarLayanan = [
     reviews: 120,
     icon: Icons.medical_services_rounded,
     imagePath: 'https://picsum.photos/seed/klinikpratama/600/400',
-    description:
-        'Klinik pratama dengan pelayanan dokter umum dan gigi, tanpa antre lama.',
+    description: 'Klinik pratama dengan pelayanan dokter umum dan gigi, tanpa antre lama.',
     hoursShort: 'Senin - Sabtu, 08.00 - 21.00',
     phone: '0333-987654',
     services: ['Dokter Umum', 'Dokter Gigi', 'Vaksinasi', 'Laboratorium'],
@@ -177,8 +170,7 @@ const List<Layanan> daftarLayanan = [
     reviews: 90,
     icon: Icons.science_rounded,
     imagePath: 'https://picsum.photos/seed/labprodia/600/400',
-    description:
-        'Laboratorium klinik dengan berbagai paket cek kesehatan dan hasil cepat.',
+    description: 'Laboratorium klinik dengan berbagai paket cek kesehatan dan hasil cepat.',
     hoursShort: 'Senin - Sabtu, 06.00 - 18.00',
     phone: '0333-222333',
     services: ['Cek Darah', 'Cek Urine', 'Medical Check Up', 'Swab Test'],
@@ -199,12 +191,12 @@ const List<Layanan> daftarLayanan = [
 /// - Kalau Firestore punya dokumen → pakai dokumen Firestore.
 /// - Kalau Firestore kosong/gagal → pakai daftarLayanan (data bawaan).
 Stream<List<Layanan>> streamLayanan() {
-  return FirebaseFirestore.instance
-      .collection('layanan')
-      .snapshots()
-      .map((snap) {
-    final dariFirestore =
-        snap.docs.map((d) => layananDariDoc(d.data())).toList();
+  return FirebaseFirestore.instance.collection('layanan').snapshots().map((
+    snap,
+  ) {
+    final dariFirestore = snap.docs
+        .map((d) => layananDariDoc(d.data()))
+        .toList();
     return dariFirestore.isNotEmpty ? dariFirestore : daftarLayanan;
   });
 }
@@ -320,7 +312,9 @@ class _InformasiLayananPageState extends State<InformasiLayananPage> {
                 child: Text(
                   'Gagal memuat layanan: ${snap.error}',
                   style: const TextStyle(
-                      fontSize: 12, color: AppColors.textGrey),
+                    fontSize: 12,
+                    color: AppColors.textGrey,
+                  ),
                   textAlign: TextAlign.center,
                 ),
               );
@@ -345,14 +339,16 @@ class _InformasiLayananPageState extends State<InformasiLayananPage> {
               final cocokKategori =
                   _kategoriAktif == 'Semua' || l.category == _kategoriAktif;
               final q = _query.trim().toLowerCase();
-              final cocokCari = q.isEmpty ||
+              final cocokCari =
+                  q.isEmpty ||
                   l.name.toLowerCase().contains(q) ||
                   l.location.toLowerCase().contains(q);
               return cocokKategori && cocokCari;
             }).toList();
 
             // Tahu apakah data berasal dari Firestore atau bawaan.
-            final dariFirestore = snap.data != null &&
+            final dariFirestore =
+                snap.data != null &&
                 snap.data!.isNotEmpty &&
                 !identical(semua, daftarLayanan);
 
@@ -400,22 +396,25 @@ class _InformasiLayananPageState extends State<InformasiLayananPage> {
                       hintText:
                           'Cari rumah sakit, klinik, apotek, atau layanan...',
                       hintStyle: const TextStyle(
-                          fontSize: 12, color: AppColors.textGrey),
-                      prefixIcon: const Icon(Icons.search_rounded,
-                          color: AppColors.textGrey),
+                        fontSize: 12,
+                        color: AppColors.textGrey,
+                      ),
+                      prefixIcon: const Icon(
+                        Icons.search_rounded,
+                        color: AppColors.textGrey,
+                      ),
                       filled: true,
                       fillColor: AppColors.surface,
-                      contentPadding:
-                          const EdgeInsets.symmetric(vertical: 12),
+                      contentPadding: const EdgeInsets.symmetric(vertical: 12),
                       enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
-                        borderSide:
-                            const BorderSide(color: AppColors.outline),
+                        borderSide: const BorderSide(color: AppColors.outline),
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
-                        borderSide:
-                            const BorderSide(color: AppColors.accentDark),
+                        borderSide: const BorderSide(
+                          color: AppColors.accentDark,
+                        ),
                       ),
                     ),
                   ),
@@ -437,9 +436,7 @@ class _InformasiLayananPageState extends State<InformasiLayananPage> {
                         child: Container(
                           width: 72,
                           decoration: BoxDecoration(
-                            color: aktif
-                                ? AppColors.accent
-                                : AppColors.surface,
+                            color: aktif ? AppColors.accent : AppColors.surface,
                             borderRadius: BorderRadius.circular(14),
                             border: Border.all(
                               color: aktif
@@ -567,7 +564,9 @@ class _LayananCard extends StatelessWidget {
                   width: 72,
                   height: 72,
                   child: _SmartImage(
-                      path: layanan.imagePath, icon: layanan.icon),
+                    path: layanan.imagePath,
+                    icon: layanan.icon,
+                  ),
                 ),
               ),
               const SizedBox(width: 12),
@@ -588,7 +587,9 @@ class _LayananCard extends StatelessWidget {
                     const SizedBox(height: 4),
                     Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 8, vertical: 2),
+                        horizontal: 8,
+                        vertical: 2,
+                      ),
                       decoration: BoxDecoration(
                         color: const Color(0xFFFDEFD9),
                         borderRadius: BorderRadius.circular(6),
@@ -606,8 +607,11 @@ class _LayananCard extends StatelessWidget {
                     Row(
                       children: [
                         if (punyaRating) ...[
-                          const Icon(Icons.star_rounded,
-                              size: 15, color: Color(0xFFF2B01E)),
+                          const Icon(
+                            Icons.star_rounded,
+                            size: 15,
+                            color: Color(0xFFF2B01E),
+                          ),
                           const SizedBox(width: 3),
                           Text(
                             '${layanan.rating}',
@@ -620,18 +624,25 @@ class _LayananCard extends StatelessWidget {
                           Text(
                             ' (${layanan.reviews} ulasan)',
                             style: const TextStyle(
-                                fontSize: 10.5, color: AppColors.textGrey),
+                              fontSize: 10.5,
+                              color: AppColors.textGrey,
+                            ),
                           ),
                           const SizedBox(width: 8),
                         ],
                         if (punyaJarak) ...[
-                          const Icon(Icons.near_me_rounded,
-                              size: 12, color: AppColors.accentDark),
+                          const Icon(
+                            Icons.near_me_rounded,
+                            size: 12,
+                            color: AppColors.accentDark,
+                          ),
                           const SizedBox(width: 3),
                           Text(
                             layanan.distance,
                             style: const TextStyle(
-                                fontSize: 10.5, color: AppColors.textGrey),
+                              fontSize: 10.5,
+                              color: AppColors.textGrey,
+                            ),
                           ),
                         ],
                       ],
@@ -639,8 +650,10 @@ class _LayananCard extends StatelessWidget {
                   ],
                 ),
               ),
-              const Icon(Icons.chevron_right_rounded,
-                  color: AppColors.textGrey),
+              const Icon(
+                Icons.chevron_right_rounded,
+                color: AppColors.textGrey,
+              ),
             ],
           ),
         ),

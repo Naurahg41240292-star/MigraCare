@@ -23,20 +23,54 @@ const String kKoleksiSkrining =
     'screenings'; // subcollection users/{uid}/screenings
 
 const List<String> kPathTanggal = [
-  'createdAt', 'dibuatPada', 'dibuat', 'tanggalDibuat', 'dibuat_pada',
-  'akun.createdAt', 'akun.dibuatPada', 'timestamp', 'waktuDibuat',
-  'tanggalSkrining', 'waktuSkrining', 'waktu', 'date', 'time',
+  'createdAt',
+  'dibuatPada',
+  'dibuat',
+  'tanggalDibuat',
+  'dibuat_pada',
+  'akun.createdAt',
+  'akun.dibuatPada',
+  'timestamp',
+  'waktuDibuat',
+  'tanggalSkrining',
+  'waktuSkrining',
+  'waktu',
+  'date',
+  'time',
 ];
 const List<String> kPathRole = ['akun.role', 'role', 'akun.peran', 'peran'];
 const List<String> kPathKategori = ['kategori', 'category', 'topik'];
-const List<String> kPathJenisLayanan =
-    ['jenis', 'tipe', 'type', 'kategori', 'hasil', 'status'];
+const List<String> kPathJenisLayanan = [
+  'jenis',
+  'tipe',
+  'type',
+  'kategori',
+  'hasil',
+  'status',
+];
 const List<String> kPathHasilSkrining = [
-  'hasil', 'hasilSkrining', 'hasil_skrining', 'hasilAkhir', 'hasil_akhir',
-  'result', 'screeningResult', 'status', 'statusSkrining', 'kategori',
-  'kategoriHasil', 'tingkat', 'tingkatMigraine', 'tingkatRisiko',
-  'risiko', 'risk', 'riskLevel', 'kesimpulan', 'diagnosa',
-  'detailJawaban.intensitas', 'detailJawaban.hasil', 'detailJawaban.tingkat',
+  'hasil',
+  'hasilSkrining',
+  'hasil_skrining',
+  'hasilAkhir',
+  'hasil_akhir',
+  'result',
+  'screeningResult',
+  'status',
+  'statusSkrining',
+  'kategori',
+  'kategoriHasil',
+  'tingkat',
+  'tingkatMigraine',
+  'tingkatRisiko',
+  'risiko',
+  'risk',
+  'riskLevel',
+  'kesimpulan',
+  'diagnosa',
+  'detailJawaban.intensitas',
+  'detailJawaban.hasil',
+  'detailJawaban.tingkat',
 ];
 // =====================================================================
 
@@ -51,13 +85,25 @@ const Color _merah = Color(0xFFD9534F);
 const Color _garis = Color(0xFFECE5D8);
 
 const List<String> _bulan = [
-  'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
-  'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'Mei',
+  'Jun',
+  'Jul',
+  'Agu',
+  'Sep',
+  'Okt',
+  'Nov',
+  'Des',
 ];
 
 // ==================== HELPER ====================
 String _formatAngka(num n) => n.toString().replaceAllMapped(
-    RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (m) => '${m[1]}.');
+  RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
+  (m) => '${m[1]}.',
+);
 
 String _fmtTanggal(DateTime d) => '${d.day} ${_bulan[d.month - 1]} ${d.year}';
 String _fmtPendek(DateTime d) => '${d.day} ${_bulan[d.month - 1]}';
@@ -154,7 +200,12 @@ class _DataLaporan {
   final List<_ItemRincian> rincian;
   final bool adaTanggal; // false = field tanggal tidak ketemu di Firestore
   const _DataLaporan(
-      this.total, this.persen, this.grafik, this.rincian, this.adaTanggal);
+    this.total,
+    this.persen,
+    this.grafik,
+    this.rincian,
+    this.adaTanggal,
+  );
 }
 
 enum TabLaporan { pengguna, artikel, layanan, skrining }
@@ -229,8 +280,14 @@ class _AdminLaporanPageState extends State<AdminLaporanPage> {
 
   Future<_DataLaporan> _muatData() async {
     final docs = (await _ambilSnapshot()).docs;
-    final akhirInklusif =
-        DateTime(_akhir.year, _akhir.month, _akhir.day, 23, 59, 59);
+    final akhirInklusif = DateTime(
+      _akhir.year,
+      _akhir.month,
+      _akhir.day,
+      23,
+      59,
+      59,
+    );
 
     // --- cari path field yang benar-benar ada di data ---
     final kandidatGrup = switch (_tab) {
@@ -243,14 +300,14 @@ class _AdminLaporanPageState extends State<AdminLaporanPage> {
     String? pathGrup;
     for (final d in docs) {
       final data = d.data();
-      pathTanggal ??= kPathTanggal
-          .cast<String?>()
-          .firstWhere((p) => _bacaField(data, p!) != null,
-              orElse: () => null);
+      pathTanggal ??= kPathTanggal.cast<String?>().firstWhere(
+        (p) => _bacaField(data, p!) != null,
+        orElse: () => null,
+      );
       pathGrup ??= kandidatGrup.cast<String?>().firstWhere(
-          (p) =>
-              (_bacaField(data, p!)?.toString().trim().isNotEmpty ?? false),
-          orElse: () => null);
+        (p) => (_bacaField(data, p!)?.toString().trim().isNotEmpty ?? false),
+        orElse: () => null,
+      );
       if (pathTanggal != null && pathGrup != null) break;
     }
 
@@ -295,9 +352,11 @@ class _AdminLaporanPageState extends State<AdminLaporanPage> {
 
     // --- data grafik per hari ---
     final grafik = <_TitikGrafik>[];
-    for (var hari = DateTime(_awal.year, _awal.month, _awal.day);
-        !hari.isAfter(akhirInklusif);
-        hari = hari.add(const Duration(days: 1))) {
+    for (
+      var hari = DateTime(_awal.year, _awal.month, _awal.day);
+      !hari.isAfter(akhirInklusif);
+      hari = hari.add(const Duration(days: 1))
+    ) {
       final kunci =
           '${hari.year}-${hari.month.toString().padLeft(2, '0')}-${hari.day.toString().padLeft(2, '0')}';
       grafik.add(_TitikGrafik(hari, perHari[kunci] ?? 0));
@@ -319,22 +378,20 @@ class _AdminLaporanPageState extends State<AdminLaporanPage> {
       final (label, ikon) = _detailGrup(e.key);
       final baru = baruGrup[e.key] ?? 0;
       final sebelum = e.value - baru;
-      final p =
-          sebelum > 0 ? (baru / sebelum * 100) : (baru > 0 ? 100.0 : 0.0);
+      final p = sebelum > 0 ? (baru / sebelum * 100) : (baru > 0 ? 100.0 : 0.0);
       return _ItemRincian(label, e.value, p, ikon);
-    }).toList()
-      ..sort((a, b) => b.jumlah.compareTo(a.jumlah));
+    }).toList()..sort((a, b) => b.jumlah.compareTo(a.jumlah));
 
     // Banner "tanggal tidak ditemukan" hanya kalau datanya memang ada
     // dan field tanggal tidak ketemu (tab skrining punya fallback ID,
     // jadi dianggap selalu ada tanggal).
     return _DataLaporan(
-        total,
-        persen,
-        grafik,
-        rincian,
-        docs.isNotEmpty &&
-            (pathTanggal != null || _tab == TabLaporan.skrining));
+      total,
+      persen,
+      grafik,
+      rincian,
+      docs.isNotEmpty && (pathTanggal != null || _tab == TabLaporan.skrining),
+    );
   }
 
   String _nilaiGrup(Map<String, dynamic> data, String? path) {
@@ -366,12 +423,12 @@ class _AdminLaporanPageState extends State<AdminLaporanPage> {
       case TabLaporan.artikel:
         return (
           nilai == 'lainnya' ? 'Tanpa Kategori' : nilai,
-          Icons.article_outlined
+          Icons.article_outlined,
         );
       case TabLaporan.layanan:
         return (
           nilai == 'screening' ? 'Screening' : nilai,
-          Icons.medical_services_outlined
+          Icons.medical_services_outlined,
         );
       case TabLaporan.skrining:
         switch (nilai) {
@@ -396,11 +453,13 @@ class _AdminLaporanPageState extends State<AdminLaporanPage> {
       final pdf = pw.Document();
 
       final rows = data.rincian
-          .map((r) => [
-                r.label,
-                _formatAngka(r.jumlah),
-                '${r.persen.abs().round()}%',
-              ])
+          .map(
+            (r) => [
+              r.label,
+              _formatAngka(r.jumlah),
+              '${r.persen.abs().round()}%',
+            ],
+          )
           .toList();
 
       pdf.addPage(
@@ -414,21 +473,24 @@ class _AdminLaporanPageState extends State<AdminLaporanPage> {
             ),
           ),
           build: (ctx) => [
-            pw.Text('MigraCare',
-                style:
-                    const pw.TextStyle(fontSize: 10, color: PdfColors.grey700)),
-            pw.SizedBox(height: 4),
-            pw.Text('Laporan ${_labelTab(_tab)}',
-                style: pw.TextStyle(
-                    fontSize: 18, fontWeight: pw.FontWeight.bold)),
+            pw.Text(
+              'MigraCare',
+              style: const pw.TextStyle(fontSize: 10, color: PdfColors.grey700),
+            ),
             pw.SizedBox(height: 4),
             pw.Text(
-                'Periode: ${_fmtTanggal(_awal)} s/d ${_fmtTanggal(_akhir)}',
-                style: const pw.TextStyle(
-                    fontSize: 10, color: PdfColors.grey700)),
-            pw.Text('Dicetak: ${_fmtTanggal(DateTime.now())}',
-                style: const pw.TextStyle(
-                    fontSize: 10, color: PdfColors.grey700)),
+              'Laporan ${_labelTab(_tab)}',
+              style: pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold),
+            ),
+            pw.SizedBox(height: 4),
+            pw.Text(
+              'Periode: ${_fmtTanggal(_awal)} s/d ${_fmtTanggal(_akhir)}',
+              style: const pw.TextStyle(fontSize: 10, color: PdfColors.grey700),
+            ),
+            pw.Text(
+              'Dicetak: ${_fmtTanggal(DateTime.now())}',
+              style: const pw.TextStyle(fontSize: 10, color: PdfColors.grey700),
+            ),
             pw.SizedBox(height: 16),
             pw.Container(
               width: double.infinity,
@@ -441,14 +503,19 @@ class _AdminLaporanPageState extends State<AdminLaporanPage> {
               child: pw.Column(
                 crossAxisAlignment: pw.CrossAxisAlignment.start,
                 children: [
-                  pw.Text('Ringkasan',
-                      style: pw.TextStyle(
-                          fontSize: 12, fontWeight: pw.FontWeight.bold)),
+                  pw.Text(
+                    'Ringkasan',
+                    style: pw.TextStyle(
+                      fontSize: 12,
+                      fontWeight: pw.FontWeight.bold,
+                    ),
+                  ),
                   pw.SizedBox(height: 6),
                   pw.Bullet(text: 'Jumlah total: ${_formatAngka(data.total)}'),
                   pw.Bullet(
-                      text:
-                          'Perubahan dari periode sebelumnya: ${data.persen.round()}%'),
+                    text:
+                        'Perubahan dari periode sebelumnya: ${data.persen.round()}%',
+                  ),
                 ],
               ),
             ),
@@ -457,13 +524,15 @@ class _AdminLaporanPageState extends State<AdminLaporanPage> {
               headers: ['Kategori', 'Jumlah', 'Perubahan'],
               data: rows,
               headerStyle: pw.TextStyle(
-                  fontSize: 10, fontWeight: pw.FontWeight.bold),
+                fontSize: 10,
+                fontWeight: pw.FontWeight.bold,
+              ),
               cellStyle: const pw.TextStyle(fontSize: 10),
               cellAlignment: pw.Alignment.centerLeft,
-              headerDecoration:
-                  const pw.BoxDecoration(color: PdfColors.grey200),
-              border:
-                  pw.TableBorder.all(color: PdfColors.grey400, width: 0.5),
+              headerDecoration: const pw.BoxDecoration(
+                color: PdfColors.grey200,
+              ),
+              border: pw.TableBorder.all(color: PdfColors.grey400, width: 0.5),
               columnWidths: {
                 0: pw.FlexColumnWidth(3),
                 1: pw.FlexColumnWidth(2),
@@ -480,9 +549,8 @@ class _AdminLaporanPageState extends State<AdminLaporanPage> {
       );
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Gagal membuat PDF: $e')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Gagal membuat PDF: $e')));
     } finally {
       _sedangUnduhPdf = false;
     }
@@ -498,8 +566,10 @@ class _AdminLaporanPageState extends State<AdminLaporanPage> {
         backgroundColor: _coklat,
         foregroundColor: Colors.white,
         icon: const Icon(Icons.download_rounded),
-        label: const Text('Unduh PDF',
-            style: TextStyle(fontWeight: FontWeight.w600)),
+        label: const Text(
+          'Unduh PDF',
+          style: TextStyle(fontWeight: FontWeight.w600),
+        ),
       ),
       body: SafeArea(
         child: Column(
@@ -510,14 +580,19 @@ class _AdminLaporanPageState extends State<AdminLaporanPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Laporan',
-                        style: GoogleFonts.poppins(
-                            fontSize: 26,
-                            fontWeight: FontWeight.w700,
-                            color: _teks)),
+                    Text(
+                      'Laporan',
+                      style: GoogleFonts.poppins(
+                        fontSize: 26,
+                        fontWeight: FontWeight.w700,
+                        color: _teks,
+                      ),
+                    ),
                     const SizedBox(height: 4),
-                    Text('Pantau data dan aktivitas aplikasi',
-                        style: GoogleFonts.poppins(fontSize: 13, color: _abu)),
+                    Text(
+                      'Pantau data dan aktivitas aplikasi',
+                      style: GoogleFonts.poppins(fontSize: 13, color: _abu),
+                    ),
                     const SizedBox(height: 16),
                     _kartuRentangTanggal(),
                     const SizedBox(height: 16),
@@ -531,8 +606,8 @@ class _AdminLaporanPageState extends State<AdminLaporanPage> {
                           return const Padding(
                             padding: EdgeInsets.all(48),
                             child: Center(
-                                child: CircularProgressIndicator(
-                                    color: _coklat)),
+                              child: CircularProgressIndicator(color: _coklat),
+                            ),
                           );
                         }
                         if (snapshot.hasError) {
@@ -545,16 +620,23 @@ class _AdminLaporanPageState extends State<AdminLaporanPage> {
                             if (!data.adaTanggal) _bannerPeringatan(),
                             _kartuUtama(data),
                             const SizedBox(height: 20),
-                            Text('Rincian ${_labelTab(_tab)}',
-                                style: GoogleFonts.poppins(
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.w700,
-                                    color: _teks)),
+                            Text(
+                              'Rincian ${_labelTab(_tab)}',
+                              style: GoogleFonts.poppins(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w700,
+                                color: _teks,
+                              ),
+                            ),
                             const SizedBox(height: 12),
                             if (data.rincian.isEmpty)
-                              Text('Belum ada data.',
-                                  style: GoogleFonts.poppins(
-                                      fontSize: 13, color: _abu)),
+                              Text(
+                                'Belum ada data.',
+                                style: GoogleFonts.poppins(
+                                  fontSize: 13,
+                                  color: _abu,
+                                ),
+                              ),
                             ...data.rincian.map(_barisRincian),
                           ],
                         );
@@ -575,9 +657,10 @@ class _AdminLaporanPageState extends State<AdminLaporanPage> {
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-          color: const Color(0xFFFFF6E5),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: const Color(0xFFF0DDB0))),
+        color: const Color(0xFFFFF6E5),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFFF0DDB0)),
+      ),
       child: Row(
         children: [
           const Icon(Icons.info_outline, color: _coklat, size: 20),
@@ -601,19 +684,23 @@ class _AdminLaporanPageState extends State<AdminLaporanPage> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: _garis)),
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: _garis),
+        ),
         child: Row(
           children: [
             const Icon(Icons.trending_up, size: 18, color: _coklat),
             const SizedBox(width: 10),
             Expanded(
-              child: Text('${_fmtTanggal(_awal)} - ${_fmtTanggal(_akhir)}',
-                  style: GoogleFonts.poppins(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w500,
-                      color: _teks)),
+              child: Text(
+                '${_fmtTanggal(_awal)} - ${_fmtTanggal(_akhir)}',
+                style: GoogleFonts.poppins(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                  color: _teks,
+                ),
+              ),
             ),
             const Icon(Icons.calendar_today_outlined, size: 18, color: _teks),
           ],
@@ -631,7 +718,9 @@ class _AdminLaporanPageState extends State<AdminLaporanPage> {
       builder: (context, child) => Theme(
         data: Theme.of(context).copyWith(
           colorScheme: const ColorScheme.light(
-              primary: _coklat, onPrimary: Colors.white),
+            primary: _coklat,
+            onPrimary: Colors.white,
+          ),
         ),
         child: child!,
       ),
@@ -649,9 +738,10 @@ class _AdminLaporanPageState extends State<AdminLaporanPage> {
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(30),
-          border: Border.all(color: _garis)),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(30),
+        border: Border.all(color: _garis),
+      ),
       child: Row(
         children: TabLaporan.values.map((t) {
           final aktif = t == _tab;
@@ -667,14 +757,17 @@ class _AdminLaporanPageState extends State<AdminLaporanPage> {
                 padding: const EdgeInsets.symmetric(vertical: 10),
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                    color: aktif ? _coklat : Colors.transparent,
-                    borderRadius: BorderRadius.circular(24)),
-                child: Text(_labelTab(t),
-                    style: GoogleFonts.poppins(
-                        fontSize: 13,
-                        fontWeight:
-                            aktif ? FontWeight.w600 : FontWeight.w400,
-                        color: aktif ? Colors.white : _abu)),
+                  color: aktif ? _coklat : Colors.transparent,
+                  borderRadius: BorderRadius.circular(24),
+                ),
+                child: Text(
+                  _labelTab(t),
+                  style: GoogleFonts.poppins(
+                    fontSize: 13,
+                    fontWeight: aktif ? FontWeight.w600 : FontWeight.w400,
+                    color: aktif ? Colors.white : _abu,
+                  ),
+                ),
               ),
             ),
           );
@@ -688,20 +781,26 @@ class _AdminLaporanPageState extends State<AdminLaporanPage> {
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: _garis)),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: _garis),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(_judulKartu(_tab),
-              style: GoogleFonts.poppins(fontSize: 13, color: _abu)),
+          Text(
+            _judulKartu(_tab),
+            style: GoogleFonts.poppins(fontSize: 13, color: _abu),
+          ),
           const SizedBox(height: 4),
-          Text(_formatAngka(data.total),
-              style: GoogleFonts.poppins(
-                  fontSize: 32,
-                  fontWeight: FontWeight.w800,
-                  color: _teks)),
+          Text(
+            _formatAngka(data.total),
+            style: GoogleFonts.poppins(
+              fontSize: 32,
+              fontWeight: FontWeight.w800,
+              color: _teks,
+            ),
+          ),
           const SizedBox(height: 4),
           _chipPersen(data.persen, 'dari periode sebelumnya'),
           const SizedBox(height: 16),
@@ -716,14 +815,16 @@ class _AdminLaporanPageState extends State<AdminLaporanPage> {
     final panah = persen > 0 ? '↑' : (persen < 0 ? '↓' : '→');
     return Row(
       children: [
-        Text('$panah ${persen.abs().round()}%',
-            style: GoogleFonts.poppins(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: warna)),
+        Text(
+          '$panah ${persen.abs().round()}%',
+          style: GoogleFonts.poppins(
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+            color: warna,
+          ),
+        ),
         const SizedBox(width: 6),
-        Text(keterangan,
-            style: GoogleFonts.poppins(fontSize: 12, color: _abu)),
+        Text(keterangan, style: GoogleFonts.poppins(fontSize: 12, color: _abu)),
       ],
     );
   }
@@ -733,32 +834,40 @@ class _AdminLaporanPageState extends State<AdminLaporanPage> {
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: _garis)),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: _garis),
+      ),
       child: Row(
         children: [
           Container(
             width: 42,
             height: 42,
             decoration: BoxDecoration(
-                color: _coklatMuda,
-                borderRadius: BorderRadius.circular(12)),
+              color: _coklatMuda,
+              borderRadius: BorderRadius.circular(12),
+            ),
             child: Icon(item.ikon, color: _coklat, size: 22),
           ),
           const SizedBox(width: 12),
           Expanded(
-            child: Text(item.label,
-                style: GoogleFonts.poppins(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: _teks)),
-          ),
-          Text(_formatAngka(item.jumlah),
+            child: Text(
+              item.label,
               style: GoogleFonts.poppins(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
-                  color: _teks)),
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: _teks,
+              ),
+            ),
+          ),
+          Text(
+            _formatAngka(item.jumlah),
+            style: GoogleFonts.poppins(
+              fontSize: 15,
+              fontWeight: FontWeight.w700,
+              color: _teks,
+            ),
+          ),
           const SizedBox(width: 12),
           SizedBox(
             width: 62,
@@ -766,11 +875,12 @@ class _AdminLaporanPageState extends State<AdminLaporanPage> {
               '${item.persen > 0 ? '↑' : (item.persen < 0 ? '↓' : '→')} ${item.persen.abs().round()}%',
               textAlign: TextAlign.right,
               style: GoogleFonts.poppins(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                  color: item.persen > 0
-                      ? _hijau
-                      : (item.persen < 0 ? _merah : _abu)),
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+                color: item.persen > 0
+                    ? _hijau
+                    : (item.persen < 0 ? _merah : _abu),
+              ),
             ),
           ),
         ],
@@ -783,95 +893,55 @@ class _AdminLaporanPageState extends State<AdminLaporanPage> {
       width: double.infinity,
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: _garis)),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: _garis),
+      ),
       child: Column(
         children: [
           const Icon(Icons.cloud_off, color: _merah, size: 40),
           const SizedBox(height: 8),
-          Text('Gagal memuat data dari Firebase',
-              style: GoogleFonts.poppins(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: _teks)),
+          Text(
+            'Gagal memuat data dari Firebase',
+            style: GoogleFonts.poppins(
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              color: _teks,
+            ),
+          ),
           const SizedBox(height: 4),
-          Text(pesan,
-              maxLines: 3,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-              style: GoogleFonts.poppins(fontSize: 11, color: _abu)),
+          Text(
+            pesan,
+            maxLines: 3,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+            style: GoogleFonts.poppins(fontSize: 11, color: _abu),
+          ),
           TextButton(
             onPressed: () => setState(() => _future = _muatData()),
-            child: const Text('Coba Lagi',
-                style: TextStyle(
-                    color: _coklat, fontWeight: FontWeight.w600)),
+            child: const Text(
+              'Coba Lagi',
+              style: TextStyle(color: _coklat, fontWeight: FontWeight.w600),
+            ),
           ),
         ],
       ),
     );
   }
 
-  Widget _bottomNav() {
-    // ⚠️ Kalau bottom nav sudah ada di admin_beranda.dart, method ini
-    //    tidak dipakai — biarkan saja, tidak mengganggu.
-    const items = [
-      (Icons.home_outlined, 'Beranda'),
-      (Icons.bar_chart_outlined, 'Laporan'),
-      (Icons.menu_book_outlined, 'Artikel'),
-      (Icons.settings_outlined, 'Pengaturan'),
-    ];
-    return Container(
-      decoration: BoxDecoration(
-          color: Colors.white,
-          border: Border(top: BorderSide(color: _garis))),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          child: Row(
-            children: List.generate(items.length, (i) {
-              final (ikon, label) = items[i];
-              final aktif = i == 1;
-              return Expanded(
-                child: InkWell(
-                  onTap: () => widget.onNavTap?.call(i),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(ikon, size: 24, color: aktif ? _coklat : _abu),
-                      const SizedBox(height: 2),
-                      Text(label,
-                          style: GoogleFonts.poppins(
-                              fontSize: 11,
-                              fontWeight: aktif
-                                  ? FontWeight.w600
-                                  : FontWeight.w400,
-                              color: aktif ? _coklat : _abu)),
-                    ],
-                  ),
-                ),
-              );
-            }),
-          ),
-        ),
-      ),
-    );
-  }
-
   String _labelTab(TabLaporan t) => switch (t) {
-        TabLaporan.pengguna => 'Pengguna',
-        TabLaporan.artikel => 'Artikel',
-        TabLaporan.layanan => 'Layanan',
-        TabLaporan.skrining => 'Skrining',
-      };
+    TabLaporan.pengguna => 'Pengguna',
+    TabLaporan.artikel => 'Artikel',
+    TabLaporan.layanan => 'Layanan',
+    TabLaporan.skrining => 'Skrining',
+  };
 
   String _judulKartu(TabLaporan t) => switch (t) {
-        TabLaporan.pengguna => 'Jumlah Pengguna',
-        TabLaporan.artikel => 'Jumlah Artikel',
-        TabLaporan.layanan => 'Jumlah Layanan',
-        TabLaporan.skrining => 'Jumlah Skrining',
-      };
+    TabLaporan.pengguna => 'Jumlah Pengguna',
+    TabLaporan.artikel => 'Jumlah Artikel',
+    TabLaporan.layanan => 'Jumlah Layanan',
+    TabLaporan.skrining => 'Jumlah Skrining',
+  };
 }
 
 // ==================== GRAFIK GARIS (tanpa package tambahan) ====================
@@ -883,11 +953,16 @@ class _GrafikGaris extends StatelessWidget {
   Widget build(BuildContext context) {
     if (titik.isEmpty) {
       return Center(
-          child: Text('Tidak ada data pada periode ini',
-              style: GoogleFonts.poppins(fontSize: 12, color: _abu)));
+        child: Text(
+          'Tidak ada data pada periode ini',
+          style: GoogleFonts.poppins(fontSize: 12, color: _abu),
+        ),
+      );
     }
     return CustomPaint(
-        painter: _GrafikPainter(titik: titik), size: Size.infinite);
+      painter: _GrafikPainter(titik: titik),
+      size: Size.infinite,
+    );
   }
 }
 
@@ -904,8 +979,9 @@ class _GrafikPainter extends CustomPainter {
     final lebar = kanan - kiri;
     final tinggi = bawah - padAtas;
 
-    final nilaiMax =
-        titik.map((t) => t.nilai).fold<int>(0, (a, b) => a > b ? a : b);
+    final nilaiMax = titik
+        .map((t) => t.nilai)
+        .fold<int>(0, (a, b) => a > b ? a : b);
     double sumbuMax, langkah;
     if (nilaiMax <= 0) {
       sumbuMax = 4;
@@ -925,8 +1001,12 @@ class _GrafikPainter extends CustomPainter {
       if (v > sumbuMax) break;
       final yy = yDari(v);
       canvas.drawLine(Offset(kiri, yy), Offset(kanan, yy), catGaris);
-      _gambarTeks(canvas, _formatAngka(v.round()), Offset(kiri - 6, yy - 6),
-          kananRata: true);
+      _gambarTeks(
+        canvas,
+        _formatAngka(v.round()),
+        Offset(kiri - 6, yy - 6),
+        kananRata: true,
+      );
     }
 
     final posisi = <Offset>[];
@@ -965,12 +1045,18 @@ class _GrafikPainter extends CustomPainter {
     final n = titik.length;
     final indeks = <int>{0, n - 1};
     if (n > 4) {
-      indeks..add(n ~/ 4)..add(n ~/ 2)..add((n * 3) ~/ 4);
+      indeks
+        ..add(n ~/ 4)
+        ..add(n ~/ 2)
+        ..add((n * 3) ~/ 4);
     }
     for (final i in indeks) {
-      _gambarTeks(canvas, _fmtPendek(titik[i].tanggal),
-          Offset(posisi[i].dx, bawah + 6),
-          tengah: true);
+      _gambarTeks(
+        canvas,
+        _fmtPendek(titik[i].tanggal),
+        Offset(posisi[i].dx, bawah + 6),
+        tengah: true,
+      );
     }
   }
 
@@ -989,12 +1075,18 @@ class _GrafikPainter extends CustomPainter {
     return nice * pow(10, eksponen).toDouble();
   }
 
-  void _gambarTeks(Canvas canvas, String teks, Offset pos,
-      {bool kananRata = false, bool tengah = false}) {
+  void _gambarTeks(
+    Canvas canvas,
+    String teks,
+    Offset pos, {
+    bool kananRata = false,
+    bool tengah = false,
+  }) {
     final tp = TextPainter(
       text: TextSpan(
-          text: teks,
-          style: GoogleFonts.poppins(fontSize: 10, color: _abu)),
+        text: teks,
+        style: GoogleFonts.poppins(fontSize: 10, color: _abu),
+      ),
       textDirection: TextDirection.ltr,
     )..layout();
     var dx = pos.dx;

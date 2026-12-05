@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import 'masuk.dart';
 import 'daftar.dart';
 
@@ -103,10 +104,10 @@ class WelcomePage extends StatelessWidget {
                 height: 54,
                 child: OutlinedButton(
                   onPressed: () {
-                        Navigator.of(context).push(
-                            MaterialPageRoute(builder: (_) => const DaftarPage()),
-                        );
-                        },
+                    Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => const DaftarPage()),
+                    );
+                  },
                   style: OutlinedButton.styleFrom(
                     backgroundColor: Colors.white,
                     foregroundColor: _Wc.gold,
@@ -129,10 +130,11 @@ class WelcomePage extends StatelessWidget {
     );
   }
 }
-  class _Wc {
-    static const Color bg = Color(0xFFFDF9F4);
-    static const Color textDark = Color(0xFF3A3028);
-    static const Color textGrey = Color(0xFF8A8178);
-    static const Color button = Color(0xFFD5892C);
-    static const Color gold = Color(0xFFC58A24);
-  }
+
+class _Wc {
+  static const Color bg = Color(0xFFFDF9F4);
+  static const Color textDark = Color(0xFF3A3028);
+  static const Color textGrey = Color(0xFF8A8178);
+  static const Color button = Color(0xFFD5892C);
+  static const Color gold = Color(0xFFC58A24);
+}

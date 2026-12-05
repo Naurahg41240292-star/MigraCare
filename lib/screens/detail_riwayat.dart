@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../models/obat.dart';
 
 /// ==========================================================================
@@ -22,11 +23,27 @@ class DetailRiwayatPage extends StatelessWidget {
   static const Color orangeBg = Color(0xFFFDEEDC);
 
   static const List<String> _namaHari = [
-    'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu',
+    'Senin',
+    'Selasa',
+    'Rabu',
+    'Kamis',
+    'Jumat',
+    'Sabtu',
+    'Minggu',
   ];
   static const List<String> _namaBulan = [
-    'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli',
-    'Agustus', 'September', 'Oktober', 'November', 'Desember',
+    'Januari',
+    'Februari',
+    'Maret',
+    'April',
+    'Mei',
+    'Juni',
+    'Juli',
+    'Agustus',
+    'September',
+    'Oktober',
+    'November',
+    'Desember',
   ];
 
   String get _tanggalTampil =>
@@ -37,13 +54,16 @@ class DetailRiwayatPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final store = PengingatStore.instance;
-    final entri = store.daftarRiwayat
-        .where((r) =>
-            r.tanggal.year == tanggal.year &&
-            r.tanggal.month == tanggal.month &&
-            r.tanggal.day == tanggal.day)
-        .toList()
-      ..sort((a, b) => a.jam.compareTo(b.jam));
+    final entri =
+        store.daftarRiwayat
+            .where(
+              (r) =>
+                  r.tanggal.year == tanggal.year &&
+                  r.tanggal.month == tanggal.month &&
+                  r.tanggal.day == tanggal.day,
+            )
+            .toList()
+          ..sort((a, b) => a.jam.compareTo(b.jam));
 
     return Scaffold(
       backgroundColor: background,
@@ -51,13 +71,17 @@ class DetailRiwayatPage extends StatelessWidget {
         backgroundColor: background,
         elevation: 0,
         iconTheme: const IconThemeData(color: textDark),
-        title: const Text('Detail Riwayat',
-            style: TextStyle(color: textDark, fontWeight: FontWeight.w800)),
+        title: const Text(
+          'Detail Riwayat',
+          style: TextStyle(color: textDark, fontWeight: FontWeight.w800),
+        ),
       ),
       body: entri.isEmpty
           ? const Center(
-              child: Text('Tidak ada riwayat pada tanggal ini.',
-                  style: TextStyle(color: textGrey)),
+              child: Text(
+                'Tidak ada riwayat pada tanggal ini.',
+                style: TextStyle(color: textGrey),
+              ),
             )
           : SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
@@ -75,14 +99,16 @@ class DetailRiwayatPage extends StatelessWidget {
                     ),
                     child: Row(
                       children: [
-                        const Icon(Icons.calendar_month_rounded,
-                            color: orange),
+                        const Icon(Icons.calendar_month_rounded, color: orange),
                         const SizedBox(width: 12),
-                        Text(_tanggalTampil,
-                            style: const TextStyle(
-                                fontWeight: FontWeight.w700,
-                                fontSize: 16,
-                                color: textDark)),
+                        Text(
+                          _tanggalTampil,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 16,
+                            color: textDark,
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -113,9 +139,10 @@ class DetailRiwayatPage extends StatelessWidget {
                           child: Text(
                             'Riwayat ini berdasarkan pengingat yang telah anda atur di MigraCare',
                             style: TextStyle(
-                                fontSize: 12.5,
-                                color: textDark,
-                                height: 1.4),
+                              fontSize: 12.5,
+                              color: textDark,
+                              height: 1.4,
+                            ),
                           ),
                         ),
                       ],
@@ -139,8 +166,9 @@ class DetailRiwayatPage extends StatelessWidget {
       }
     }
     final bentuk = obat?.bentukSediaan ?? '';
-    final catatan =
-        (r.catatan != null && r.catatan!.isNotEmpty) ? r.catatan! : '-';
+    final catatan = (r.catatan != null && r.catatan!.isNotEmpty)
+        ? r.catatan!
+        : '-';
 
     return Container(
       width: double.infinity,
@@ -156,33 +184,45 @@ class DetailRiwayatPage extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(pagi ? Icons.wb_sunny_rounded : Icons.nights_stay_rounded,
-                  color: orange, size: 22),
+              Icon(
+                pagi ? Icons.wb_sunny_rounded : Icons.nights_stay_rounded,
+                color: orange,
+                size: 22,
+              ),
               const SizedBox(width: 10),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(_jamTampil(r.jam),
-                        style: const TextStyle(
-                            fontWeight: FontWeight.w800,
-                            fontSize: 16,
-                            color: textDark)),
-                    Text('${r.namaObat} ${r.dosisObat}',
-                        style: const TextStyle(
-                            fontWeight: FontWeight.w600,
-                            fontSize: 13,
-                            color: textDark)),
+                    Text(
+                      _jamTampil(r.jam),
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w800,
+                        fontSize: 16,
+                        color: textDark,
+                      ),
+                    ),
+                    Text(
+                      '${r.namaObat} ${r.dosisObat}',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w600,
+                        fontSize: 13,
+                        color: textDark,
+                      ),
+                    ),
                     if (bentuk.isNotEmpty)
-                      Text('1 $bentuk',
-                          style: const TextStyle(
-                              fontSize: 12, color: textGrey)),
+                      Text(
+                        '1 $bentuk',
+                        style: const TextStyle(fontSize: 12, color: textGrey),
+                      ),
                   ],
                 ),
               ),
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
                   color: r.sudahDiminum ? greenBg : orangeBg,
                   borderRadius: BorderRadius.circular(12),
@@ -193,8 +233,9 @@ class DetailRiwayatPage extends StatelessWidget {
                     Text(
                       r.sudahDiminum ? 'Sudah diminum' : 'Belum diminum',
                       style: TextStyle(
-                          fontSize: 11,
-                          color: r.sudahDiminum ? green : orange),
+                        fontSize: 11,
+                        color: r.sudahDiminum ? green : orange,
+                      ),
                     ),
                     const SizedBox(width: 4),
                     Icon(
@@ -228,14 +269,19 @@ class DetailRiwayatPage extends StatelessWidget {
         Icon(icon, size: 18, color: textGrey),
         const SizedBox(width: 10),
         Expanded(
-          child: Text(label,
-              style: const TextStyle(fontSize: 13, color: textGrey)),
+          child: Text(
+            label,
+            style: const TextStyle(fontSize: 13, color: textGrey),
+          ),
         ),
-        Text(nilai,
-            style: const TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                color: textDark)),
+        Text(
+          nilai,
+          style: const TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+            color: textDark,
+          ),
+        ),
       ],
     );
   }

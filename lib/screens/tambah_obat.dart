@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../models/obat.dart';
 import '../services/notifikasi_service.dart';
 
@@ -103,9 +104,8 @@ class _TambahObatPageState extends State<TambahObatPage> {
       builder: (context, child) {
         return Theme(
           data: Theme.of(context).copyWith(
-            colorScheme: Theme.of(context).colorScheme.copyWith(
-                  primary: orange,
-                ),
+            colorScheme: Theme.of(context).colorScheme
+                .copyWith(primary: orange),
             timePickerTheme: const TimePickerThemeData(
               hourMinuteColor: fieldFill,
               dialHandColor: orange,
@@ -148,8 +148,9 @@ class _TambahObatPageState extends State<TambahObatPage> {
       id: PengingatStore.buatId(),
       nama: nama,
       dosis: _dosisC.text.trim(),
-      bentukSediaan:
-          _bentukC.text.trim().isEmpty ? 'Tablet' : _bentukC.text.trim(),
+      bentukSediaan: _bentukC.text.trim().isEmpty
+          ? 'Tablet'
+          : _bentukC.text.trim(),
       catatan: _catatanC.text.trim(),
       aturanPakai: _aturanPakai,
       jamList: jamListString,
@@ -181,8 +182,10 @@ class _TambahObatPageState extends State<TambahObatPage> {
         backgroundColor: background,
         elevation: 0,
         iconTheme: const IconThemeData(color: textDark),
-        title: const Text('Tambah Obat',
-            style: TextStyle(color: textDark, fontWeight: FontWeight.w800)),
+        title: const Text(
+          'Tambah Obat',
+          style: TextStyle(color: textDark, fontWeight: FontWeight.w800),
+        ),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
@@ -195,8 +198,10 @@ class _TambahObatPageState extends State<TambahObatPage> {
 
             _label('Dosis'),
             _textField(_dosisC, hint: 'Contoh: 50 mg'),
-            const Text('*Masukkan dosis sesuai pada resep',
-                style: TextStyle(fontSize: 11, color: textGrey)),
+            const Text(
+              '*Masukkan dosis sesuai pada resep',
+              style: TextStyle(fontSize: 11, color: textGrey),
+            ),
             const SizedBox(height: 16),
 
             _label('Bentuk Sediaan'),
@@ -204,8 +209,11 @@ class _TambahObatPageState extends State<TambahObatPage> {
             const SizedBox(height: 16),
 
             _label('Catatan (Opsional)'),
-            _textField(_catatanC,
-                hint: 'Contoh: Jangan diminum bersama kopi', maxLines: 3),
+            _textField(
+              _catatanC,
+              hint: 'Contoh: Jangan diminum bersama kopi',
+              maxLines: 3,
+            ),
             const SizedBox(height: 16),
 
             // ===== ATURAN PAKAI (sekaligus tentukan jumlah slot jam) =====
@@ -240,17 +248,19 @@ class _TambahObatPageState extends State<TambahObatPage> {
             Row(
               children: [
                 const Expanded(
-                  child: Text('Jam Minum',
-                      style: TextStyle(
-                          fontWeight: FontWeight.w700,
-                          fontSize: 14,
-                          color: textDark)),
+                  child: Text(
+                    'Jam Minum',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 14,
+                      color: textDark,
+                    ),
+                  ),
                 ),
                 TextButton.icon(
                   onPressed: () => setState(_resetJamDariAturan),
                   icon: const Icon(Icons.refresh_rounded, size: 16),
-                  label: const Text('Reset',
-                      style: TextStyle(fontSize: 12)),
+                  label: const Text('Reset', style: TextStyle(fontSize: 12)),
                   style: TextButton.styleFrom(foregroundColor: orange),
                 ),
               ],
@@ -277,11 +287,13 @@ class _TambahObatPageState extends State<TambahObatPage> {
                   elevation: 0,
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12)),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
                 ),
-                child: const Text('Simpan Obat',
-                    style:
-                        TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                child: const Text(
+                  'Simpan Obat',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                ),
               ),
             ),
           ],
@@ -326,22 +338,27 @@ class _TambahObatPageState extends State<TambahObatPage> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(label,
-                            style: const TextStyle(
-                                fontSize: 11, color: textGrey)),
+                        Text(
+                          label,
+                          style: const TextStyle(fontSize: 11, color: textGrey),
+                        ),
                         const SizedBox(height: 2),
-                        Text(_formatJamUI(jam),
-                            style: const TextStyle(
-                              fontSize: 17,
-                              fontWeight: FontWeight.w800,
-                              color: textDark,
-                            )),
+                        Text(
+                          _formatJamUI(jam),
+                          style: const TextStyle(
+                            fontSize: 17,
+                            fontWeight: FontWeight.w800,
+                            color: textDark,
+                          ),
+                        ),
                       ],
                     ),
                   ),
                   Container(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 10, vertical: 6),
+                      horizontal: 10,
+                      vertical: 6,
+                    ),
                     decoration: BoxDecoration(
                       color: fieldFill,
                       borderRadius: BorderRadius.circular(8),
@@ -351,11 +368,14 @@ class _TambahObatPageState extends State<TambahObatPage> {
                       children: const [
                         Icon(Icons.edit_rounded, size: 14, color: orange),
                         SizedBox(width: 4),
-                        Text('Ubah',
-                            style: TextStyle(
-                                fontSize: 11,
-                                color: orange,
-                                fontWeight: FontWeight.w700)),
+                        Text(
+                          'Ubah',
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: orange,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -369,14 +389,22 @@ class _TambahObatPageState extends State<TambahObatPage> {
   }
 
   Widget _label(String text) => Padding(
-        padding: const EdgeInsets.only(bottom: 8),
-        child: Text(text,
-            style: const TextStyle(
-                fontWeight: FontWeight.w700, fontSize: 14, color: textDark)),
-      );
+    padding: const EdgeInsets.only(bottom: 8),
+    child: Text(
+      text,
+      style: const TextStyle(
+        fontWeight: FontWeight.w700,
+        fontSize: 14,
+        color: textDark,
+      ),
+    ),
+  );
 
-  Widget _textField(TextEditingController controller,
-      {String? hint, int maxLines = 1}) {
+  Widget _textField(
+    TextEditingController controller, {
+    String? hint,
+    int maxLines = 1,
+  }) {
     return TextField(
       controller: controller,
       maxLines: maxLines,
@@ -384,8 +412,10 @@ class _TambahObatPageState extends State<TambahObatPage> {
         hintText: hint,
         filled: true,
         fillColor: fieldFill,
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 14,
+          vertical: 14,
+        ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
           borderSide: const BorderSide(color: fieldBorder),

@@ -4,7 +4,6 @@ import 'package:firebase_auth/firebase_auth.dart';
 
 abstract class _Jd {
   static const Color bg = Color(0xFFFAF4EA);
-  static const Color gold = Color(0xFFC08A2B);
   static const Color textDark = Color(0xFF33261A);
   static const Color textGrey = Color(0xFF9C948A);
   static const Color outline = Color(0xFFE5DCCB);
@@ -26,7 +25,13 @@ class JadwalSayaPage extends StatefulWidget {
 
 class _JadwalSayaPageState extends State<JadwalSayaPage> {
   static const List<String> _hariList = [
-    'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu',
+    'Senin',
+    'Selasa',
+    'Rabu',
+    'Kamis',
+    'Jumat',
+    'Sabtu',
+    'Minggu',
   ];
   static const int durasiMenit = 30; // revisi #2: durasi per sesi chat
 
@@ -52,19 +57,14 @@ class _JadwalSayaPageState extends State<JadwalSayaPage> {
       final snap = await _col(uid).orderBy('hari').get();
       if (!mounted) return;
       setState(() {
-        _jadwal = snap.docs
-            .map((d) => {
-                  'id': d.id,
-                  ...d.data(),
-                })
-            .toList();
+        _jadwal = snap.docs.map((d) => {'id': d.id, ...d.data()}).toList();
         _loading = false;
       });
     } catch (e) {
       if (mounted) {
         setState(() => _loading = false);
-        ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Gagal memuat jadwal: $e')));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('Gagal memuat jadwal: $e')));
       }
     }
   }
@@ -97,12 +97,14 @@ class _JadwalSayaPageState extends State<JadwalSayaPage> {
     TimeOfDay mulai = existing != null
         ? TimeOfDay(
             hour: int.parse((existing['jamMulai'] as String).split(':')[0]),
-            minute: int.parse((existing['jamMulai'] as String).split(':')[1]))
+            minute: int.parse((existing['jamMulai'] as String).split(':')[1]),
+          )
         : const TimeOfDay(hour: 8, minute: 0);
     TimeOfDay selesai = existing != null
         ? TimeOfDay(
             hour: int.parse((existing['jamSelesai'] as String).split(':')[0]),
-            minute: int.parse((existing['jamSelesai'] as String).split(':')[1]))
+            minute: int.parse((existing['jamSelesai'] as String).split(':')[1]),
+          )
         : const TimeOfDay(hour: 12, minute: 0);
 
     final ok = await showModalBottomSheet<bool>(
@@ -115,23 +117,33 @@ class _JadwalSayaPageState extends State<JadwalSayaPage> {
       builder: (context) => StatefulBuilder(
         builder: (context, setSheet) => Padding(
           padding: EdgeInsets.fromLTRB(
-              20, 20, 20, MediaQuery.of(context).viewInsets.bottom + 24),
+            20,
+            20,
+            20,
+            MediaQuery.of(context).viewInsets.bottom + 24,
+          ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(existing == null ? 'Tambah Jadwal' : 'Edit Jadwal',
-                  style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w800,
-                      color: _Jd.textDark)),
+              Text(
+                existing == null ? 'Tambah Jadwal' : 'Edit Jadwal',
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w800,
+                  color: _Jd.textDark,
+                ),
+              ),
               const SizedBox(height: 18),
 
-              const Text('Hari',
-                  style: TextStyle(
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w700,
-                      color: _Jd.textDark)),
+              const Text(
+                'Hari',
+                style: TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w700,
+                  color: _Jd.textDark,
+                ),
+              ),
               const SizedBox(height: 8),
               Wrap(
                 spacing: 8,
@@ -143,8 +155,9 @@ class _JadwalSayaPageState extends State<JadwalSayaPage> {
                     selected: selected,
                     selectedColor: const Color(0xFFC9822E),
                     labelStyle: TextStyle(
-                        color: selected ? Colors.white : _Jd.textDark,
-                        fontSize: 12.5),
+                      color: selected ? Colors.white : _Jd.textDark,
+                      fontSize: 12.5,
+                    ),
                     onSelected: (_) => setSheet(() => hari = h),
                   );
                 }).toList(),
@@ -157,32 +170,41 @@ class _JadwalSayaPageState extends State<JadwalSayaPage> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text('Jam Mulai',
-                            style: TextStyle(
-                                fontSize: 12.5,
-                                fontWeight: FontWeight.w700,
-                                color: _Jd.textDark)),
+                        const Text(
+                          'Jam Mulai',
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w700,
+                            color: _Jd.textDark,
+                          ),
+                        ),
                         const SizedBox(height: 8),
                         InkWell(
                           onTap: () async {
                             final t = await showTimePicker(
-                                context: context,
-                                initialTime: mulai);
+                              context: context,
+                              initialTime: mulai,
+                            );
                             if (t != null) setSheet(() => mulai = t);
                           },
                           child: Container(
                             width: double.infinity,
                             padding: const EdgeInsets.symmetric(
-                                vertical: 12, horizontal: 12),
+                              vertical: 12,
+                              horizontal: 12,
+                            ),
                             decoration: BoxDecoration(
                               color: Colors.white,
                               borderRadius: BorderRadius.circular(10),
-                              border:
-                                  Border.all(color: _Jd.outline)),
-                            child: Text(mulai.format(context),
-                                style: const TextStyle(
-                                    fontSize: 13,
-                                    color: _Jd.textDark)),
+                              border: Border.all(color: _Jd.outline),
+                            ),
+                            child: Text(
+                              mulai.format(context),
+                              style: const TextStyle(
+                                fontSize: 13,
+                                color: _Jd.textDark,
+                              ),
+                            ),
                           ),
                         ),
                       ],
@@ -193,32 +215,41 @@ class _JadwalSayaPageState extends State<JadwalSayaPage> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text('Jam Selesai',
-                            style: TextStyle(
-                                fontSize: 12.5,
-                                fontWeight: FontWeight.w700,
-                                color: _Jd.textDark)),
+                        const Text(
+                          'Jam Selesai',
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w700,
+                            color: _Jd.textDark,
+                          ),
+                        ),
                         const SizedBox(height: 8),
                         InkWell(
                           onTap: () async {
                             final t = await showTimePicker(
-                                context: context,
-                                initialTime: selesai);
+                              context: context,
+                              initialTime: selesai,
+                            );
                             if (t != null) setSheet(() => selesai = t);
                           },
                           child: Container(
                             width: double.infinity,
                             padding: const EdgeInsets.symmetric(
-                                vertical: 12, horizontal: 12),
+                              vertical: 12,
+                              horizontal: 12,
+                            ),
                             decoration: BoxDecoration(
                               color: Colors.white,
                               borderRadius: BorderRadius.circular(10),
-                              border:
-                                  Border.all(color: _Jd.outline)),
-                            child: Text(selesai.format(context),
-                                style: const TextStyle(
-                                    fontSize: 13,
-                                    color: _Jd.textDark)),
+                              border: Border.all(color: _Jd.outline),
+                            ),
+                            child: Text(
+                              selesai.format(context),
+                              style: const TextStyle(
+                                fontSize: 13,
+                                color: _Jd.textDark,
+                              ),
+                            ),
                           ),
                         ),
                       ],
@@ -233,8 +264,7 @@ class _JadwalSayaPageState extends State<JadwalSayaPage> {
                   _jamKeMenit(_menitKeJam(selesai.hour * 60 + selesai.minute)))
                 Text(
                   '${hitungSlot(_menitKeJam(mulai.hour * 60 + mulai.minute), _menitKeJam(selesai.hour * 60 + selesai.minute)).length} slot × ${durasiMenit} menit tersedia',
-                  style: const TextStyle(
-                      fontSize: 11.5, color: _Jd.textGrey),
+                  style: const TextStyle(fontSize: 11.5, color: _Jd.textGrey),
                 ),
 
               const SizedBox(height: 20),
@@ -248,11 +278,13 @@ class _JadwalSayaPageState extends State<JadwalSayaPage> {
                     foregroundColor: Colors.white,
                     elevation: 0,
                     shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12)),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                   ),
-                  child: const Text('Simpan',
-                      style: TextStyle(
-                          fontSize: 14, fontWeight: FontWeight.w700)),
+                  child: const Text(
+                    'Simpan',
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+                  ),
                 ),
               ),
             ],
@@ -266,8 +298,11 @@ class _JadwalSayaPageState extends State<JadwalSayaPage> {
     // Validasi jam
     if (_jamKeMenit(mulai.format(context)) >=
         _jamKeMenit(selesai.format(context))) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('Jam selesai harus lebih besar dari jam mulai')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Jam selesai harus lebih besar dari jam mulai'),
+        ),
+      );
       return;
     }
 
@@ -288,8 +323,9 @@ class _JadwalSayaPageState extends State<JadwalSayaPage> {
       _muat();
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Gagal menyimpan jadwal: $e')));
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Gagal menyimpan jadwal: $e')));
       }
     }
   }
@@ -307,16 +343,19 @@ class _JadwalSayaPageState extends State<JadwalSayaPage> {
       appBar: AppBar(
         backgroundColor: _Jd.bg,
         elevation: 0,
-        title: const Text('Jadwal Saya',
-            style: TextStyle(
-                fontSize: 17,
-                fontWeight: FontWeight.w800,
-                color: _Jd.textDark)),
+        title: const Text(
+          'Jadwal Saya',
+          style: TextStyle(
+            fontSize: 17,
+            fontWeight: FontWeight.w800,
+            color: _Jd.textDark,
+          ),
+        ),
         actions: [
           IconButton(
-              onPressed: _muat,
-              icon: const Icon(Icons.refresh_rounded,
-                  color: _Jd.textDark)),
+            onPressed: _muat,
+            icon: const Icon(Icons.refresh_rounded, color: _Jd.textDark),
+          ),
         ],
       ),
       floatingActionButton: FloatingActionButton(
@@ -329,25 +368,33 @@ class _JadwalSayaPageState extends State<JadwalSayaPage> {
           : RefreshIndicator(
               onRefresh: _muat,
               child: _jadwal.isEmpty
-                  ? ListView(children: const [
-                      SizedBox(height: 120),
-                      Icon(Icons.event_available_rounded,
-                          size: 48, color: _Jd.textGrey),
-                      SizedBox(height: 12),
-                      Center(
+                  ? ListView(
+                      children: const [
+                        SizedBox(height: 120),
+                        Icon(
+                          Icons.event_available_rounded,
+                          size: 48,
+                          color: _Jd.textGrey,
+                        ),
+                        SizedBox(height: 12),
+                        Center(
                           child: Text(
-                              'Belum ada jadwal.\nTekan tombol + untuk menambah.',
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                  color: _Jd.textGrey, fontSize: 13))),
-                    ])
+                            'Belum ada jadwal.\nTekan tombol + untuk menambah.',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(color: _Jd.textGrey, fontSize: 13),
+                          ),
+                        ),
+                      ],
+                    )
                   : ListView.builder(
                       padding: const EdgeInsets.fromLTRB(20, 8, 20, 90),
                       itemCount: _jadwal.length,
                       itemBuilder: (context, i) {
                         final j = _jadwal[i];
-                        final slots =
-                            hitungSlot(j['jamMulai'], j['jamSelesai']);
+                        final slots = hitungSlot(
+                          j['jamMulai'],
+                          j['jamSelesai'],
+                        );
                         return Container(
                           margin: const EdgeInsets.only(bottom: 12),
                           padding: const EdgeInsets.all(14),
@@ -366,40 +413,49 @@ class _JadwalSayaPageState extends State<JadwalSayaPage> {
                                   shape: BoxShape.circle,
                                 ),
                                 child: const Icon(
-                                    Icons.schedule_rounded,
-                                    color: Color(0xFFC99A2C)),
+                                  Icons.schedule_rounded,
+                                  color: Color(0xFFC99A2C),
+                                ),
                               ),
                               const SizedBox(width: 12),
                               Expanded(
                                 child: Column(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.start,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text(j['hari'],
-                                        style: const TextStyle(
-                                            fontSize: 14.5,
-                                            fontWeight: FontWeight.w800,
-                                            color: _Jd.textDark)),
+                                    Text(
+                                      j['hari'],
+                                      style: const TextStyle(
+                                        fontSize: 14.5,
+                                        fontWeight: FontWeight.w800,
+                                        color: _Jd.textDark,
+                                      ),
+                                    ),
                                     const SizedBox(height: 3),
                                     Text(
-                                        '${j['jamMulai']} – ${j['jamSelesai']} • ${slots.length} slot',
-                                        style: const TextStyle(
-                                            fontSize: 12,
-                                            color: _Jd.textGrey)),
+                                      '${j['jamMulai']} – ${j['jamSelesai']} • ${slots.length} slot',
+                                      style: const TextStyle(
+                                        fontSize: 12,
+                                        color: _Jd.textGrey,
+                                      ),
+                                    ),
                                   ],
                                 ),
                               ),
                               IconButton(
-                                onPressed: () =>
-                                    _formJadwal(existing: j),
-                                icon: const Icon(Icons.edit_rounded,
-                                    size: 20,
-                                    color: Color(0xFFC99A2C)),
+                                onPressed: () => _formJadwal(existing: j),
+                                icon: const Icon(
+                                  Icons.edit_rounded,
+                                  size: 20,
+                                  color: Color(0xFFC99A2C),
+                                ),
                               ),
                               IconButton(
                                 onPressed: () => _hapus(j['id']),
-                                icon: const Icon(Icons.delete_rounded,
-                                    size: 20, color: Color(0xFFE55555)),
+                                icon: const Icon(
+                                  Icons.delete_rounded,
+                                  size: 20,
+                                  color: Color(0xFFE55555),
+                                ),
                               ),
                             ],
                           ),

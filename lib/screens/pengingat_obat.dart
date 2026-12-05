@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
 import '../models/obat.dart';
 import '../services/notifikasi_service.dart'; // ← SESUAIKAN NAMA FILE
 import 'tambah_obat.dart';
@@ -54,7 +55,7 @@ class _PengingatObatPageState extends State<PengingatObatPage> {
   }
 
   // ===== HANDLER SWITCH =====
-    Future<void> _togglePengingat(bool value) async {
+  Future<void> _togglePengingat(bool value) async {
     setState(() => pengingatAktif = value);
 
     // ===== TAMBAHAN: save state ke SharedPreferences =====
@@ -70,9 +71,9 @@ class _PengingatObatPageState extends State<PengingatObatPage> {
     } else {
       await NotificationService.instance.batalkanSemua();
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Pengingat obat dimatikan')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Pengingat obat dimatikan')));
     }
   }
 
@@ -85,35 +86,46 @@ class _PengingatObatPageState extends State<PengingatObatPage> {
         elevation: 0,
         centerTitle: true,
         iconTheme: const IconThemeData(color: textDark),
-        title: const Text('Pengingat Obat',
-            style: TextStyle(color: textDark, fontWeight: FontWeight.w800)),
+        title: const Text(
+          'Pengingat Obat',
+          style: TextStyle(color: textDark, fontWeight: FontWeight.w800),
+        ),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _kartu(Row(
-              children: [
-                const Expanded(
-                  child: Text('Aktifkan Pengingat',
+            _kartu(
+              Row(
+                children: [
+                  const Expanded(
+                    child: Text(
+                      'Aktifkan Pengingat',
                       style: TextStyle(
-                          fontWeight: FontWeight.w700, color: textDark)),
-                ),
-                Switch(
-                  value: pengingatAktif,
-                  activeColor: accent,
-                  onChanged: _togglePengingat,
-                ),
-              ],
-            )),
+                        fontWeight: FontWeight.w700,
+                        color: textDark,
+                      ),
+                    ),
+                  ),
+                  Switch(
+                    value: pengingatAktif,
+                    activeColor: accent,
+                    onChanged: _togglePengingat,
+                  ),
+                ],
+              ),
+            ),
             const SizedBox(height: 20),
 
-            const Text('Jadwal Hari Ini',
-                style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w800,
-                    color: textDark)),
+            const Text(
+              'Jadwal Hari Ini',
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w800,
+                color: textDark,
+              ),
+            ),
             const SizedBox(height: 4),
             const Text(
               'Ketuk baris untuk ubah status. Tekan lama untuk hapus obat.',
@@ -125,41 +137,59 @@ class _PengingatObatPageState extends State<PengingatObatPage> {
 
             Row(
               children: [
-                _tombolAksi(Icons.add_circle_rounded, 'Tambah\nObat',
-                    _bukaTambahObat),
+                _tombolAksi(
+                  Icons.add_circle_rounded,
+                  'Tambah\nObat',
+                  _bukaTambahObat,
+                ),
                 const SizedBox(width: 12),
-                _tombolAksi(Icons.edit_calendar_rounded, 'Atur\nJadwal',
-                    _bukaAturJadwal),
+                _tombolAksi(
+                  Icons.edit_calendar_rounded,
+                  'Atur\nJadwal',
+                  _bukaAturJadwal,
+                ),
                 const SizedBox(width: 12),
-                _tombolAksi(Icons.history_rounded, 'Riwayat\nPengingat',
-                    _bukaRiwayat),
+                _tombolAksi(
+                  Icons.history_rounded,
+                  'Riwayat\nPengingat',
+                  _bukaRiwayat,
+                ),
               ],
             ),
             const SizedBox(height: 20),
 
-            _kartu(Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('Tips Minum Obat',
+            _kartu(
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Tips Minum Obat',
                           style: TextStyle(
-                              fontWeight: FontWeight.w800, color: textDark)),
-                      SizedBox(height: 6),
-                      Text(
-                        'Minum obat secara teratur sesuai anjuran dokter untuk hasil pengobatan yang optimal.',
-                        style: TextStyle(
-                            color: textGrey, fontSize: 13, height: 1.5),
-                      ),
-                    ],
+                            fontWeight: FontWeight.w800,
+                            color: textDark,
+                          ),
+                        ),
+                        SizedBox(height: 6),
+                        Text(
+                          'Minum obat secara teratur sesuai anjuran dokter untuk hasil pengobatan yang optimal.',
+                          style: TextStyle(
+                            color: textGrey,
+                            fontSize: 13,
+                            height: 1.5,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-                const SizedBox(width: 10),
-                const Text('🥛', style: TextStyle(fontSize: 34)),
-              ],
-            )),
+                  const SizedBox(width: 10),
+                  const Text('🥛', style: TextStyle(fontSize: 34)),
+                ],
+              ),
+            ),
             const SizedBox(height: 16),
 
             Container(
@@ -178,14 +208,21 @@ class _PengingatObatPageState extends State<PengingatObatPage> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: const [
-                        Text('Catatan Penting',
-                            style: TextStyle(
-                                fontWeight: FontWeight.w800, color: textDark)),
+                        Text(
+                          'Catatan Penting',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w800,
+                            color: textDark,
+                          ),
+                        ),
                         SizedBox(height: 4),
                         Text(
                           'MigraCare tidak menentukan dosis obat. Gunakan obat sesuai resep atau anjuran tenaga kesehatan.',
                           style: TextStyle(
-                              color: textGrey, fontSize: 12, height: 1.5),
+                            color: textGrey,
+                            fontSize: 12,
+                            height: 1.5,
+                          ),
                         ),
                       ],
                     ),
@@ -215,16 +252,24 @@ class _PengingatObatPageState extends State<PengingatObatPage> {
   Widget _daftarJadwal() {
     final store = PengingatStore.instance;
     if (store.daftarObat.isEmpty) {
-      return _kartu(const Text('Belum ada jadwal obat hari ini.',
-          textAlign: TextAlign.center, style: TextStyle(color: textGrey)));
+      return _kartu(
+        const Text(
+          'Belum ada jadwal obat hari ini.',
+          textAlign: TextAlign.center,
+          style: TextStyle(color: textGrey),
+        ),
+      );
     }
 
     final jadwal = store.jadwalHariIni();
     if (jadwal.isEmpty) {
-      return _kartu(const Text(
+      return _kartu(
+        const Text(
           'Tidak ada jadwal untuk hari ini.\nCek pengulangan hari & mulai berlaku di menu Atur Jadwal.',
           textAlign: TextAlign.center,
-          style: TextStyle(color: textGrey, height: 1.5)));
+          style: TextStyle(color: textGrey, height: 1.5),
+        ),
+      );
     }
 
     return Column(
@@ -250,28 +295,32 @@ class _PengingatObatPageState extends State<PengingatObatPage> {
             ),
             child: Row(
               children: [
-                Icon(pagi ? Icons.wb_sunny : Icons.nights_stay,
-                    color: accent),
+                Icon(pagi ? Icons.wb_sunny : Icons.nights_stay, color: accent),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(item.jam,
-                          style: const TextStyle(
-                              fontWeight: FontWeight.w800,
-                              fontSize: 16,
-                              color: textDark)),
                       Text(
-                          '${item.obat.nama} ${item.obat.dosis} • ${item.obat.bentukSediaan}',
-                          style: const TextStyle(
-                              color: textGrey, fontSize: 13)),
+                        item.jam,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w800,
+                          fontSize: 16,
+                          color: textDark,
+                        ),
+                      ),
+                      Text(
+                        '${item.obat.nama} ${item.obat.dosis} • ${item.obat.bentukSediaan}',
+                        style: const TextStyle(color: textGrey, fontSize: 13),
+                      ),
                     ],
                   ),
                 ),
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: item.sudahDiminum
                         ? const Color(0xFFE4F3E4)
@@ -318,18 +367,23 @@ class _PengingatObatPageState extends State<PengingatObatPage> {
         borderRadius: BorderRadius.circular(16),
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 14),
-          decoration:
-              BoxDecoration(color: accent, borderRadius: BorderRadius.circular(16)),
+          decoration: BoxDecoration(
+            color: accent,
+            borderRadius: BorderRadius.circular(16),
+          ),
           child: Column(
             children: [
               Icon(icon, color: darkBrown),
               const SizedBox(height: 6),
-              Text(label,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      color: darkBrown)),
+              Text(
+                label,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  color: darkBrown,
+                ),
+              ),
             ],
           ),
         ),
@@ -343,12 +397,14 @@ class _PengingatObatPageState extends State<PengingatObatPage> {
       context: context,
       builder: (context) => AlertDialog(
         backgroundColor: surface,
-        shape:
-            RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text('Hapus obat?',
-            style: TextStyle(fontWeight: FontWeight.w800)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: const Text(
+          'Hapus obat?',
+          style: TextStyle(fontWeight: FontWeight.w800),
+        ),
         content: Text(
-            'Hapus "${obat.nama}" beserta seluruh jadwalnya? Riwayat yang sudah tercatat tetap tersimpan.'),
+          'Hapus "${obat.nama}" beserta seluruh jadwalnya? Riwayat yang sudah tercatat tetap tersimpan.',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
@@ -376,9 +432,8 @@ class _PengingatObatPageState extends State<PengingatObatPage> {
       }
 
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Obat "${obat.nama}" dihapus')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Obat "${obat.nama}" dihapus')));
     }
   }
 
@@ -403,22 +458,26 @@ class _PengingatObatPageState extends State<PengingatObatPage> {
     if (store.daftarObat.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-            content: Text('Tambahkan obat dulu sebelum mengatur jadwal 😊')),
+          content: Text('Tambahkan obat dulu sebelum mengatur jadwal 😊'),
+        ),
       );
       return;
     }
 
     Obat terpilih = store.daftarObat.first;
     if (store.daftarObat.length > 1) {
-      terpilih = await showDialog<Obat>(
+      terpilih =
+          await showDialog<Obat>(
             context: context,
             builder: (context) => SimpleDialog(
               title: const Text('Atur jadwal obat yang mana?'),
               children: store.daftarObat
-                  .map((o) => SimpleDialogOption(
-                        onPressed: () => Navigator.pop(context, o),
-                        child: Text('${o.nama} ${o.dosis}'),
-                      ))
+                  .map(
+                    (o) => SimpleDialogOption(
+                      onPressed: () => Navigator.pop(context, o),
+                      child: Text('${o.nama} ${o.dosis}'),
+                    ),
+                  )
                   .toList(),
             ),
           ) ??

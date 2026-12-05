@@ -1,4 +1,5 @@
 import 'dart:convert';
+
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// ==========================================================================
@@ -15,7 +16,7 @@ class Obat {
   String aturanPakai;
   List<String> jamList;
   String catatanMinum;
-  List<int> hariList;   // 1=Senin ... 7=Minggu
+  List<int> hariList; // 1=Senin ... 7=Minggu
   DateTime mulaiBerlaku;
 
   Obat({
@@ -29,42 +30,42 @@ class Obat {
     this.catatanMinum = '',
     List<int>? hariList,
     DateTime? mulaiBerlaku,
-  })  : jamList = jamList ?? <String>['08.00'],
-        hariList = hariList ?? const [1, 2, 3, 4, 5, 6, 7],
-        mulaiBerlaku = mulaiBerlaku ?? DateTime.now();
+  }) : jamList = jamList ?? <String>['08.00'],
+       hariList = hariList ?? const [1, 2, 3, 4, 5, 6, 7],
+       mulaiBerlaku = mulaiBerlaku ?? DateTime.now();
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'nama': nama,
-        'dosis': dosis,
-        'bentukSediaan': bentukSediaan,
-        'catatan': catatan,
-        'aturanPakai': aturanPakai,
-        'jamList': jamList,
-        'catatanMinum': catatanMinum,
-        'hariList': hariList,
-        'mulaiBerlaku': mulaiBerlaku.toIso8601String(),
-      };
+    'id': id,
+    'nama': nama,
+    'dosis': dosis,
+    'bentukSediaan': bentukSediaan,
+    'catatan': catatan,
+    'aturanPakai': aturanPakai,
+    'jamList': jamList,
+    'catatanMinum': catatanMinum,
+    'hariList': hariList,
+    'mulaiBerlaku': mulaiBerlaku.toIso8601String(),
+  };
 
   factory Obat.fromJson(Map<String, dynamic> json) => Obat(
-        id: (json['id'] ?? '').toString(),
-        nama: (json['nama'] ?? '').toString(),
-        dosis: (json['dosis'] ?? '').toString(),
-        bentukSediaan: (json['bentukSediaan'] ?? 'Tablet').toString(),
-        catatan: (json['catatan'] ?? '').toString(),
-        aturanPakai: (json['aturanPakai'] ?? '2x sehari').toString(),
-        jamList: (json['jamList'] as List<dynamic>? ?? ['08.00'])
-            .map((e) => e.toString())
-            .toList(),
-        catatanMinum: (json['catatanMinum'] ?? '').toString(),
-        hariList: (json['hariList'] as List<dynamic>? ??
-                const [1, 2, 3, 4, 5, 6, 7])
+    id: (json['id'] ?? '').toString(),
+    nama: (json['nama'] ?? '').toString(),
+    dosis: (json['dosis'] ?? '').toString(),
+    bentukSediaan: (json['bentukSediaan'] ?? 'Tablet').toString(),
+    catatan: (json['catatan'] ?? '').toString(),
+    aturanPakai: (json['aturanPakai'] ?? '2x sehari').toString(),
+    jamList: (json['jamList'] as List<dynamic>? ?? ['08.00'])
+        .map((e) => e.toString())
+        .toList(),
+    catatanMinum: (json['catatanMinum'] ?? '').toString(),
+    hariList:
+        (json['hariList'] as List<dynamic>? ?? const [1, 2, 3, 4, 5, 6, 7])
             .map((e) => (e as num).toInt())
             .toList(),
-        mulaiBerlaku:
-            DateTime.tryParse((json['mulaiBerlaku'] ?? '').toString()) ??
-                DateTime.now(),
-      );
+    mulaiBerlaku:
+        DateTime.tryParse((json['mulaiBerlaku'] ?? '').toString()) ??
+        DateTime.now(),
+  );
 }
 
 class RiwayatObat {
@@ -91,29 +92,29 @@ class RiwayatObat {
   });
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'tanggal': tanggal.toIso8601String(),
-        'jam': jam,
-        'idObat': idObat,
-        'namaObat': namaObat,
-        'dosisObat': dosisObat,
-        'sudahDiminum': sudahDiminum,
-        'waktuDiminum': waktuDiminum,
-        'catatan': catatan,
-      };
+    'id': id,
+    'tanggal': tanggal.toIso8601String(),
+    'jam': jam,
+    'idObat': idObat,
+    'namaObat': namaObat,
+    'dosisObat': dosisObat,
+    'sudahDiminum': sudahDiminum,
+    'waktuDiminum': waktuDiminum,
+    'catatan': catatan,
+  };
 
   factory RiwayatObat.fromJson(Map<String, dynamic> json) => RiwayatObat(
-        id: (json['id'] ?? '').toString(),
-        tanggal: DateTime.tryParse((json['tanggal'] ?? '').toString()) ??
-            DateTime.now(),
-        jam: (json['jam'] ?? '').toString(),
-        idObat: (json['idObat'] ?? '').toString(),
-        namaObat: (json['namaObat'] ?? '').toString(),
-        dosisObat: (json['dosisObat'] ?? '').toString(),
-        sudahDiminum: json['sudahDiminum'] == true,
-        waktuDiminum: json['waktuDiminum']?.toString(),
-        catatan: json['catatan']?.toString(),
-      );
+    id: (json['id'] ?? '').toString(),
+    tanggal:
+        DateTime.tryParse((json['tanggal'] ?? '').toString()) ?? DateTime.now(),
+    jam: (json['jam'] ?? '').toString(),
+    idObat: (json['idObat'] ?? '').toString(),
+    namaObat: (json['namaObat'] ?? '').toString(),
+    dosisObat: (json['dosisObat'] ?? '').toString(),
+    sudahDiminum: json['sudahDiminum'] == true,
+    waktuDiminum: json['waktuDiminum']?.toString(),
+    catatan: json['catatan']?.toString(),
+  );
 }
 
 class JadwalHariIni {
@@ -213,8 +214,8 @@ class PengingatStore {
         }
       }
       if (obat == null) return true;
-      final masihBerlaku = obat.jamList.contains(r.jam) &&
-          obat.hariList.contains(now.weekday);
+      final masihBerlaku =
+          obat.jamList.contains(r.jam) && obat.hariList.contains(now.weekday);
       return !masihBerlaku;
     });
     if (daftarRiwayat.length != sebelum) berubah = true;
@@ -229,15 +230,17 @@ class PengingatStore {
           }
         }
         if (entri == null) {
-          daftarRiwayat.add(RiwayatObat(
-            id: buatId(),
-            tanggal: DateTime(now.year, now.month, now.day),
-            jam: jam,
-            idObat: obat.id,
-            namaObat: obat.nama,
-            dosisObat: obat.dosis,
-            sudahDiminum: false,
-          ));
+          daftarRiwayat.add(
+            RiwayatObat(
+              id: buatId(),
+              tanggal: DateTime(now.year, now.month, now.day),
+              jam: jam,
+              idObat: obat.id,
+              namaObat: obat.nama,
+              dosisObat: obat.dosis,
+              sudahDiminum: false,
+            ),
+          );
           berubah = true;
         }
       }
@@ -252,27 +255,30 @@ class PengingatStore {
     final hasil = <JadwalHariIni>[];
 
     for (final obat in daftarObat) {
-      final mulai = DateTime(obat.mulaiBerlaku.year, obat.mulaiBerlaku.month,
-          obat.mulaiBerlaku.day);
+      final mulai = DateTime(
+        obat.mulaiBerlaku.year,
+        obat.mulaiBerlaku.month,
+        obat.mulaiBerlaku.day,
+      );
       if (hariIni.isBefore(mulai)) continue;
       if (!obat.hariList.contains(now.weekday)) continue;
 
       for (final jam in obat.jamList) {
         RiwayatObat? entri;
         for (final r in daftarRiwayat) {
-          if (_sameDay(r.tanggal, now) &&
-              r.idObat == obat.id &&
-              r.jam == jam) {
+          if (_sameDay(r.tanggal, now) && r.idObat == obat.id && r.jam == jam) {
             entri = r;
             break;
           }
         }
-        hasil.add(JadwalHariIni(
-          obat: obat,
-          jam: jam,
-          sudahDiminum: entri?.sudahDiminum ?? false,
-          waktuDiminum: entri?.waktuDiminum,
-        ));
+        hasil.add(
+          JadwalHariIni(
+            obat: obat,
+            jam: jam,
+            sudahDiminum: entri?.sudahDiminum ?? false,
+            waktuDiminum: entri?.waktuDiminum,
+          ),
+        );
       }
     }
 
@@ -299,17 +305,19 @@ class PengingatStore {
     }
 
     if (entri == null) {
-      daftarRiwayat.add(RiwayatObat(
-        id: buatId(),
-        tanggal: DateTime(now.year, now.month, now.day),
-        jam: jam,
-        idObat: obat.id,
-        namaObat: obat.nama,
-        dosisObat: obat.dosis,
-        sudahDiminum: true,
-        waktuDiminum: _formatJam(now),
-        catatan: obat.catatanMinum.isNotEmpty ? obat.catatanMinum : null,
-      ));
+      daftarRiwayat.add(
+        RiwayatObat(
+          id: buatId(),
+          tanggal: DateTime(now.year, now.month, now.day),
+          jam: jam,
+          idObat: obat.id,
+          namaObat: obat.nama,
+          dosisObat: obat.dosis,
+          sudahDiminum: true,
+          waktuDiminum: _formatJam(now),
+          catatan: obat.catatanMinum.isNotEmpty ? obat.catatanMinum : null,
+        ),
+      );
     } else {
       entri.sudahDiminum = true;
       entri.waktuDiminum = _formatJam(now);

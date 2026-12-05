@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
 import '../services/notifikasi_service.dart';
 
 /// ==========================================================================
@@ -29,7 +30,8 @@ class SetelanNotifikasi {
   static final SetelanNotifikasi instance = SetelanNotifikasi._();
 
   // Key untuk SharedPreferences
-  static const String _keyPengingatObat = 'pengingat_aktif'; // SAMA dengan di pengingat_obat.dart!
+  static const String _keyPengingatObat =
+      'pengingat_aktif'; // SAMA dengan di pengingat_obat.dart!
   static const String _keyTipsEdukasi = 'setelan_tips_edukasi';
   static const String _keyArtikelTerbaru = 'setelan_artikel_terbaru';
 
@@ -119,7 +121,9 @@ class _PengaturanNotifikasiPageState extends State<PengaturanNotifikasiPage> {
 
     if (!mounted) return;
     _showSnack(
-      value ? 'Pengingat minum obat diaktifkan ✓' : 'Pengingat minum obat dimatikan',
+      value
+          ? 'Pengingat minum obat diaktifkan ✓'
+          : 'Pengingat minum obat dimatikan',
       bg: value ? AppColors.accentDark : AppColors.textGrey,
     );
   }
@@ -247,8 +251,11 @@ class _PengaturanNotifikasiPageState extends State<PengaturanNotifikasiPage> {
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: const [
-                            Icon(Icons.info_outline_rounded,
-                                size: 18, color: AppColors.accentDark),
+                            Icon(
+                              Icons.info_outline_rounded,
+                              size: 18,
+                              color: AppColors.accentDark,
+                            ),
                             SizedBox(width: 10),
                             Expanded(
                               child: Text(
@@ -327,7 +334,9 @@ class _ToggleCard extends StatelessWidget {
                 Text(
                   sub,
                   style: const TextStyle(
-                      fontSize: 11, color: AppColors.textGrey),
+                    fontSize: 11,
+                    color: AppColors.textGrey,
+                  ),
                 ),
               ],
             ),

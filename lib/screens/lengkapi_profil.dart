@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+
 import '../theme.dart';
 import 'auth/syarat_ketentuan.dart';
 
@@ -38,8 +39,18 @@ class _LengkapiProfilPageState extends State<LengkapiProfilPage> {
 
   String _formatTanggal(DateTime d) {
     const bulan = [
-      'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
-      'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
+      'Januari',
+      'Februari',
+      'Maret',
+      'April',
+      'Mei',
+      'Juni',
+      'Juli',
+      'Agustus',
+      'September',
+      'Oktober',
+      'November',
+      'Desember',
     ];
     return '${d.day} ${bulan[d.month - 1]} ${d.year}';
   }
@@ -51,9 +62,8 @@ class _LengkapiProfilPageState extends State<LengkapiProfilPage> {
       firstDate: DateTime(1940),
       lastDate: DateTime.now(),
       builder: (context, child) => Theme(
-        data: Theme.of(context).copyWith(
-          colorScheme: ColorScheme.fromSeed(seedColor: kontrol),
-        ),
+        data: Theme.of(context)
+            .copyWith(colorScheme: ColorScheme.fromSeed(seedColor: kontrol)),
         child: child!,
       ),
     );
@@ -63,12 +73,16 @@ class _LengkapiProfilPageState extends State<LengkapiProfilPage> {
   void _showSnack(String msg) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(
-        content: Text(msg),
-        behavior: SnackBarBehavior.floating,
-        backgroundColor: AppColors.darkBrown,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-      ));
+      ..showSnackBar(
+        SnackBar(
+          content: Text(msg),
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: AppColors.darkBrown,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
+        ),
+      );
   }
 
   /// Simpan profil ke Firestore: users/{uid} (merge — screenings tetap aman)
@@ -138,11 +152,14 @@ class _LengkapiProfilPageState extends State<LengkapiProfilPage> {
               const Icon(Icons.arrow_back_rounded, color: AppColors.textDark),
               const SizedBox(height: 16),
 
-              const Text('Lengkapi Profil Anda',
-                  style: TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.w800,
-                      color: AppColors.textDark)),
+              const Text(
+                'Lengkapi Profil Anda',
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.textDark,
+                ),
+              ),
               const SizedBox(height: 6),
               const Text(
                 'Informasi ini membantu kami memberikan pengalaman yang lebih profesional',
@@ -163,8 +180,11 @@ class _LengkapiProfilPageState extends State<LengkapiProfilPage> {
                         shape: BoxShape.circle,
                         border: Border.all(color: AppColors.outline, width: 2),
                       ),
-                      child: const Icon(Icons.person_rounded,
-                          size: 44, color: Color(0xFFC9822E)),
+                      child: const Icon(
+                        Icons.person_rounded,
+                        size: 44,
+                        color: Color(0xFFC9822E),
+                      ),
                     ),
                     Positioned(
                       right: 0,
@@ -172,9 +192,14 @@ class _LengkapiProfilPageState extends State<LengkapiProfilPage> {
                       child: Container(
                         padding: const EdgeInsets.all(4),
                         decoration: const BoxDecoration(
-                            color: kontrol, shape: BoxShape.circle),
-                        child: const Icon(Icons.edit_rounded,
-                            size: 13, color: Colors.white),
+                          color: kontrol,
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(
+                          Icons.edit_rounded,
+                          size: 13,
+                          color: Colors.white,
+                        ),
                       ),
                     ),
                   ],
@@ -217,14 +242,18 @@ class _LengkapiProfilPageState extends State<LengkapiProfilPage> {
                               ? 'Masukkan tanggal lahir Anda'
                               : _formatTanggal(_tanggalLahir!),
                           style: TextStyle(
-                              fontSize: 13,
-                              color: _tanggalLahir == null
-                                  ? AppColors.textGrey
-                                  : AppColors.textDark),
+                            fontSize: 13,
+                            color: _tanggalLahir == null
+                                ? AppColors.textGrey
+                                : AppColors.textDark,
+                          ),
                         ),
                       ),
-                      const Icon(Icons.calendar_month_rounded,
-                          size: 20, color: AppColors.textGrey),
+                      const Icon(
+                        Icons.calendar_month_rounded,
+                        size: 20,
+                        color: AppColors.textGrey,
+                      ),
                     ],
                   ),
                 ),
@@ -239,22 +268,32 @@ class _LengkapiProfilPageState extends State<LengkapiProfilPage> {
                 decoration: _dekorasi(),
                 child: DropdownButtonFormField<String>(
                   value: _jenisKelamin,
-                  hint: const Text('Pilih jenis kelamin',
-                      style:
-                          TextStyle(fontSize: 13, color: AppColors.textGrey)),
+                  hint: const Text(
+                    'Pilih jenis kelamin',
+                    style: TextStyle(fontSize: 13, color: AppColors.textGrey),
+                  ),
                   decoration: const InputDecoration(
-                      border: InputBorder.none,
-                      isDense: true,
-                      contentPadding: EdgeInsets.symmetric(vertical: 14)),
-                  icon: const Icon(Icons.keyboard_arrow_down_rounded,
-                      color: AppColors.textGrey),
+                    border: InputBorder.none,
+                    isDense: true,
+                    contentPadding: EdgeInsets.symmetric(vertical: 14),
+                  ),
+                  icon: const Icon(
+                    Icons.keyboard_arrow_down_rounded,
+                    color: AppColors.textGrey,
+                  ),
                   items: const ['Laki-laki', 'Perempuan']
-                      .map((e) => DropdownMenuItem(
+                      .map(
+                        (e) => DropdownMenuItem(
                           value: e,
-                          child: Text(e,
-                              style: const TextStyle(
-                                  fontSize: 13,
-                                  color: AppColors.textDark))))
+                          child: Text(
+                            e,
+                            style: const TextStyle(
+                              fontSize: 13,
+                              color: AppColors.textDark,
+                            ),
+                          ),
+                        ),
+                      )
                       .toList(),
                   onChanged: (v) => setState(() => _jenisKelamin = v),
                 ),
@@ -273,28 +312,39 @@ class _LengkapiProfilPageState extends State<LengkapiProfilPage> {
                     elevation: 0,
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12)),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                   ),
                   child: _menyimpan
                       ? const SizedBox(
                           width: 18,
                           height: 18,
                           child: CircularProgressIndicator(
-                              strokeWidth: 2, color: Colors.white))
-                      : const Text('Simpan dan Lanjutkan',
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
+                      : const Text(
+                          'Simpan dan Lanjutkan',
                           style: TextStyle(
-                              fontSize: 14, fontWeight: FontWeight.w700)),
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
                 ),
               ),
               const SizedBox(height: 10),
               Center(
                 child: TextButton(
                   onPressed: _lewati,
-                  child: const Text('Lewati',
-                      style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                          color: kontrol)),
+                  child: const Text(
+                    'Lewati',
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: kontrol,
+                    ),
+                  ),
                 ),
               ),
             ],
@@ -305,49 +355,51 @@ class _LengkapiProfilPageState extends State<LengkapiProfilPage> {
   }
 
   InputDecoration get _dekorInput => InputDecoration(
-        hintText: '',
-        filled: true,
-        fillColor: AppColors.surface,
-        contentPadding:
-            const EdgeInsets.symmetric(vertical: 14, horizontal: 14),
-        enabledBorder: _border(),
-        focusedBorder: _border(warna: kontrol, tebal: 1.4),
-      );
+    hintText: '',
+    filled: true,
+    fillColor: AppColors.surface,
+    contentPadding: const EdgeInsets.symmetric(vertical: 14, horizontal: 14),
+    enabledBorder: _border(),
+    focusedBorder: _border(warna: kontrol, tebal: 1.4),
+  );
 
-  OutlineInputBorder _border({Color warna = AppColors.outline, double tebal = 1}) =>
-      OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
-        borderSide: BorderSide(color: warna, width: tebal),
-      );
+  OutlineInputBorder _border({
+    Color warna = AppColors.outline,
+    double tebal = 1,
+  }) => OutlineInputBorder(
+    borderRadius: BorderRadius.circular(10),
+    borderSide: BorderSide(color: warna, width: tebal),
+  );
 
   BoxDecoration _dekorasi() => BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: AppColors.outline),
-      );
+    color: AppColors.surface,
+    borderRadius: BorderRadius.circular(10),
+    border: Border.all(color: AppColors.outline),
+  );
 
   Widget _inputContainer({required Widget child}) => Container(
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-        decoration: _dekorasi(),
-        child: child,
-      );
+    width: double.infinity,
+    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+    decoration: _dekorasi(),
+    child: child,
+  );
 
   Widget _inputField({
     required TextEditingController controller,
     required String hint,
     TextInputType? keyboardType,
     int? maxLength, // ✅ TAMBAH: parameter maxLength
-  }) =>
-      TextField(
-        controller: controller,
-        keyboardType: keyboardType,
-        maxLength: maxLength, // ✅ TAMBAH: terapkan
-        style: const TextStyle(fontSize: 13, color: AppColors.textDark),
-        decoration: _dekorInput.copyWith(hintText: hint).copyWith(
-              counterText: '', // ✅ TAMBAH: sembunyikan counter 0/13
-            ),
-      );
+  }) => TextField(
+    controller: controller,
+    keyboardType: keyboardType,
+    maxLength: maxLength, // ✅ TAMBAH: terapkan
+    style: const TextStyle(fontSize: 13, color: AppColors.textDark),
+    decoration: _dekorInput
+        .copyWith(hintText: hint)
+        .copyWith(
+          counterText: '', // ✅ TAMBAH: sembunyikan counter 0/13
+        ),
+  );
 }
 
 class _Label extends StatelessWidget {
@@ -357,10 +409,13 @@ class _Label extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Text(text,
-        style: const TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w700,
-            color: AppColors.textDark));
+    return Text(
+      text,
+      style: const TextStyle(
+        fontSize: 13,
+        fontWeight: FontWeight.w700,
+        color: AppColors.textDark,
+      ),
+    );
   }
 }

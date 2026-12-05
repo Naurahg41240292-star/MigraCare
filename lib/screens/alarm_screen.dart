@@ -1,7 +1,9 @@
 import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
+
 import '../models/obat.dart';
 import '../services/notifikasi_service.dart';
 
@@ -237,10 +239,7 @@ class _AlarmScreenState extends State<AlarmScreen> {
                         const SizedBox(height: 4),
                         Text(
                           _aturan,
-                          style: const TextStyle(
-                            fontSize: 12,
-                            color: textGrey,
-                          ),
+                          style: const TextStyle(fontSize: 12, color: textGrey),
                         ),
                       ],
                     ],
@@ -250,15 +249,20 @@ class _AlarmScreenState extends State<AlarmScreen> {
                 Container(
                   width: double.infinity,
                   padding: const EdgeInsets.symmetric(
-                      horizontal: 14, vertical: 12),
+                    horizontal: 14,
+                    vertical: 12,
+                  ),
                   decoration: BoxDecoration(
                     color: const Color(0xFFFDF3D7),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Row(
                     children: const [
-                      Icon(Icons.info_outline_rounded,
-                          size: 18, color: accentDark),
+                      Icon(
+                        Icons.info_outline_rounded,
+                        size: 18,
+                        color: accentDark,
+                      ),
                       SizedBox(width: 8),
                       Expanded(
                         child: Text(

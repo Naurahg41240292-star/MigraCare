@@ -52,7 +52,9 @@ class HasilAnalisisPage extends StatelessWidget {
                     const Text(
                       'Tipe migrain Anda kemungkinan:',
                       style: TextStyle(
-                          fontSize: 12.5, color: AppColors.textGrey),
+                        fontSize: 12.5,
+                        color: AppColors.textGrey,
+                      ),
                     ),
                     const SizedBox(height: 8),
                     Text(
@@ -67,7 +69,9 @@ class HasilAnalisisPage extends StatelessWidget {
                     const SizedBox(height: 8),
                     Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 6),
+                        horizontal: 12,
+                        vertical: 6,
+                      ),
                       decoration: BoxDecoration(
                         color: const Color(0xFFC9822E).withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(20),
@@ -100,8 +104,11 @@ class HasilAnalisisPage extends StatelessWidget {
                   children: [
                     Row(
                       children: [
-                        const Icon(Icons.menu_book_rounded,
-                            size: 18, color: Color(0xFFC9822E)),
+                        const Icon(
+                          Icons.menu_book_rounded,
+                          size: 18,
+                          color: Color(0xFFC9822E),
+                        ),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
@@ -136,8 +143,11 @@ class HasilAnalisisPage extends StatelessWidget {
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Icon(Icons.tips_and_updates_rounded,
-                              size: 16, color: Color(0xFFC9822E)),
+                          const Icon(
+                            Icons.tips_and_updates_rounded,
+                            size: 16,
+                            color: Color(0xFFC9822E),
+                          ),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
@@ -171,8 +181,11 @@ class HasilAnalisisPage extends StatelessWidget {
                   children: [
                     const Row(
                       children: [
-                        Icon(Icons.volunteer_activism_rounded,
-                            size: 18, color: Color(0xFFC9822E)),
+                        Icon(
+                          Icons.volunteer_activism_rounded,
+                          size: 18,
+                          color: Color(0xFFC9822E),
+                        ),
                         SizedBox(width: 8),
                         Text(
                           'Rekomendasi untuk Anda',
@@ -191,8 +204,11 @@ class HasilAnalisisPage extends StatelessWidget {
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Icon(Icons.check_circle_rounded,
-                                size: 15, color: Color(0xFF5BA97C)),
+                            const Icon(
+                              Icons.check_circle_rounded,
+                              size: 15,
+                              color: Color(0xFF5BA97C),
+                            ),
                             const SizedBox(width: 8),
                             Expanded(
                               child: Text(
@@ -217,49 +233,54 @@ class HasilAnalisisPage extends StatelessWidget {
               const Text(
                 'Distribusi Kemungkinan:',
                 style: TextStyle(
-                    fontSize: 14.5,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.textDark),
+                  fontSize: 14.5,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.textDark,
+                ),
               ),
               const SizedBox(height: 10),
-              ...result.probabilities.map((e) => Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Expanded(
-                              child: Text(
-                                e.key,
-                                style: const TextStyle(
-                                    fontSize: 11.5,
-                                    color: AppColors.textDark),
+              ...result.probabilities.map(
+                (e) => Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Expanded(
+                            child: Text(
+                              e.key,
+                              style: const TextStyle(
+                                fontSize: 11.5,
+                                color: AppColors.textDark,
                               ),
                             ),
-                            Text(
-                              '${(e.value * 100).toStringAsFixed(1)}%',
-                              style: const TextStyle(
-                                  fontSize: 11.5,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppColors.textGrey),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 4),
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(3),
-                          child: LinearProgressIndicator(
-                            value: e.value,
-                            minHeight: 6,
-                            backgroundColor: const Color(0xFFE7DFD2),
-                            color: const Color(0xFFC9822E),
                           ),
+                          Text(
+                            '${(e.value * 100).toStringAsFixed(1)}%',
+                            style: const TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.textGrey,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(3),
+                        child: LinearProgressIndicator(
+                          value: e.value,
+                          minHeight: 6,
+                          backgroundColor: const Color(0xFFE7DFD2),
+                          color: const Color(0xFFC9822E),
                         ),
-                      ],
-                    ),
-                  )),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
 
               const SizedBox(height: 12),
               const Text(

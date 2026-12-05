@@ -25,7 +25,20 @@ const kOrange = kAmber;
 const kBrown = _W.textDark;
 
 const kKategoriArtikel = ['Edukasi', 'Gaya Hidup', 'Pengobatan', 'Berita'];
-const kBulan = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+const kBulan = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'Mei',
+  'Jun',
+  'Jul',
+  'Agu',
+  'Sep',
+  'Okt',
+  'Nov',
+  'Des',
+];
 
 String formatTanggal(DateTime t) => '${t.day} ${kBulan[t.month - 1]} ${t.year}';
 
@@ -61,13 +74,18 @@ class _AdminArtikelPageState extends State<AdminArtikelPage> {
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: const [
-            Text('Artikel',
-                style: TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w800,
-                    color: _W.textDark)),
-            Text('Kelola artikel kesehatan migraine',
-                style: TextStyle(fontSize: 11.5, color: _W.textGrey)),
+            Text(
+              'Artikel',
+              style: TextStyle(
+                fontSize: 17,
+                fontWeight: FontWeight.w800,
+                color: _W.textDark,
+              ),
+            ),
+            Text(
+              'Kelola artikel kesehatan migraine',
+              style: TextStyle(fontSize: 11.5, color: _W.textGrey),
+            ),
           ],
         ),
       ),
@@ -109,12 +127,15 @@ class _AdminArtikelPageState extends State<AdminArtikelPage> {
                         onChanged: (v) => setState(() => _cari = v),
                         decoration: InputDecoration(
                           hintText: 'Cari judul artikel...',
-                          prefixIcon:
-                              const Icon(Icons.search, color: _W.textGrey),
+                          prefixIcon: const Icon(
+                            Icons.search,
+                            color: _W.textGrey,
+                          ),
                           filled: true,
                           fillColor: Colors.white,
-                          contentPadding:
-                              const EdgeInsets.symmetric(vertical: 0),
+                          contentPadding: const EdgeInsets.symmetric(
+                            vertical: 0,
+                          ),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(14),
                             borderSide: BorderSide.none,
@@ -127,7 +148,9 @@ class _AdminArtikelPageState extends State<AdminArtikelPage> {
                       style: FilledButton.styleFrom(
                         backgroundColor: kAmber,
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 14, vertical: 15),
+                          horizontal: 14,
+                          vertical: 15,
+                        ),
                       ),
                       onPressed: () => _bukaForm(null, null),
                       icon: const Icon(Icons.add, size: 20),
@@ -183,31 +206,34 @@ class _AdminArtikelPageState extends State<AdminArtikelPage> {
   }
 
   Widget _kosong() => Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: const [
-            Icon(Icons.article_outlined, size: 64, color: Colors.black26),
-            SizedBox(height: 12),
-            Text('Belum ada artikel', style: TextStyle(color: Colors.black45)),
-          ],
-        ),
-      );
+    child: Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: const [
+        Icon(Icons.article_outlined, size: 64, color: Colors.black26),
+        SizedBox(height: 12),
+        Text('Belum ada artikel', style: TextStyle(color: Colors.black45)),
+      ],
+    ),
+  );
 
   Widget _labelKecil(String teks, Color bg, Color fg) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-        decoration:
-            BoxDecoration(color: bg, borderRadius: BorderRadius.circular(20)),
-        child: Text(teks,
-            style: TextStyle(
-                fontSize: 11, color: fg, fontWeight: FontWeight.w600)),
-      );
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+    decoration: BoxDecoration(
+      color: bg,
+      borderRadius: BorderRadius.circular(20),
+    ),
+    child: Text(
+      teks,
+      style: TextStyle(fontSize: 11, color: fg, fontWeight: FontWeight.w600),
+    ),
+  );
 
   Widget _thumbKosong() => Container(
-        width: 64,
-        height: 64,
-        color: kBg,
-        child: const Icon(Icons.image_outlined, color: _W.gold),
-      );
+    width: 64,
+    height: 64,
+    color: kBg,
+    child: const Icon(Icons.image_outlined, color: _W.gold),
+  );
 
   Widget _kartu(Map<String, dynamic> data, {required String docId}) {
     final status = (data['status'] ?? 'published').toString();
@@ -238,30 +264,38 @@ class _AdminArtikelPageState extends State<AdminArtikelPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text((data['judul'] ?? '').toString(),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                        fontWeight: FontWeight.w700,
-                        color: _W.textDark)),
+                Text(
+                  (data['judul'] ?? '').toString(),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    color: _W.textDark,
+                  ),
+                ),
                 const SizedBox(height: 6),
                 Row(
                   children: [
-                    _labelKecil((data['kategori'] ?? 'Umum').toString(), kBg,
-                        _W.gold),
+                    _labelKecil(
+                      (data['kategori'] ?? 'Umum').toString(),
+                      kBg,
+                      _W.gold,
+                    ),
                     const SizedBox(width: 6),
                     _labelKecil(
-                        published ? 'Published' : 'Draft',
-                        published
-                            ? const Color(0xFFE3F4E5)
-                            : const Color(0xFFFDF3D7),
-                        published
-                            ? const Color(0xFF2E7D32)
-                            : const Color(0xFFC9822E)),
+                      published ? 'Published' : 'Draft',
+                      published
+                          ? const Color(0xFFE3F4E5)
+                          : const Color(0xFFFDF3D7),
+                      published
+                          ? const Color(0xFF2E7D32)
+                          : const Color(0xFFC9822E),
+                    ),
                     const Spacer(),
-                    Text(tgl == null ? '' : formatTanggal(tgl),
-                        style:
-                            const TextStyle(fontSize: 11, color: _W.textGrey)),
+                    Text(
+                      tgl == null ? '' : formatTanggal(tgl),
+                      style: const TextStyle(fontSize: 11, color: _W.textGrey),
+                    ),
                   ],
                 ),
               ],
@@ -286,7 +320,8 @@ class _AdminArtikelPageState extends State<AdminArtikelPage> {
     await Navigator.push(
       context,
       MaterialPageRoute(
-          builder: (_) => FormAdminArtikel(docId: docId, dataLama: dataLama)),
+        builder: (_) => FormAdminArtikel(docId: docId, dataLama: dataLama),
+      ),
     );
     setState(() {});
   }
@@ -299,12 +334,14 @@ class _AdminArtikelPageState extends State<AdminArtikelPage> {
         content: Text('"$judul" akan dihapus permanen.'),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Batal')),
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Batal'),
+          ),
           FilledButton(
-              style: FilledButton.styleFrom(backgroundColor: Colors.red),
-              onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Hapus')),
+            style: FilledButton.styleFrom(backgroundColor: Colors.red),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Hapus'),
+          ),
         ],
       ),
     );
@@ -344,7 +381,9 @@ class _FormAdminArtikelState extends State<FormAdminArtikel> {
     super.initState();
     final d = widget.dataLama;
     _judul = TextEditingController(text: (d?['judul'] ?? '').toString());
-    _ringkasan = TextEditingController(text: (d?['ringkasan'] ?? '').toString());
+    _ringkasan = TextEditingController(
+      text: (d?['ringkasan'] ?? '').toString(),
+    );
     _isi = TextEditingController(text: (d?['isi'] ?? '').toString());
     final k = (d?['kategori'] ?? '').toString();
     if (kKategoriArtikel.contains(k)) _kategori = k;
@@ -362,9 +401,10 @@ class _FormAdminArtikelState extends State<FormAdminArtikel> {
 
   Future<void> _pilihGambar() async {
     final x = await ImagePicker().pickImage(
-        source: ImageSource.gallery,
-        imageQuality: 65,
-        maxWidth: 800); // dikompres agar base64 muat di batas 1MB Firestore
+      source: ImageSource.gallery,
+      imageQuality: 65,
+      maxWidth: 800,
+    ); // dikompres agar base64 muat di batas 1MB Firestore
     if (x != null) setState(() => _file = File(x.path));
   }
 
@@ -400,7 +440,8 @@ class _FormAdminArtikelState extends State<FormAdminArtikel> {
       if (!mounted) return;
       Navigator.pop(context);
       msg.showSnackBar(
-          const SnackBar(content: Text('Artikel berhasil disimpan')));
+        const SnackBar(content: Text('Artikel berhasil disimpan')),
+      );
     } catch (e) {
       msg.showSnackBar(SnackBar(content: Text('Gagal menyimpan: $e')));
     } finally {
@@ -409,26 +450,25 @@ class _FormAdminArtikelState extends State<FormAdminArtikel> {
   }
 
   Widget _label(String teks, {bool wajib = false}) => Padding(
-        padding: const EdgeInsets.only(bottom: 6),
-        child: Row(
-          children: [
-            Text(teks, style: const TextStyle(fontWeight: FontWeight.w600)),
-            if (wajib) const Text(' *', style: TextStyle(color: Colors.red)),
-          ],
-        ),
-      );
+    padding: const EdgeInsets.only(bottom: 6),
+    child: Row(
+      children: [
+        Text(teks, style: const TextStyle(fontWeight: FontWeight.w600)),
+        if (wajib) const Text(' *', style: TextStyle(color: Colors.red)),
+      ],
+    ),
+  );
 
-  InputDecoration _dekor([String? hint, int maxLines = 1]) => InputDecoration(
-        hintText: hint,
-        filled: true,
-        fillColor: Colors.white,
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide.none,
-        ),
-      );
+  InputDecoration _dekor([String? hint]) => InputDecoration(
+    hintText: hint,
+    filled: true,
+    fillColor: Colors.white,
+    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+    border: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(14),
+      borderSide: BorderSide.none,
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -438,8 +478,10 @@ class _FormAdminArtikelState extends State<FormAdminArtikel> {
         backgroundColor: kBg,
         elevation: 0,
         foregroundColor: _W.textDark,
-        title: Text(_isEdit ? 'Edit Artikel' : 'Tambah Artikel',
-            style: const TextStyle(fontWeight: FontWeight.bold)),
+        title: Text(
+          _isEdit ? 'Edit Artikel' : 'Tambah Artikel',
+          style: const TextStyle(fontWeight: FontWeight.bold),
+        ),
       ),
       body: Form(
         key: _formKey,
@@ -490,8 +532,8 @@ class _FormAdminArtikelState extends State<FormAdminArtikel> {
                   selectedColor: const Color(0xFF2E7D32),
                   showCheckmark: false,
                   labelStyle: TextStyle(
-                      color:
-                          _status == 'published' ? Colors.white : _W.textDark),
+                    color: _status == 'published' ? Colors.white : _W.textDark,
+                  ),
                 ),
                 const SizedBox(width: 8),
                 ChoiceChip(
@@ -501,7 +543,8 @@ class _FormAdminArtikelState extends State<FormAdminArtikel> {
                   selectedColor: kAmber,
                   showCheckmark: false,
                   labelStyle: TextStyle(
-                      color: _status == 'draft' ? Colors.white : _W.textDark),
+                    color: _status == 'draft' ? Colors.white : _W.textDark,
+                  ),
                 ),
               ],
             ),
@@ -520,13 +563,18 @@ class _FormAdminArtikelState extends State<FormAdminArtikel> {
                 child: _file != null
                     ? ClipRRect(
                         borderRadius: BorderRadius.circular(16),
-                        child: Image.file(_file!,
-                            fit: BoxFit.cover, width: double.infinity))
+                        child: Image.file(
+                          _file!,
+                          fit: BoxFit.cover,
+                          width: double.infinity,
+                        ),
+                      )
                     : _urlLama.isNotEmpty
-                        ? ClipRRect(
-                            borderRadius: BorderRadius.circular(16),
-                            child: _GambarDoc(url: _urlLama, fit: BoxFit.cover))
-                        : _placeholderUpload(),
+                    ? ClipRRect(
+                        borderRadius: BorderRadius.circular(16),
+                        child: _GambarDoc(url: _urlLama, fit: BoxFit.cover),
+                      )
+                    : _placeholderUpload(),
               ),
             ),
             const SizedBox(height: 24),
@@ -536,7 +584,8 @@ class _FormAdminArtikelState extends State<FormAdminArtikel> {
                   child: OutlinedButton(
                     onPressed: () => Navigator.pop(context),
                     style: OutlinedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(vertical: 14)),
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                    ),
                     child: const Text('Batal'),
                   ),
                 ),
@@ -545,14 +594,18 @@ class _FormAdminArtikelState extends State<FormAdminArtikel> {
                   child: FilledButton(
                     onPressed: _sedangSimpan ? null : _simpan,
                     style: FilledButton.styleFrom(
-                        backgroundColor: kAmber,
-                        padding: const EdgeInsets.symmetric(vertical: 14)),
+                      backgroundColor: kAmber,
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                    ),
                     child: _sedangSimpan
                         ? const SizedBox(
                             width: 18,
                             height: 18,
                             child: CircularProgressIndicator(
-                                strokeWidth: 2, color: Colors.white))
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
+                          )
                         : const Text('Simpan'),
                   ),
                 ),
@@ -565,18 +618,21 @@ class _FormAdminArtikelState extends State<FormAdminArtikel> {
   }
 
   Widget _placeholderUpload() => Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: const [
-          Icon(Icons.cloud_upload_outlined, size: 40, color: _W.gold),
-          SizedBox(height: 6),
-          Text('Unggah gambar cover',
-              style: TextStyle(
-                  fontWeight: FontWeight.w600, color: _W.textDark)),
-          SizedBox(height: 2),
-          Text('Format: JPG, PNG (Max 2MB)',
-              style: TextStyle(fontSize: 11, color: _W.textGrey)),
-        ],
-      );
+    mainAxisAlignment: MainAxisAlignment.center,
+    children: const [
+      Icon(Icons.cloud_upload_outlined, size: 40, color: _W.gold),
+      SizedBox(height: 6),
+      Text(
+        'Unggah gambar cover',
+        style: TextStyle(fontWeight: FontWeight.w600, color: _W.textDark),
+      ),
+      SizedBox(height: 2),
+      Text(
+        'Format: JPG, PNG (Max 2MB)',
+        style: TextStyle(fontSize: 11, color: _W.textGrey),
+      ),
+    ],
+  );
 }
 
 // ================= GAMBAR FLEKSIBEL (BASE64 / URL) =================

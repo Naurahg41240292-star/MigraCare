@@ -47,7 +47,9 @@ String deskripsiFilter(FilterLayanan f) {
 /// Buka bottom sheet filter. Return filter baru kalau "Terapkan" ditekan,
 /// null kalau sheet ditutup tanpa mengubah apa pun.
 Future<FilterLayanan?> showFilterLayananSheet(
-    BuildContext context, FilterLayanan saatIni) {
+  BuildContext context,
+  FilterLayanan saatIni,
+) {
   return showModalBottomSheet<FilterLayanan>(
     context: context,
     isScrollControlled: true,
@@ -106,9 +108,10 @@ class _FilterSheetState extends State<_FilterSheet> {
                   child: Text(
                     'Filter Lanjutan',
                     style: TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w800,
-                        color: kTeks),
+                      fontSize: 17,
+                      fontWeight: FontWeight.w800,
+                      color: kTeks,
+                    ),
                   ),
                 ),
                 TextButton(
@@ -117,9 +120,13 @@ class _FilterSheetState extends State<_FilterSheet> {
                     _jarakMax = 50;
                     _urutan = 'terdekat';
                   }),
-                  child: const Text('Reset',
-                      style: TextStyle(
-                          color: kCoklat, fontWeight: FontWeight.w600)),
+                  child: const Text(
+                    'Reset',
+                    style: TextStyle(
+                      color: kCoklat,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -158,9 +165,10 @@ class _FilterSheetState extends State<_FilterSheet> {
                     _jarakMax >= 50 ? 'Semua' : '≤ ${_jarakMax.round()} km',
                     textAlign: TextAlign.right,
                     style: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: kAbu),
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: kAbu,
+                    ),
                   ),
                 ),
               ],
@@ -189,7 +197,8 @@ class _FilterSheetState extends State<_FilterSheet> {
                       side: const BorderSide(color: kGaris),
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14)),
+                        borderRadius: BorderRadius.circular(14),
+                      ),
                     ),
                     child: const Text('Reset & Tutup'),
                   ),
@@ -198,21 +207,25 @@ class _FilterSheetState extends State<_FilterSheet> {
                 Expanded(
                   child: ElevatedButton(
                     onPressed: () => Navigator.pop(
-                        context,
-                        FilterLayanan(
-                          ratingMin: _ratingMin,
-                          jarakMax: _jarakMax,
-                          urutan: _urutan,
-                        )),
+                      context,
+                      FilterLayanan(
+                        ratingMin: _ratingMin,
+                        jarakMax: _jarakMax,
+                        urutan: _urutan,
+                      ),
+                    ),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: kCoklat,
                       foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14)),
+                        borderRadius: BorderRadius.circular(14),
+                      ),
                     ),
-                    child: const Text('Terapkan',
-                        style: TextStyle(fontWeight: FontWeight.w700)),
+                    child: const Text(
+                      'Terapkan',
+                      style: TextStyle(fontWeight: FontWeight.w700),
+                    ),
                   ),
                 ),
               ],
@@ -224,11 +237,16 @@ class _FilterSheetState extends State<_FilterSheet> {
   }
 
   Widget _judul(String teks) => Padding(
-        padding: const EdgeInsets.only(bottom: 8),
-        child: Text(teks,
-            style: const TextStyle(
-                fontSize: 13, fontWeight: FontWeight.w700, color: kTeks)),
-      );
+    padding: const EdgeInsets.only(bottom: 8),
+    child: Text(
+      teks,
+      style: const TextStyle(
+        fontSize: 13,
+        fontWeight: FontWeight.w700,
+        color: kTeks,
+      ),
+    ),
+  );
 
   Widget _chipRating(double nilai, String label) {
     final terpilih = _ratingMin == nilai;
@@ -276,7 +294,9 @@ class _FilterSheetState extends State<_FilterSheet> {
 /// struktur data Firestore apa pun. Item tanpa data rating/jarak
 /// TETAP ditampilkan (hanya tidak ikut tersaring/terurut dari itu).
 List<Map<String, dynamic>> saringLayanan(
-    List<Map<String, dynamic>> items, FilterLayanan f) {
+  List<Map<String, dynamic>> items,
+  FilterLayanan f,
+) {
   dynamic ambil(Map<String, dynamic> m, List<String> kunci) {
     for (final k in kunci) {
       final v = m[k];
@@ -291,13 +311,13 @@ List<Map<String, dynamic>> saringLayanan(
     return null;
   }
 
-  double? ratingOf(Map<String, dynamic> m) => keAngka(
-      ambil(m, ['rating', 'ratingRata', 'rating_rata', 'nilaiRating']));
+  double? ratingOf(Map<String, dynamic> m) =>
+      keAngka(ambil(m, ['rating', 'ratingRata', 'rating_rata', 'nilaiRating']));
   double? jarakOf(Map<String, dynamic> m) =>
       keAngka(ambil(m, ['jarak', 'jarakKm', 'jarak_km', 'distance']));
-  int? ulasanOf(Map<String, dynamic> m) => keAngka(
-          ambil(m, ['jumlahUlasan', 'jumlah_ulasan', 'ulasan', 'reviews']))
-      ?.toInt();
+  int? ulasanOf(Map<String, dynamic> m) =>
+      keAngka(ambil(m, ['jumlahUlasan', 'jumlah_ulasan', 'ulasan', 'reviews']))
+          ?.toInt();
   String namaOf(Map<String, dynamic> m) =>
       (ambil(m, ['nama', 'name', 'namaLayanan', 'namaFaskes']) ?? '')
           .toString();
@@ -321,8 +341,9 @@ List<Map<String, dynamic>> saringLayanan(
   } else if (f.urutan == 'ulasan') {
     hasil.sort((a, b) => (ulasanOf(b) ?? -1).compareTo(ulasanOf(a) ?? -1));
   } else if (f.urutan == 'nama') {
-    hasil.sort((a, b) =>
-        namaOf(a).toLowerCase().compareTo(namaOf(b).toLowerCase()));
+    hasil.sort(
+      (a, b) => namaOf(a).toLowerCase().compareTo(namaOf(b).toLowerCase()),
+    );
   } else {
     // terdekat
     hasil.sort((a, b) => (jarakOf(a) ?? 1e9).compareTo(jarakOf(b) ?? 1e9));

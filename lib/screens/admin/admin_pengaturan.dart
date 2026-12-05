@@ -1,9 +1,11 @@
-
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+
 import 'dart:convert';
+
 import 'package:image_picker/image_picker.dart';
+
 import '../auth/masuk.dart';
 import '../keamanan_akun.dart';
 import 'admin_notifikasi.dart';
@@ -130,7 +132,7 @@ class _AdminPengaturanTabState extends State<AdminPengaturanTab> {
       'September',
       'Oktober',
       'November',
-      'Desember'
+      'Desember',
     ];
 
     return '${t.day} ${bulan[t.month - 1]} ${t.year}';
@@ -140,25 +142,15 @@ class _AdminPengaturanTabState extends State<AdminPengaturanTab> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Row(
           children: [
             Icon(ikon, color: _Pg.gold, size: 22),
             const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                judul,
-                style: const TextStyle(fontSize: 17),
-              ),
-            ),
+            Expanded(child: Text(judul, style: const TextStyle(fontSize: 17))),
           ],
         ),
-        content: Text(
-          isi,
-          style: const TextStyle(fontSize: 13.5, height: 1.5),
-        ),
+        content: Text(isi, style: const TextStyle(fontSize: 13.5, height: 1.5)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
@@ -172,9 +164,7 @@ class _AdminPengaturanTabState extends State<AdminPengaturanTab> {
   Future<void> _editProfil() async {
     await Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (_) => const _EditProfilAdminPage(),
-      ),
+      MaterialPageRoute(builder: (_) => const _EditProfilAdminPage()),
     );
 
     if (!mounted) return;
@@ -185,9 +175,7 @@ class _AdminPengaturanTabState extends State<AdminPengaturanTab> {
     final ya = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: const Text('Keluar dari Akun?'),
         content: const Text(
           'Kamu akan keluar dari akun Admin di perangkat ini. '
@@ -202,10 +190,7 @@ class _AdminPengaturanTabState extends State<AdminPengaturanTab> {
             onPressed: () => Navigator.pop(ctx, true),
             child: const Text(
               'Ya, Keluar',
-              style: TextStyle(
-                color: _Pg.merah,
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(color: _Pg.merah, fontWeight: FontWeight.bold),
             ),
           ),
         ],
@@ -286,10 +271,7 @@ class _AdminPengaturanTabState extends State<AdminPengaturanTab> {
                     ],
                   ),
                 ),
-                const Icon(
-                  Icons.chevron_right_rounded,
-                  color: _Pg.textGrey,
-                ),
+                const Icon(Icons.chevron_right_rounded, color: _Pg.textGrey),
               ],
             ),
           ),
@@ -300,17 +282,16 @@ class _AdminPengaturanTabState extends State<AdminPengaturanTab> {
 
   @override
   Widget build(BuildContext context) {
-    final inisial =
-        _nama.trim().isNotEmpty ? _nama.trim()[0].toUpperCase() : 'A';
+    final inisial = _nama.trim().isNotEmpty
+        ? _nama.trim()[0].toUpperCase()
+        : 'A';
 
     return Scaffold(
       backgroundColor: _Pg.bg,
       body: SafeArea(
         bottom: false,
         child: _memuat
-            ? const Center(
-                child: CircularProgressIndicator(color: _Pg.gold),
-              )
+            ? const Center(child: CircularProgressIndicator(color: _Pg.gold))
             : RefreshIndicator(
                 onRefresh: _muatProfil,
                 child: ListView(
@@ -609,11 +590,7 @@ class _TentangAdminPage extends StatelessWidget {
             const SizedBox(height: 10),
             const Text(
               'MigraCare adalah platform kesehatan digital yang menggabungkan teknologi dan ilmu kesehatan untuk membantu pengguna menilai risiko migraine, mencatat frekuensi dan pemicu serangan, serta menyediakan informasi dan rekomendasi yang relevan.',
-              style: TextStyle(
-                fontSize: 14,
-                color: _Pg.textGrey,
-                height: 1.8,
-              ),
+              style: TextStyle(fontSize: 14, color: _Pg.textGrey, height: 1.8),
             ),
             const SizedBox(height: 30),
             const Align(
@@ -630,20 +607,13 @@ class _TentangAdminPage extends StatelessWidget {
             const SizedBox(height: 10),
             const Text(
               'Kami berkomitmen menjadi mitra yang dapat diandalkan dalam mengelola migraine dan menjaga kesehatan otak, baik bagi pengguna maupun para dokter pendamping.',
-              style: TextStyle(
-                fontSize: 14,
-                color: _Pg.textGrey,
-                height: 1.8,
-              ),
+              style: TextStyle(fontSize: 14, color: _Pg.textGrey, height: 1.8),
             ),
             const SizedBox(height: 70),
             const Center(
               child: Text(
                 '2024 MigraCare. All rights reserved.',
-                style: TextStyle(
-                  fontSize: 12,
-                  color: _Pg.textGrey,
-                ),
+                style: TextStyle(fontSize: 12, color: _Pg.textGrey),
               ),
             ),
           ],
@@ -658,11 +628,10 @@ class _TentangAdminPage extends StatelessWidget {
 // ============================================================
 
 class _EditProfilAdminPage extends StatefulWidget {
-  const _EditProfilAdminPage({super.key});
+  const _EditProfilAdminPage();
 
   @override
-  State<_EditProfilAdminPage> createState() =>
-      _EditProfilAdminPageState();
+  State<_EditProfilAdminPage> createState() => _EditProfilAdminPageState();
 }
 
 class _EditProfilAdminPageState extends State<_EditProfilAdminPage> {
@@ -776,10 +745,7 @@ class _EditProfilAdminPageState extends State<_EditProfilAdminPage> {
         profile['fotoBase64'] = _fotoBase64;
       }
 
-      await FirebaseFirestore.instance
-          .collection('users')
-          .doc(uid)
-          .set({
+      await FirebaseFirestore.instance.collection('users').doc(uid).set({
         'profile': profile,
         'akun': {'namaLengkap': nama},
       }, SetOptions(merge: true));
@@ -790,18 +756,15 @@ class _EditProfilAdminPageState extends State<_EditProfilAdminPage> {
       Navigator.pop(context);
 
       messenger.showSnackBar(
-        const SnackBar(
-          content: Text('Profil berhasil diperbarui'),
-        ),
+        const SnackBar(content: Text('Profil berhasil diperbarui')),
       );
     } catch (e) {
       if (!mounted) return;
 
       setState(() => _menyimpan = false);
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Gagal menyimpan: $e')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Gagal menyimpan: $e')));
     }
   }
 
@@ -811,9 +774,7 @@ class _EditProfilAdminPageState extends State<_EditProfilAdminPage> {
     showModalBottomSheet(
       context: context,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(20),
-        ),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (sheetContext) => SafeArea(
         child: Column(
@@ -838,10 +799,7 @@ class _EditProfilAdminPageState extends State<_EditProfilAdminPage> {
               onTap: () => _ambilFoto(ImageSource.gallery),
             ),
             ListTile(
-              leading: const Icon(
-                Icons.photo_camera_outlined,
-                color: _Pg.gold,
-              ),
+              leading: const Icon(Icons.photo_camera_outlined, color: _Pg.gold),
               title: const Text('Ambil Foto dengan Kamera'),
               onTap: () => _ambilFoto(ImageSource.camera),
             ),
@@ -873,9 +831,8 @@ class _EditProfilAdminPageState extends State<_EditProfilAdminPage> {
     } catch (e) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Gagal memuat foto: $e')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Gagal memuat foto: $e')));
     }
   }
 
@@ -888,11 +845,8 @@ class _EditProfilAdminPageState extends State<_EditProfilAdminPage> {
       firstDate: DateTime(1945),
       lastDate: DateTime.now(),
       builder: (context, child) => Theme(
-        data: Theme.of(context).copyWith(
-          colorScheme: const ColorScheme.light(
-            primary: _Pg.gold,
-          ),
-        ),
+        data: Theme.of(context)
+            .copyWith(colorScheme: const ColorScheme.light(primary: _Pg.gold)),
         child: child!,
       ),
     );
@@ -900,59 +854,6 @@ class _EditProfilAdminPageState extends State<_EditProfilAdminPage> {
     if (dipilih != null) {
       setState(() => _tanggalLahir = dipilih);
     }
-  }
-
-  // ---------------- JENIS KELAMIN ----------------
-
-  void _pilihJenisKelamin() {
-    showModalBottomSheet(
-      context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(20),
-        ),
-      ),
-      builder: (sheetContext) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const SizedBox(height: 14),
-            const Text(
-              'Jenis Kelamin',
-              style: TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 16,
-                color: _Pg.textDark,
-              ),
-            ),
-            const SizedBox(height: 8),
-            ListTile(
-              leading: const Icon(Icons.male, color: _Pg.gold),
-              title: const Text('Laki-laki'),
-              trailing: _jenisKelamin == 'Laki-laki'
-                  ? const Icon(Icons.check, color: _Pg.gold)
-                  : null,
-              onTap: () {
-                Navigator.pop(sheetContext);
-                setState(() => _jenisKelamin = 'Laki-laki');
-              },
-            ),
-            ListTile(
-              leading: const Icon(Icons.female, color: _Pg.gold),
-              title: const Text('Perempuan'),
-              trailing: _jenisKelamin == 'Perempuan'
-                  ? const Icon(Icons.check, color: _Pg.gold)
-                  : null,
-              onTap: () {
-                Navigator.pop(sheetContext);
-                setState(() => _jenisKelamin = 'Perempuan');
-              },
-            ),
-            const SizedBox(height: 8),
-          ],
-        ),
-      ),
-    );
   }
 
   // ---------------- UI ----------------
@@ -970,10 +871,7 @@ class _EditProfilAdminPageState extends State<_EditProfilAdminPage> {
         iconTheme: const IconThemeData(color: _Pg.textDark),
         title: const Text(
           'Edit Profil',
-          style: TextStyle(
-            color: _Pg.textDark,
-            fontWeight: FontWeight.bold,
-          ),
+          style: TextStyle(color: _Pg.textDark, fontWeight: FontWeight.bold),
         ),
         actions: [
           TextButton(
@@ -1047,10 +945,9 @@ class _EditProfilAdminPageState extends State<_EditProfilAdminPage> {
                   labelText: 'Nama lengkap',
                   border: OutlineInputBorder(),
                 ),
-                validator: (v) =>
-                    (v == null || v.trim().isEmpty)
-                        ? 'Nama tidak boleh kosong'
-                        : null,
+                validator: (v) => (v == null || v.trim().isEmpty)
+                    ? 'Nama tidak boleh kosong'
+                    : null,
               ),
               const SizedBox(height: 16),
               TextFormField(
@@ -1085,9 +982,7 @@ class _EditProfilAdminPageState extends State<_EditProfilAdminPage> {
 
               // Pilihan jenis kelamin disamakan dengan data yang disimpan.
               DropdownButtonFormField<String>(
-                initialValue: _jenisKelamin.isEmpty
-                    ? null
-                    : _jenisKelamin,
+                initialValue: _jenisKelamin.isEmpty ? null : _jenisKelamin,
                 decoration: const InputDecoration(
                   labelText: 'Jenis kelamin',
                   border: OutlineInputBorder(),
@@ -1126,9 +1021,7 @@ class _EditProfilAdminPageState extends State<_EditProfilAdminPage> {
                     ? const SizedBox(
                         height: 20,
                         width: 20,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                        ),
+                        child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : const Text('Simpan Perubahan'),
               ),

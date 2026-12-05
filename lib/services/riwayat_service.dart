@@ -22,20 +22,20 @@ class RiwayatItem {
     Map<String, double>? probabilities,
     this.fitur = const [],
     Map<String, dynamic>? detailJawaban,
-  })  : id = id ?? DateTime.now().millisecondsSinceEpoch.toString(),
-        probabilities = probabilities ?? const {},
-        detailJawaban = detailJawaban ?? const {};
+  }) : id = id ?? DateTime.now().millisecondsSinceEpoch.toString(),
+       probabilities = probabilities ?? const {},
+       detailJawaban = detailJawaban ?? const {};
 
   /// Ke format dokumen Firestore ('id' tidak disimpan — id = doc id)
   Map<String, dynamic> toFirestore() => {
-        'waktu': Timestamp.fromDate(waktu),
-        'hasil': hasil,
-        'confidence': confidence,
-        'intensitas': intensitas,
-        'probabilities': probabilities,
-        'fitur': fitur,
-        'detailJawaban': detailJawaban,
-      };
+    'waktu': Timestamp.fromDate(waktu),
+    'hasil': hasil,
+    'confidence': confidence,
+    'intensitas': intensitas,
+    'probabilities': probabilities,
+    'fitur': fitur,
+    'detailJawaban': detailJawaban,
+  };
 
   /// Dari dokumen Firestore
   factory RiwayatItem.fromDoc(String docId, Map<String, dynamic> m) {
@@ -50,13 +50,13 @@ class RiwayatItem {
       hasil: m['hasil'] as String? ?? '-',
       confidence: (m['confidence'] as num?)?.toDouble() ?? 0.0,
       intensitas: m['intensitas'] as String? ?? '-',
-      probabilities: (m['probabilities'] as Map<String, dynamic>?)?.map(
+      probabilities:
+          (m['probabilities'] as Map<String, dynamic>?)?.map(
             (k, v) => MapEntry(k, (v as num).toDouble()),
           ) ??
           {},
-      fitur: (m['fitur'] as List?)
-              ?.map((e) => (e as num).toDouble())
-              .toList() ??
+      fitur:
+          (m['fitur'] as List?)?.map((e) => (e as num).toDouble()).toList() ??
           [],
       detailJawaban: (m['detailJawaban'] as Map<String, dynamic>?) ?? {},
     );
@@ -79,20 +79,15 @@ class RiwayatService extends ChangeNotifier {
     return user;
   }
 
-  CollectionReference<Map<String, dynamic>> _col(String uid) => _db
-      .collection('users')
-      .doc(uid)
-      .collection('screenings');
+  CollectionReference<Map<String, dynamic>> _col(String uid) =>
+      _db.collection('users').doc(uid).collection('screenings');
 
   /// Mengambil semua riwayat, terbaru duluan
   Future<List<RiwayatItem>> ambilSemua() async {
     try {
       final uid = (await _ensureUser()).uid;
-      final snap =
-          await _col(uid).orderBy('waktu', descending: true).get();
-      return snap.docs
-          .map((d) => RiwayatItem.fromDoc(d.id, d.data()))
-          .toList();
+      final snap = await _col(uid).orderBy('waktu', descending: true).get();
+      return snap.docs.map((d) => RiwayatItem.fromDoc(d.id, d.data())).toList();
     } catch (e) {
       debugPrint('Gagal membaca riwayat: $e');
       return [];

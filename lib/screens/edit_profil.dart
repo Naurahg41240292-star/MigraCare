@@ -1,8 +1,10 @@
 import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:image_picker/image_picker.dart';
+
 import '../models/profil_pengguna.dart';
 import 'profil.dart' show AppColors, AvatarPengguna;
 
@@ -38,8 +40,18 @@ class _EditProfilPageState extends State<EditProfilPage> {
   final _picker = ImagePicker();
 
   static const List<String> _bulan = [
-    'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
-    'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
+    'Januari',
+    'Februari',
+    'Maret',
+    'April',
+    'Mei',
+    'Juni',
+    'Juli',
+    'Agustus',
+    'September',
+    'Oktober',
+    'November',
+    'Desember',
   ];
 
   @override
@@ -74,11 +86,10 @@ class _EditProfilPageState extends State<EditProfilPage> {
             .get();
         if (doc.exists) {
           final data = doc.data()!;
-          final profile =
-              (data['profile'] as Map<String, dynamic>?) ?? {};
-          nama = (profile['namaLengkap'] ??
-                  data['akun']?['namaLengkap'] ??
-                  '') as String;
+          final profile = (data['profile'] as Map<String, dynamic>?) ?? {};
+          nama =
+              (profile['namaLengkap'] ?? data['akun']?['namaLengkap'] ?? '')
+                  as String;
           telepon = (profile['noTelepon'] ?? '') as String;
           tanggal = (profile['tanggalLahir'] ?? '') as String;
           final jk = (profile['jenisKelamin'] ?? '') as String;
@@ -116,7 +127,8 @@ class _EditProfilPageState extends State<EditProfilPage> {
     return DateTime(y, i + 1, d);
   }
 
-  String _formatTanggal(DateTime d) => '${d.day} ${_bulan[d.month - 1]} ${d.year}';
+  String _formatTanggal(DateTime d) =>
+      '${d.day} ${_bulan[d.month - 1]} ${d.year}';
 
   // ============================ AKSI ============================
   Future<void> _pilihTanggal() async {
@@ -163,14 +175,18 @@ class _EditProfilPageState extends State<EditProfilPage> {
               ),
               const SizedBox(height: 16),
               ListTile(
-                leading: const Icon(Icons.photo_library_rounded,
-                    color: AppColors.accentDark),
+                leading: const Icon(
+                  Icons.photo_library_rounded,
+                  color: AppColors.accentDark,
+                ),
                 title: const Text('Pilih dari Galeri'),
                 onTap: () => Navigator.pop(context, ImageSource.gallery),
               ),
               ListTile(
-                leading: const Icon(Icons.photo_camera_rounded,
-                    color: AppColors.accentDark),
+                leading: const Icon(
+                  Icons.photo_camera_rounded,
+                  color: AppColors.accentDark,
+                ),
                 title: const Text('Ambil Foto dengan Kamera'),
                 onTap: () => Navigator.pop(context, ImageSource.camera),
               ),
@@ -214,10 +230,7 @@ class _EditProfilPageState extends State<EditProfilPage> {
         return;
       }
 
-      await FirebaseFirestore.instance
-          .collection('users')
-          .doc(user.uid)
-          .set({
+      await FirebaseFirestore.instance.collection('users').doc(user.uid).set({
         'profile': {
           'namaLengkap': nama,
           'noTelepon': telepon,
@@ -250,7 +263,8 @@ class _EditProfilPageState extends State<EditProfilPage> {
           behavior: SnackBarBehavior.floating,
           backgroundColor: AppColors.darkBrown,
           shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(10)),
+            borderRadius: BorderRadius.circular(10),
+          ),
         ),
       );
   }
@@ -274,8 +288,10 @@ class _EditProfilPageState extends State<EditProfilPage> {
                       children: [
                         IconButton(
                           onPressed: () => Navigator.of(context).maybePop(),
-                          icon: const Icon(Icons.arrow_back_rounded,
-                              color: AppColors.textDark),
+                          icon: const Icon(
+                            Icons.arrow_back_rounded,
+                            color: AppColors.textDark,
+                          ),
                         ),
                         const SizedBox(width: 4),
                         const Text(
@@ -291,21 +307,22 @@ class _EditProfilPageState extends State<EditProfilPage> {
                           onPressed: _menyimpan ? null : _simpan,
                           style: TextButton.styleFrom(
                             foregroundColor: AppColors.accentDark,
-                            padding:
-                                const EdgeInsets.symmetric(horizontal: 4),
+                            padding: const EdgeInsets.symmetric(horizontal: 4),
                           ),
                           child: _menyimpan
                               ? const SizedBox(
                                   width: 16,
                                   height: 16,
                                   child: CircularProgressIndicator(
-                                      strokeWidth: 2),
+                                    strokeWidth: 2,
+                                  ),
                                 )
                               : const Text(
                                   'Simpan',
                                   style: TextStyle(
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w700),
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w700,
+                                  ),
                                 ),
                         ),
                       ],
@@ -322,8 +339,9 @@ class _EditProfilPageState extends State<EditProfilPage> {
                             _fotoPath != null
                                 ? CircleAvatar(
                                     radius: 56,
-                                    backgroundImage:
-                                        FileImage(File(_fotoPath!)),
+                                    backgroundImage: FileImage(
+                                      File(_fotoPath!),
+                                    ),
                                   )
                                 : AvatarPengguna(
                                     radius: 56,
@@ -341,8 +359,11 @@ class _EditProfilPageState extends State<EditProfilPage> {
                                   color: AppColors.accentDark,
                                   shape: BoxShape.circle,
                                 ),
-                                child: const Icon(Icons.edit_rounded,
-                                    size: 14, color: Colors.white),
+                                child: const Icon(
+                                  Icons.edit_rounded,
+                                  size: 14,
+                                  color: Colors.white,
+                                ),
                               ),
                             ),
                           ],
@@ -354,7 +375,9 @@ class _EditProfilPageState extends State<EditProfilPage> {
                       child: Text(
                         'Ketuk foto untuk mengganti',
                         style: TextStyle(
-                            fontSize: 11, color: AppColors.textGrey),
+                          fontSize: 11,
+                          color: AppColors.textGrey,
+                        ),
                       ),
                     ),
                     const SizedBox(height: 20),
@@ -368,7 +391,9 @@ class _EditProfilPageState extends State<EditProfilPage> {
                     TextField(
                       readOnly: true,
                       style: const TextStyle(
-                          fontSize: 13, color: AppColors.textGrey),
+                        fontSize: 13,
+                        color: AppColors.textGrey,
+                      ),
                       decoration: _dekorasi(hint: _email),
                     ),
                     const SizedBox(height: 14),
@@ -379,26 +404,31 @@ class _EditProfilPageState extends State<EditProfilPage> {
                       keyboardType: TextInputType.phone,
                       maxLength: 13,
                       style: const TextStyle(
-                          fontSize: 13, color: AppColors.textDark),
-                      decoration:
-                          _dekorasi(hint: 'Masukkan nomor telepon')
-                              .copyWith(counterText: ''),
+                        fontSize: 13,
+                        color: AppColors.textDark,
+                      ),
+                      decoration: _dekorasi(hint: 'Masukkan nomor telepon')
+                          .copyWith(counterText: ''),
                     ),
                     const SizedBox(height: 14),
 
                     _label('Tanggal Lahir'),
                     TextField(
                       readOnly: true,
-                      controller:
-                          TextEditingController(text: _tanggalTeks),
+                      controller: TextEditingController(text: _tanggalTeks),
                       onTap: _pilihTanggal,
                       style: const TextStyle(
-                          fontSize: 13, color: AppColors.textDark),
+                        fontSize: 13,
+                        color: AppColors.textDark,
+                      ),
                       decoration: _dekorasi(hint: 'Pilih tanggal lahir')
                           .copyWith(
-                        suffixIcon: const Icon(Icons.calendar_month_rounded,
-                            size: 19, color: AppColors.textGrey),
-                      ),
+                            suffixIcon: const Icon(
+                              Icons.calendar_month_rounded,
+                              size: 19,
+                              color: AppColors.textGrey,
+                            ),
+                          ),
                     ),
                     const SizedBox(height: 14),
 
@@ -412,27 +442,37 @@ class _EditProfilPageState extends State<EditProfilPage> {
                       ),
                       child: DropdownButtonFormField<String>(
                         value: _jenisKelamin,
-                        hint: const Text('Pilih jenis kelamin',
-                            style: TextStyle(
-                                fontSize: 13, color: AppColors.textGrey)),
+                        hint: const Text(
+                          'Pilih jenis kelamin',
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: AppColors.textGrey,
+                          ),
+                        ),
                         decoration: const InputDecoration(
                           border: InputBorder.none,
                           isDense: true,
-                          contentPadding:
-                              EdgeInsets.symmetric(vertical: 14),
+                          contentPadding: EdgeInsets.symmetric(vertical: 14),
                         ),
-                        icon: const Icon(Icons.keyboard_arrow_down_rounded,
-                            color: AppColors.textGrey),
+                        icon: const Icon(
+                          Icons.keyboard_arrow_down_rounded,
+                          color: AppColors.textGrey,
+                        ),
                         items: const ['Perempuan', 'Laki-laki']
-                            .map((e) => DropdownMenuItem(
+                            .map(
+                              (e) => DropdownMenuItem(
                                 value: e,
-                                child: Text(e,
-                                    style: TextStyle(
-                                        fontSize: 13,
-                                        color: AppColors.textDark))))
+                                child: Text(
+                                  e,
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    color: AppColors.textDark,
+                                  ),
+                                ),
+                              ),
+                            )
                             .toList(),
-                        onChanged: (v) =>
-                            setState(() => _jenisKelamin = v),
+                        onChanged: (v) => setState(() => _jenisKelamin = v),
                       ),
                     ),
                     const SizedBox(height: 14),
@@ -442,7 +482,9 @@ class _EditProfilPageState extends State<EditProfilPage> {
                       controller: _bioC,
                       maxLines: 4,
                       style: const TextStyle(
-                          fontSize: 13, color: AppColors.textDark),
+                        fontSize: 13,
+                        color: AppColors.textDark,
+                      ),
                       decoration: _dekorasi(hint: 'Tulis sesuatu...'),
                     ),
                     const SizedBox(height: 24),
@@ -456,24 +498,28 @@ class _EditProfilPageState extends State<EditProfilPage> {
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.accentDark,
                           foregroundColor: Colors.white,
-                          disabledBackgroundColor:
-                              AppColors.accentDark.withValues(alpha: 0.6),
+                          disabledBackgroundColor: AppColors.accentDark
+                              .withValues(alpha: 0.6),
                           elevation: 0,
                           shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12)),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
                         ),
                         child: _menyimpan
                             ? const SizedBox(
                                 width: 20,
                                 height: 20,
                                 child: CircularProgressIndicator(
-                                    strokeWidth: 2.4,
-                                    color: Colors.white))
+                                  strokeWidth: 2.4,
+                                  color: Colors.white,
+                                ),
+                              )
                             : const Text(
                                 'Simpan Perubahan',
                                 style: TextStyle(
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.w700),
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w700,
+                                ),
                               ),
                       ),
                     ),
@@ -484,42 +530,42 @@ class _EditProfilPageState extends State<EditProfilPage> {
     );
   }
 
-    // ============================ WIDGET KECIL ============================
+  // ============================ WIDGET KECIL ============================
   Widget _label(String teks) => Padding(
-        padding: const EdgeInsets.only(bottom: 6),
-        child: Text(
-          teks,
-          style: const TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w700,
-            color: AppColors.textDark,
-          ),
-        ),
-      );
+    padding: const EdgeInsets.only(bottom: 6),
+    child: Text(
+      teks,
+      style: const TextStyle(
+        fontSize: 13,
+        fontWeight: FontWeight.w700,
+        color: AppColors.textDark,
+      ),
+    ),
+  );
 
-  Widget _textField(TextEditingController controller, {String? hint}) =>   // ← TAMBAHAN
-      TextField(
-        controller: controller,
-        style: const TextStyle(fontSize: 13, color: AppColors.textDark),
-        decoration: _dekorasi(hint: hint),
-      );
+  Widget _textField(
+    TextEditingController controller, {
+    String? hint,
+  }) => // ← TAMBAHAN
+  TextField(
+    controller: controller,
+    style: const TextStyle(fontSize: 13, color: AppColors.textDark),
+    decoration: _dekorasi(hint: hint),
+  );
 
   InputDecoration _dekorasi({String? hint}) => InputDecoration(
-        hintText: hint,
-        hintStyle:
-            const TextStyle(fontSize: 13, color: AppColors.textGrey),
-        filled: true,
-        fillColor: AppColors.surface,
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: AppColors.outline),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide:
-              const BorderSide(color: AppColors.accentDark, width: 1.4),
-        ),
-      );
+    hintText: hint,
+    hintStyle: const TextStyle(fontSize: 13, color: AppColors.textGrey),
+    filled: true,
+    fillColor: AppColors.surface,
+    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+    enabledBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(10),
+      borderSide: const BorderSide(color: AppColors.outline),
+    ),
+    focusedBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(10),
+      borderSide: const BorderSide(color: AppColors.accentDark, width: 1.4),
+    ),
+  );
 }
