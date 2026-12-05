@@ -223,22 +223,42 @@ class _SkriningPageState extends State<SkriningPage> {
     if (picked != null) setState(() => _tanggalLahir = picked);
   }
 
-  List<double> buildFeatureVector() => [
-    _umur.toDouble(),
-    (_durasi! + 1).toDouble(),
-    (_frekuensi! + 1).toDouble(),
-    _lokasiFinal.toDouble(),
-    (_karakter! + 1).toDouble(),
-    _intensitas!.toDouble(),
-    _gejala.contains('Nausea (Mual)') ? 1 : 0,
-    _gejala.contains('Vomit (Muntah)') ? 1 : 0,
-    _gejala.contains('Phonophobia (Sensitif suara)') ? 1 : 0,
-    _gejala.contains('Photophobia (Sensitif cahaya)') ? 1 : 0,
-    _visualAura.length.toDouble(),
-    _sensory!.toDouble(),
-    for (int i = 0; i < 10; i++) _neuro.contains(i) ? 1 : 0,
-    _riwayatKeluarga!.toDouble(),
-  ];
+  /// Membentuk 17 fitur mentah sesuai urutan dataset dan metadata Model D.
+  /// Location, Character, Nausea, Phonophobia, Photophobia, Ataxia, dan
+  /// Trigger tetap disimpan untuk tampilan/riwayat, bukan sebagai input ANN.
+  /// Urutan wajib:
+  /// Age, Duration, Frequency, Intensity, Vomit, Visual, Sensory,
+  /// Dysphasia, Dysarthria, Vertigo, Tinnitus, Hypoacusis, Diplopia,
+  /// Defect, Conscience, Paresthesia, DPF.
+  List<double> buildFeatureVector() {
+    final fitur = <double>[
+      _umur.toDouble(),
+      (_durasi! + 1).toDouble(),
+      (_frekuensi! + 1).toDouble(),
+      _intensitas!.toDouble(),
+      (_gejala.contains('Vomit (Muntah)') ? 1 : 0).toDouble(),
+      _visualAura.length.toDouble(),
+      _sensory!.toDouble(),
+      (_neuro.contains(0) ? 1 : 0).toDouble(), // Dysphasia
+      (_neuro.contains(1) ? 1 : 0).toDouble(), // Dysarthria
+      (_neuro.contains(2) ? 1 : 0).toDouble(), // Vertigo
+      (_neuro.contains(3) ? 1 : 0).toDouble(), // Tinnitus
+      (_neuro.contains(4) ? 1 : 0).toDouble(), // Hypoacusis
+      (_neuro.contains(5) ? 1 : 0).toDouble(), // Diplopia
+      (_neuro.contains(6) ? 1 : 0).toDouble(), // Defect
+      (_neuro.contains(8) ? 1 : 0).toDouble(), // Conscience
+      (_neuro.contains(9) ? 1 : 0).toDouble(), // Paresthesia
+      _riwayatKeluarga!.toDouble(), // DPF
+    ];
+
+    if (fitur.length != 17) {
+      throw StateError(
+        'Jumlah fitur skrining harus 17, tetapi terbentuk ${fitur.length}.',
+      );
+    }
+
+    return fitur;
+  }
 
   void _selanjutnya() {
     final kurang = <String>[
@@ -335,7 +355,16 @@ class _SkriningPageState extends State<SkriningPage> {
                   await ScreeningService.instance.ensureLoaded();
 
                   final fitur = buildFeatureVector();
+
+                  // Debug: cocokkan input dari form dengan urutan fitur dataset.
+                  debugPrint('========== DEBUG SKRINING MIGRACARE ==========');
+                  debugPrint('Fitur mentah (${fitur.length}): $fitur');
+                  debugPrint('Urutan: Age, Duration, Frequency, Intensity, Vomit, Visual, Sensory, Dysphasia, Dysarthria, Vertigo, Tinnitus, Hypoacusis, Diplopia, Defect, Conscience, Paresthesia, DPF');
+
                   final result = ScreeningService.instance.predict(fitur);
+                  debugPrint('Hasil prediksi: ${result.label}');
+                  debugPrint('Confidence: ${result.confidence}');
+                  debugPrint('===============================================');
 
                   final riwayatBaru = RiwayatItem(
                     waktu: DateTime.now(),
