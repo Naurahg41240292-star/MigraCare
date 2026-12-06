@@ -1,8 +1,10 @@
 ﻿import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
+import 'package:http/io_client.dart';
 
 enum SatuSehatErrorCategory {
   fhirFormatError,
@@ -132,11 +134,42 @@ class SatuSehatService {
   static DateTime? _expiredAt;
   static Future<String>? _tokenRequest;
 
-  static http.Client _client = http.Client();
+  static const Duration _connectTimeout = Duration(seconds: 8);
+  static const Duration _idleTimeout = Duration(seconds: 15);
+  static const Duration _readTimeout = Duration(seconds: 15);
+  static const Duration _writeTimeout = Duration(seconds: 25);
+
+  static http.Client? _testClient;
+  static http.Client? _defaultClient;
+  static final Map<String, List<Map<String, String>>> _wilayahCache = {};
+  static final Map<String, Future<List<Map<String, String>>>> _wilayahInFlight =
+      {};
+
+  static http.Client get _client {
+    final testClient = _testClient;
+    if (testClient != null) return testClient;
+    return _defaultClient ??= _buatIoClient();
+  }
+
+  static http.Client _buatIoClient() {
+    final ioHttp = HttpClient()
+      ..connectionTimeout = _connectTimeout
+      ..idleTimeout = _idleTimeout;
+    return IOClient(ioHttp);
+  }
+
+  static void _resetDefaultClient() {
+    if (_testClient != null) return;
+    _defaultClient?.close();
+    _defaultClient = null;
+  }
 
   @visibleForTesting
   static void setHttpClientForTest(http.Client? client) {
-    _client = client ?? http.Client();
+    _testClient = client;
+    if (client == null) {
+      _resetDefaultClient();
+    }
   }
 
   @visibleForTesting
@@ -147,12 +180,21 @@ class SatuSehatService {
     String? organizationId,
     bool isStagingCredential = false,
   }) {
+    _testAuthUrlOverride = null;
+    _testBaseUrlOverride = null;
+    _testMasterDataUrlOverride = null;
     _testProductionOverride = production;
     _testClientIdOverride = clientId;
     _testClientSecretOverride = clientSecret;
     _testOrganizationIdOverride = organizationId;
     _testUsingStagingCredential = isStagingCredential;
     resetToken();
+    clearWilayahCache();
+  }
+
+  static void clearWilayahCache() {
+    _wilayahCache.clear();
+    _wilayahInFlight.clear();
   }
 
   /// Aktifkan mode mock server untuk demo tugas. Semua request akan
@@ -165,7 +207,7 @@ class SatuSehatService {
   static void useMockServer({
     String baseUrl = 'http://10.0.2.2:3000/api/satusehat',
     String clientId = 'MIGRACARE-DEMO-CLIENT-001',
-    String clientSecret = 'SSd3m0S3cr3tM1gr4C4r3!',
+    String clientSecret = 'MIGRACARE-DEMO-SECRET-001',
     String organizationId = 'MIGRACARE-ORG-001',
   }) {
     _testAuthUrlOverride = baseUrl;
@@ -177,6 +219,7 @@ class SatuSehatService {
     _testProductionOverride = false;
     _testUsingStagingCredential = false;
     resetToken();
+    clearWilayahCache();
     debugPrint('[SATUSEHAT] Mode MOCK SERVER aktif: $baseUrl');
   }
 
@@ -191,6 +234,7 @@ class SatuSehatService {
     _testProductionOverride = null;
     _testUsingStagingCredential = false;
     resetToken();
+    clearWilayahCache();
     debugPrint('[SATUSEHAT] Mode MOCK SERVER dinonaktifkan');
   }
 
@@ -259,6 +303,13 @@ class SatuSehatService {
     }
   }
 
+  // ============================================================
+  // [FIX] _validasiRtRw: wajib zero-pad ke 3 digit sesuai standar SATUSEHAT
+  // "8"  -> "008"
+  // "08" -> "008"
+  // "12" -> "012"
+  // Beberapa validator staging menolak RT/RW yang bukan 3 digit (Rule 10621/10622)
+  // ============================================================
   static String _validasiRtRw(String value, String label) {
     final angka = value.trim();
 
@@ -269,7 +320,8 @@ class SatuSehatService {
       );
     }
 
-    return angka;
+    // Pad ke 3 digit dengan leading zero. Wajib sesuai format master Kemendagri.
+    return angka.padLeft(3, '0');
   }
 
   static List<String> _ekstrakOperationOutcomeCodes(String body) {
@@ -501,41 +553,100 @@ class SatuSehatService {
     );
   }
 
+  static bool _isDnsFailure(SocketException e) {
+    final msg = '${e.message} ${e.osError?.message ?? ''}'.toLowerCase();
+    return msg.contains('failed host lookup') ||
+        msg.contains('no address associated') ||
+        msg.contains('eai_nodata') ||
+        msg.contains('eai_noname') ||
+        msg.contains('name or service not known');
+  }
+
   static Future<http.Response> _jalankanHttp(
     String tahap,
-    Future<http.Response> Function() eksekusi,
-  ) async {
-    try {
-      return await eksekusi().timeout(const Duration(seconds: 30));
-    } on TimeoutException {
-      _logDiagnostik('$tahap timeout');
-      throw const SatuSehatException(
-        'Koneksi ke layanan SATUSEHAT terlalu lama. '
-        'Periksa koneksi internet Anda lalu coba lagi.',
-        category: SatuSehatErrorCategory.networkError,
-      );
-    } on http.ClientException {
-      _logDiagnostik('$tahap client exception');
-      throw const SatuSehatException(
-        'Tidak dapat terhubung ke layanan SATUSEHAT. '
-        'Periksa koneksi internet Anda lalu coba lagi.',
-        category: SatuSehatErrorCategory.networkError,
-      );
+    Future<http.Response> Function() eksekusi, {
+    bool retryOnNetworkFailure = false,
+    Duration? timeout,
+  }) async {
+    final batasWaktu = timeout ?? _readTimeout;
+    final maxAttempts = retryOnNetworkFailure ? 2 : 1;
+
+    for (var attempt = 1; attempt <= maxAttempts; attempt++) {
+      try {
+        return await eksekusi().timeout(batasWaktu);
+      } on TimeoutException {
+        _logDiagnostik(
+          '$tahap timeout (percobaan $attempt/$maxAttempts) host=${Uri.tryParse(baseUrl)?.host ?? "-"}',
+        );
+        _resetDefaultClient();
+        if (attempt < maxAttempts) continue;
+        throw const SatuSehatException(
+          'Koneksi ke layanan SATUSEHAT terlalu lama. '
+          'Periksa koneksi internet Anda lalu coba lagi.',
+          category: SatuSehatErrorCategory.networkError,
+        );
+      } on SocketException catch (e) {
+        final isDns = _isDnsFailure(e);
+        _logDiagnostik(
+          '$tahap socket exception (percobaan $attempt/$maxAttempts) '
+          'dns=$isDns host=${Uri.tryParse(baseUrl)?.host ?? "-"} '
+          'err=${e.osError?.errorCode ?? e.message}',
+        );
+        _resetDefaultClient();
+        // Kegagalan DNS perangkat tidak perlu di-retry lama-lama di loop yang sama.
+        if (!isDns && attempt < maxAttempts) continue;
+        throw SatuSehatException(
+          isDns
+              ? 'Perangkat tidak dapat menemukan server SATUSEHAT (DNS tidak tersedia). '
+                    'Periksa Wi-Fi/Data Seluler atau pengaturan Private DNS lalu coba lagi.'
+              : 'Tidak dapat terhubung ke layanan SATUSEHAT. '
+                    'Periksa koneksi internet Anda lalu coba lagi.',
+          category: SatuSehatErrorCategory.networkError,
+        );
+      } on http.ClientException catch (e) {
+        _logDiagnostik(
+          '$tahap client exception (percobaan $attempt/$maxAttempts): ${e.message}',
+        );
+        _resetDefaultClient();
+        if (attempt < maxAttempts) continue;
+        throw const SatuSehatException(
+          'Tidak dapat terhubung ke layanan SATUSEHAT. '
+          'Periksa koneksi internet Anda lalu coba lagi.',
+          category: SatuSehatErrorCategory.networkError,
+        );
+      }
     }
+
+    throw const SatuSehatException(
+      'Tidak dapat terhubung ke layanan SATUSEHAT.',
+      category: SatuSehatErrorCategory.networkError,
+    );
   }
 
   static Future<http.Response> _sendWithAuthRetry(
     String tahap,
-    Future<http.Response> Function(String token) request,
-  ) async {
+    Future<http.Response> Function(String token) request, {
+    bool retryOnNetworkFailure = true,
+    Duration? timeout,
+  }) async {
     var token = await _getToken();
-    var response = await _jalankanHttp(tahap, () => request(token));
+    var response = await _jalankanHttp(
+      tahap,
+      () => request(token),
+      retryOnNetworkFailure: retryOnNetworkFailure,
+      timeout: timeout,
+    );
 
     if (response.statusCode == 401) {
       _logDiagnostik('$tahap mendapat 401, mencoba refresh token');
       resetToken();
       token = await _getToken();
-      response = await _jalankanHttp('$tahap (retry)', () => request(token));
+      response = await _jalankanHttp(
+        '$tahap (retry)',
+        () => request(token),
+        retryOnNetworkFailure: retryOnNetworkFailure,
+        timeout: timeout,
+      );
     }
 
     return response;
@@ -583,6 +694,7 @@ class SatuSehatService {
           },
           body: {'client_id': clientId, 'client_secret': clientSecret},
         ),
+        retryOnNetworkFailure: true,
       );
 
       if (res.statusCode != 200) {
@@ -657,6 +769,46 @@ class SatuSehatService {
     String? parameterInduk,
     String? kodeInduk,
   }) async {
+    final envKey = isProduction ? 'prod' : 'stg';
+    final cacheKey = '$envKey|$endpoint|${kodeInduk?.trim() ?? ''}';
+
+    final cached = _wilayahCache[cacheKey];
+    if (cached != null) {
+      return cached
+          .map((item) => Map<String, String>.from(item))
+          .toList(growable: false);
+    }
+
+    final inFlight = _wilayahInFlight[cacheKey];
+    if (inFlight != null) {
+      return inFlight;
+    }
+
+    final future =
+        _ambilWilayahDariServer(
+          endpoint: endpoint,
+          parameterInduk: parameterInduk,
+          kodeInduk: kodeInduk,
+        ).then((hasil) {
+          _wilayahCache[cacheKey] = hasil
+              .map((item) => Map<String, String>.from(item))
+              .toList(growable: false);
+          return hasil;
+        });
+
+    _wilayahInFlight[cacheKey] = future;
+    try {
+      return await future;
+    } finally {
+      _wilayahInFlight.remove(cacheKey);
+    }
+  }
+
+  static Future<List<Map<String, String>>> _ambilWilayahDariServer({
+    required String endpoint,
+    String? parameterInduk,
+    String? kodeInduk,
+  }) async {
     final hasil = <Map<String, String>>[];
     final kodeSudahAda = <String>{};
 
@@ -673,7 +825,7 @@ class SatuSehatService {
             kodeInduk != null &&
             kodeInduk.trim().isNotEmpty)
           parameterInduk: kodeInduk.trim(),
-        if (nextCursor != null) 'next': nextCursor,
+        'next': ?nextCursor,
       };
 
       final uri = Uri.parse('$masterDataUrl/$endpoint')
@@ -763,13 +915,15 @@ class SatuSehatService {
       }
 
       final dynamic meta = decoded['meta'];
-      final dynamic pagination = meta is Map ? meta['pagination'] : null;
-      final int? perPage =
-          pagination is Map ? _parseInt(pagination['per_page']) : null;
-      final int? total =
-          pagination is Map ? _parseInt(pagination['total']) : null;
+      final dynamic pageInfo = meta is Map
+          ? (meta['page'] ?? meta['pagination'])
+          : null;
+      final int? perPage = pageInfo is Map
+          ? (_parseInt(pageInfo['limit']) ?? _parseInt(pageInfo['per_page']))
+          : null;
+      final int? total = pageInfo is Map ? _parseInt(pageInfo['total']) : null;
 
-      // Halaman terakhir: kalau data di halaman ini kurang dari perPage,
+      // Halaman terakhir: kalau data di halaman ini kurang dari limit/perPage,
       // atau jumlah total sudah tercapai.
       if (perPage != null && perPage > 0 && data.length < perPage) {
         break;
@@ -1007,6 +1161,62 @@ class SatuSehatService {
   }
 
   // ============================================================
+  // [FIX] Helper: masking payload untuk debug log (tanpa NIK/telp)
+  // ============================================================
+  static Map<String, dynamic> _maskPayloadUntukLog(Map<String, dynamic> body) {
+    final clone = Map<String, dynamic>.from(body);
+
+    // Mask NIK di identifier
+    if (clone['identifier'] is List) {
+      final identifiers = (clone['identifier'] as List)
+          .map((e) {
+            if (e is Map) {
+              final m = Map<String, dynamic>.from(e);
+              if (m['value'] is String && (m['value'] as String).length == 16) {
+                m['value'] = '[NIK_MASKED]';
+              }
+              return m;
+            }
+            return e;
+          })
+          .toList();
+      clone['identifier'] = identifiers;
+    }
+
+    // Mask telepon
+    if (clone['telecom'] is List) {
+      clone['telecom'] = (clone['telecom'] as List)
+          .map((e) {
+            if (e is Map) {
+              final m = Map<String, dynamic>.from(e);
+              if (m['value'] is String) m['value'] = '[PHONE_MASKED]';
+              return m;
+            }
+            return e;
+          })
+          .toList();
+    }
+
+    // Mask nama (hanya tampilkan inisial)
+    if (clone['name'] is List) {
+      clone['name'] = (clone['name'] as List)
+          .map((e) {
+            if (e is Map) {
+              final m = Map<String, dynamic>.from(e);
+              if (m['text'] is String) m['text'] = '[NAME_MASKED]';
+              if (m['family'] is String) m['family'] = '[FAMILY_MASKED]';
+              if (m['given'] is List) m['given'] = ['[GIVEN_MASKED]'];
+              return m;
+            }
+            return e;
+          })
+          .toList();
+    }
+
+    return clone;
+  }
+
+  // ============================================================
   // 4. DAFTARKAN PASIEN BARU
   // ============================================================
 
@@ -1103,17 +1313,28 @@ class SatuSehatService {
       );
     }
 
+    // ============================================================
+    // [FIX] Validasi format kode wilayah:
+    //   - province  : 2 digit
+    //   - city      : 4 digit
+    //   - district  : 6 atau 7 digit (Kemendagri Puso vs lama)
+    //   - village   : 10 digit WAJIB (sebelumnya 9-10, sering ditolak staging)
+    // ============================================================
     if (!RegExp(r'^\d{2}$').hasMatch(kodeProv) ||
         !RegExp(r'^\d{4}$').hasMatch(kodeKab) ||
         !RegExp(r'^\d{6,7}$').hasMatch(kodeKec) ||
-        !RegExp(r'^\d{9,10}$').hasMatch(kodeKel)) {
-      _logDiagnostik('Validasi lokal gagal: format kode wilayah tidak sesuai');
+        !RegExp(r'^\d{10}$').hasMatch(kodeKel)) {
+      _logDiagnostik(
+        'Validasi lokal gagal: format kode wilayah tidak sesuai '
+        'prov=$kodeProv kab=$kodeKab kec=$kodeKec kel=$kodeKel',
+      );
       throw const SatuSehatException(
         'Kode wilayah administratif tidak valid. Pilih ulang wilayah sesuai KTP Anda.',
         category: SatuSehatErrorCategory.administrativeCodeError,
       );
     }
 
+    // [FIX] RT/RW otomatis dipad ke 3 digit (008, 001, dst)
     final rtValue = _validasiRtRw(rt, 'RT');
     final rwValue = _validasiRtRw(rw, 'RW');
 
@@ -1170,29 +1391,38 @@ class SatuSehatService {
       'gender': gender,
       'birthDate': tanggalLahir.trim(),
       'deceasedBoolean': false,
+
       'address': [
         {
           'use': 'home',
-          'type': 'both',
           'line': [alamat.trim()],
           'city': kota.trim(),
           'postalCode': kodePos.trim(),
           'country': 'ID',
+          // ============================================================
+          // [FIX] Struktur extension administrativeCode:
+          //  - Satu extension induk dengan URL canonical penuh
+          //  - 6 sub-extension bersarang di dalamnya (bukan di root)
+          //  - valueCode wajib kode wilayah Kemendagri, bukan nama
+          //  - RT/RW sudah di-pad ke 3 digit
+          // ============================================================
           'extension': [
             {
-              'url': 'https://fhir.kemkes.go.id/r4/StructureDefinition/AdministrativeCode',
+              'url':
+                  'https://fhir.kemkes.go.id/r4/StructureDefinition/administrativeCode',
               'extension': [
                 {'url': 'province', 'valueCode': kodeProv},
-                {'url': 'city', 'valueCode': kodeKab},
+                {'url': 'city',     'valueCode': kodeKab},
                 {'url': 'district', 'valueCode': kodeKec},
-                {'url': 'village', 'valueCode': kodeKel},
-                {'url': 'rt', 'valueCode': rtValue},
-                {'url': 'rw', 'valueCode': rwValue},
+                {'url': 'village',  'valueCode': kodeKel},
+                {'url': 'rt',       'valueCode': rtValue},
+                {'url': 'rw',       'valueCode': rwValue},
               ],
             },
           ],
         },
       ],
+
       'maritalStatus': {
         'coding': [
           {
@@ -1210,6 +1440,19 @@ class SatuSehatService {
 
     final encodedBody = jsonEncode(body);
 
+    // ============================================================
+    // [FIX] Debug log payload (masked) sebelum POST — sementara, untuk
+    // diagnosa saat migrasi. Setelah stabil, comment baris ini.
+    // Tidak mencetak NIK, nama, atau telepon.
+    // ============================================================
+    if (kDebugMode) {
+      final masked = _maskPayloadUntukLog(body);
+      debugPrint(
+        '[SATUSEHAT][DEBUG] POST Patient payload='
+        '${jsonEncode(masked)}',
+      );
+    }
+
     // Jangan mencetak data pasien/NIK ke log aplikasi.
     final res = await _sendWithAuthRetry(
       'POST Patient',
@@ -1222,6 +1465,8 @@ class SatuSehatService {
         },
         body: encodedBody,
       ),
+      retryOnNetworkFailure: false,
+      timeout: _writeTimeout,
     );
 
     if (res.statusCode == 201 || res.statusCode == 200) {

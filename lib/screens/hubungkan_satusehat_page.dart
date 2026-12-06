@@ -84,6 +84,21 @@ class _HubungkanSatusehatPageState extends State<HubungkanSatusehatPage> {
     return 'Terjadi kesalahan saat memproses permintaan. Silakan coba lagi.';
   }
 
+  void _tampilkanErrorWilayah(Object e, String konteks, VoidCallback onRetry) {
+    final pesan = _pesanErrorSingkat(e, konteks);
+    setState(() {
+      _errorWilayah = pesan;
+    });
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(pesan),
+          action: SnackBarAction(label: 'Coba Lagi', onPressed: onRetry),
+        ),
+      );
+  }
+
   Future<void> _muatProvinsi() async {
     if (mounted) {
       setState(() {
@@ -100,12 +115,7 @@ class _HubungkanSatusehatPageState extends State<HubungkanSatusehatPage> {
       });
     } catch (e) {
       if (!mounted) return;
-      final pesan = _pesanErrorSingkat(e, 'muat provinsi');
-      setState(() {
-        _errorWilayah = pesan;
-      });
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(pesan)));
+      _tampilkanErrorWilayah(e, 'muat provinsi', _muatProvinsi);
     } finally {
       if (mounted) {
         setState(() => _loadingWilayah = false);
@@ -134,12 +144,7 @@ class _HubungkanSatusehatPageState extends State<HubungkanSatusehatPage> {
       setState(() => _kabupatenList = data);
     } catch (e) {
       if (!mounted) return;
-      final pesan = _pesanErrorSingkat(e, 'muat kabupaten');
-      setState(() {
-        _errorWilayah = pesan;
-      });
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(pesan)));
+      _tampilkanErrorWilayah(e, 'muat kabupaten', () => _pilihProvinsi(kode));
     } finally {
       if (mounted) setState(() => _loadingWilayah = false);
     }
@@ -164,12 +169,7 @@ class _HubungkanSatusehatPageState extends State<HubungkanSatusehatPage> {
       setState(() => _kecamatanList = data);
     } catch (e) {
       if (!mounted) return;
-      final pesan = _pesanErrorSingkat(e, 'muat kecamatan');
-      setState(() {
-        _errorWilayah = pesan;
-      });
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(pesan)));
+      _tampilkanErrorWilayah(e, 'muat kecamatan', () => _pilihKabupaten(kode));
     } finally {
       if (mounted) setState(() => _loadingWilayah = false);
     }
@@ -192,12 +192,7 @@ class _HubungkanSatusehatPageState extends State<HubungkanSatusehatPage> {
       setState(() => _kelurahanList = data);
     } catch (e) {
       if (!mounted) return;
-      final pesan = _pesanErrorSingkat(e, 'muat kelurahan');
-      setState(() {
-        _errorWilayah = pesan;
-      });
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(pesan)));
+      _tampilkanErrorWilayah(e, 'muat kelurahan', () => _pilihKecamatan(kode));
     } finally {
       if (mounted) setState(() => _loadingWilayah = false);
     }

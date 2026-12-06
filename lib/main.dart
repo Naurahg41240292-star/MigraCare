@@ -35,14 +35,12 @@ Future<void> main() async {
     });
   }
 
-  // === TAMBAHAN: aktifkan mock server untuk demo tugas ===
-  // Pakai ini saat mau demo ke dosen tanpa kredensial real SatuSehat.
-  // Untuk device fisik (bukan emulator), ganti baseUrl ke IP LAN PC-mu,
-  // contoh: 'http://192.168.1.10:3000/api/satusehat'
-  // Comment baris ini kalau mau balik ke real SatuSehat.
-  SatuSehatService.useMockServer(
-    baseUrl: 'http://10.0.2.2:3000/api/satusehat',
-  );
+  // Mode mock server hanya aktif bila SATUSEHAT_MOCK_URL diisi lewat --dart-define.
+  // Secara default aplikasi terhubung langsung ke endpoint resmi SATUSEHAT.
+  const mockSatuSehatUrl = String.fromEnvironment('SATUSEHAT_MOCK_URL');
+  if (mockSatuSehatUrl.isNotEmpty) {
+    SatuSehatService.useMockServer(baseUrl: mockSatuSehatUrl);
+  }
 
   runApp(const MigracareApp());
 }
